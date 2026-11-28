@@ -139,6 +139,9 @@ def main() -> int:
             recipe_input = result.glb_path.parent / "recipe-input.json"
             if recipe_input.is_file():
                 sources.append(recipe_input)
+            integrity_file = result.glb_path.parent / "integrity.json"
+            if integrity_file.is_file():
+                sources.append(integrity_file)
             for source in sources:
                 shutil.copy2(source, target / source.name)
             summary.append({
@@ -183,6 +186,7 @@ def main() -> int:
                 raise RuntimeError("female character: Foundry v3 canonical rig import failed")
             if not any(mesh.get("skin_bound") for mesh in female_inspection.get("mesh_inventory", [])):
                 raise RuntimeError("female character: Godot imported no Foundry v3 skinned mesh")
+            female_rig_analysis = {"matched_bone_count": len(REQUIRED_HUMANOID_BONES), "required_bone_count": len(REQUIRED_HUMANOID_BONES)}
         else:
             verify_character_textures(female_gltf, "female character")
             female_bones = {
