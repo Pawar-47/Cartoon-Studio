@@ -78,8 +78,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          shopt -s nullglob
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          find .github/workflows -maxdepth 1 -type f \\( -name '*.yml' -o -name '*.yaml' \\) -print0 | xargs -0 -r git rm -f --
-          git commit -m "Remove feature-branch workflows after storage cleanup"
-          git push origin HEAD:feature/cartoon-character-foundry
+          workflow_files=(.github/workflows/*.yml .github/workflows/*.yaml)
+          if (("${#workflow_files[@]}" > 0)); then
+            git rm -f -- "${workflow_files[@]}"
+            git commit -m "Remove feature-branch workflows after storage cleanup"
+            git push origin HEAD:feature/cartoon-character-foundry
+          else
+            echo "No workflow files remain."
+          fi
