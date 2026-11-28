@@ -134,7 +134,7 @@ def main() -> int:
             target.mkdir(parents=True, exist_ok=True)
             sources = [
                 result.source_path, result.glb_path,
-                result.manifest_path, result.preview_path,\n                result.glb_path.parent / "integrity.json",
+                result.manifest_path, result.preview_path,
             ]
             recipe_input = result.glb_path.parent / "recipe-input.json"
             if recipe_input.is_file():
