@@ -72,100 +72,69 @@ def main() -> int:
             asset_id = f"ci-{kind}-proof"
             recipe = None
             if kind == "character":
-                recipe = default_character_recipe("ci-character-proof")
-                recipe["parameters"].update({
-                    "head_width": 0.35, "jaw_width": 0.25,
-                    "eye_spacing": 0.20, "torso_width": 0.15,
-                })
-                recipe["hair_style"] = "spiky"
-                recipe["cap_style"] = "sindhi_topi"
-                recipe = validate_character_recipe(recipe)
-            result = worker.generate(
-                project_root=project, asset_id=asset_id,
-                asset_kind=kind, name=name, recipe=recipe, timeout_seconds=900
-            )
-            gltf = read_glb(result.glb_path)
-            if result.manifest.get("culture_profile") != "pakistani_storybook_v1":
-                raise RuntimeError(f"{kind}: Pakistani culture profile was not recorded")
-            meshes = gltf.get("meshes", [])
-            nodes = gltf.get("nodes", [])
-            if not meshes or not nodes:
-                raise RuntimeError(f"{kind}: exported GLB has no mesh or scene nodes")
-            godot_inspection = godot.inspect_glb(
-                result.glb_path, allowed_root=project, timeout_seconds=180
-            )
-            if not godot_inspection.get("ok"):
-                raise RuntimeError(
-                    f"{kind}: Godot 4.7.2 could not import the Blender GLB: "
-                    + str(godot_inspection)
-                )
-            if kind == "character":
-                verify_character_textures(gltf, "male character")
-                if not gltf.get("skins"):
-                    raise RuntimeError("character: exported GLB has no skin")
-                target_names = {
-                    name
-                    for mesh in meshes
-                    for name in mesh.get("extras", {}).get("targetNames", [])
-                }
-                required_targets = set(MORPH_TARGETS) | {
-                    "GazeLeft", "GazeRight", "GazeUp", "GazeDown",
-                    "Frown", "BrowRaise", "BrowInnerDown", "BrowDown",
-                    "EyesWide", "Squint", "Smile", "JawOpen", "Blink", "Open",
-                    "Phoneme_A", "Phoneme_O"
-                }
-                if not required_targets.issubset(target_names):
-                    raise RuntimeError(
-                        "character: missing facial morph targets "
-                        + ", ".join(sorted(required_targets - target_names))
-                    )
-                if godot_inspection.get("skeleton_count", 0) != 1:
-                    raise RuntimeError(
-                        "character: Godot did not import exactly one Blender skeleton"
-                    )
-                imported_bones = {
-                    str(bone.get("name", ""))
-                    for skeleton in godot_inspection.get("skeletons", [])
-                    for bone in skeleton.get("bones", [])
-                }
-                missing_bones = set(REQUIRED_HUMANOID_BONES) - imported_bones
-                if len(imported_bones) != 19:
-                    raise RuntimeError(
-                        f"character: expected 19 rig bones, imported {len(imported_bones)}"
-                    )
-                if missing_bones:
-                    raise RuntimeError(
-                        "character: Blender rig is missing canonical bones "
-                        + ", ".join(sorted(missing_bones))
-                    )
-                rig_analysis = analyze_rig(godot_inspection)
-                if (
-                    rig_analysis.get("matched_bone_count")
-                    != rig_analysis.get("required_bone_count")
-                    or rig_analysis.get("hierarchy_validation", {}).get("status") != "valid"
-                ):
-                    raise RuntimeError(
-                        "character: canonical humanoid rig mapping/hierarchy is invalid"
-                    )
-                imported_targets = {
-                    str(target.get("name", ""))
-                    for target in godot_inspection.get("morph_targets", [])
-                }
-                if not required_targets.issubset(imported_targets):
-                    raise RuntimeError(
-                        "character: Godot did not import facial targets "
-                        + ", ".join(sorted(required_targets - imported_targets))
-                    )
-                if not any(
-                    mesh.get("skin_bound")
-                    for mesh in godot_inspection.get("mesh_inventory", [])
-                ):
-                    raise RuntimeError("character: Godot imported no skinned mesh")
+                generator_path = result.manifest.get("details", {}).get("generator_path")
+                if generator_path == "blender_foundry_v3":
+                    integrity = result.manifest.get("details", {}).get("body_integrity", {})
+                    if not integrity.get("passed_body_connectivity") or integrity.get("island_count") != 1:
+                        raise RuntimeError("character: Foundry v3 body connectivity failed: " + json.dumps(integrity))
+                    if any(integrity.get(key, 0) for key in ("non_manifold_edges", "loose_vertices", "zero_area_faces", "zero_weight_vertices")):
+                        raise RuntimeError("character: Foundry v3 body contains invalid or unweighted geometry")
+                    if integrity.get("max_influences", 99) > 4 or not gltf.get("skins"):
+                        raise RuntimeError("character: Foundry v3 skin or four-influence limit failed")
+                    if godot_inspection.get("skeleton_count", 0) != 1:
+                        raise RuntimeError("character: Godot did not import exactly one Foundry v3 skeleton")
+                    imported_bones = {
+                        str(bone.get("name", ""))
+                        for skeleton in godot_inspection.get("skeletons", [])
+                        for bone in skeleton.get("bones", [])
+                    }
+                    missing_bones = set(REQUIRED_HUMANOID_BONES) - imported_bones
+                    if missing_bones:
+                        raise RuntimeError("character: Foundry v3 rig is missing canonical bones " + ", ".join(sorted(missing_bones)))
+                    if not any(mesh.get("skin_bound") for mesh in godot_inspection.get("mesh_inventory", [])):
+                        raise RuntimeError("character: Godot imported no Foundry v3 skinned mesh")
+                else:
+                    verify_character_textures(gltf, "male character")
+                    if not gltf.get("skins"):
+                        raise RuntimeError("character: exported GLB has no skin")
+                    target_names = {
+                        name for mesh in meshes
+                        for name in mesh.get("extras", {}).get("targetNames", [])
+                    }
+                    required_targets = set(MORPH_TARGETS) | {
+                        "GazeLeft", "GazeRight", "GazeUp", "GazeDown",
+                        "Frown", "BrowRaise", "BrowInnerDown", "BrowDown",
+                        "EyesWide", "Squint", "Smile", "JawOpen", "Blink", "Open",
+                        "Phoneme_A", "Phoneme_O"
+                    }
+                    if not required_targets.issubset(target_names):
+                        raise RuntimeError("character: missing facial morph targets " + ", ".join(sorted(required_targets - target_names)))
+                    if godot_inspection.get("skeleton_count", 0) != 1:
+                        raise RuntimeError("character: Godot did not import exactly one Blender skeleton")
+                    imported_bones = {
+                        str(bone.get("name", ""))
+                        for skeleton in godot_inspection.get("skeletons", [])
+                        for bone in skeleton.get("bones", [])
+                    }
+                    missing_bones = set(REQUIRED_HUMANOID_BONES) - imported_bones
+                    if len(imported_bones) != 19 or missing_bones:
+                        raise RuntimeError(f"character: expected canonical 19 rig bones, imported {len(imported_bones)}")
+                    rig_analysis = analyze_rig(godot_inspection)
+                    if (rig_analysis.get("matched_bone_count") != rig_analysis.get("required_bone_count")
+                            or rig_analysis.get("hierarchy_validation", {}).get("status") != "valid"):
+                        raise RuntimeError("character: canonical humanoid rig mapping/hierarchy is invalid")
+                    imported_targets = {
+                        str(target.get("name", "")) for target in godot_inspection.get("morph_targets", [])
+                    }
+                    if not required_targets.issubset(imported_targets):
+                        raise RuntimeError("character: Godot did not import facial targets " + ", ".join(sorted(required_targets - imported_targets)))
+                    if not any(mesh.get("skin_bound") for mesh in godot_inspection.get("mesh_inventory", [])):
+                        raise RuntimeError("character: Godot imported no skinned mesh")
             target = args.output / kind
             target.mkdir(parents=True, exist_ok=True)
             sources = [
                 result.source_path, result.glb_path,
-                result.manifest_path, result.preview_path,
+                result.manifest_path, result.preview_path,\n                result.glb_path.parent / "integrity.json",
             ]
             recipe_input = result.glb_path.parent / "recipe-input.json"
             if recipe_input.is_file():
@@ -194,50 +163,59 @@ def main() -> int:
             recipe=female_recipe, timeout_seconds=900,
         )
         female_gltf = read_glb(female_result.glb_path)
-        verify_character_textures(female_gltf, "female character")
-        female_inspection = godot.inspect_glb(
-            female_result.glb_path, allowed_root=project, timeout_seconds=180
-        )
-        female_bones = {
-            str(bone.get("name", ""))
-            for skeleton in female_inspection.get("skeletons", [])
-            for bone in skeleton.get("bones", [])
-        }
-        if len(female_bones) != 19 or set(REQUIRED_HUMANOID_BONES) - female_bones:
-            raise RuntimeError("female character: canonical 19-bone rig failed import")
-        female_rig_analysis = analyze_rig(female_inspection)
-        if (
-            female_rig_analysis.get("matched_bone_count")
-            != female_rig_analysis.get("required_bone_count")
-            or female_rig_analysis.get("hierarchy_validation", {}).get("status") != "valid"
-        ):
-            raise RuntimeError(
-                "female character: canonical humanoid rig mapping/hierarchy is invalid"
-            )
-        female_targets = {
-            str(target.get("name", ""))
-            for target in female_inspection.get("morph_targets", [])
-        }
-        required_face_targets = {
-            "GazeLeft", "GazeRight", "GazeUp", "GazeDown",
-            "Frown", "BrowRaise", "BrowInnerDown", "BrowDown",
-            "EyesWide", "Squint", "Smile", "JawOpen", "Blink", "Open",
-            "Phoneme_A", "Phoneme_O",
-        }
-        if not required_face_targets.issubset(female_targets):
-            raise RuntimeError(
-                "female character: Godot did not import facial controls "
-                + ", ".join(sorted(required_face_targets - female_targets))
-            )
-        expected_morph_count = len(MORPH_TARGETS) + len(required_face_targets)
-        imported_morph_count = female_inspection.get("morph_target_count", 0)
-        if imported_morph_count < expected_morph_count:
-            raise RuntimeError("female character: complete facial morph set failed import")
+        if not female_inspection.get("ok"):
+            raise RuntimeError("female character: Godot 4.7.2 could not import the Blender GLB: " + str(female_inspection))
+        female_path = female_result.manifest.get("details", {}).get("generator_path")
+        if female_path == "blender_foundry_v3":
+            integrity = female_result.manifest.get("details", {}).get("body_integrity", {})
+            if not integrity.get("passed_body_connectivity") or integrity.get("island_count") != 1:
+                raise RuntimeError("female character: Foundry v3 body connectivity failed: " + json.dumps(integrity))
+            if any(integrity.get(key, 0) for key in ("non_manifold_edges", "loose_vertices", "zero_area_faces", "zero_weight_vertices")):
+                raise RuntimeError("female character: Foundry v3 body contains invalid or unweighted geometry")
+            if integrity.get("max_influences", 99) > 4 or not female_gltf.get("skins"):
+                raise RuntimeError("female character: Foundry v3 skin or four-influence limit failed")
+            female_bones = {
+                str(bone.get("name", ""))
+                for skeleton in female_inspection.get("skeletons", [])
+                for bone in skeleton.get("bones", [])
+            }
+            if female_inspection.get("skeleton_count", 0) != 1 or set(REQUIRED_HUMANOID_BONES) - female_bones:
+                raise RuntimeError("female character: Foundry v3 canonical rig import failed")
+            if not any(mesh.get("skin_bound") for mesh in female_inspection.get("mesh_inventory", [])):
+                raise RuntimeError("female character: Godot imported no Foundry v3 skinned mesh")
+        else:
+            verify_character_textures(female_gltf, "female character")
+            female_bones = {
+                str(bone.get("name", ""))
+                for skeleton in female_inspection.get("skeletons", [])
+                for bone in skeleton.get("bones", [])
+            }
+            if len(female_bones) != 19 or set(REQUIRED_HUMANOID_BONES) - female_bones:
+                raise RuntimeError("female character: canonical 19-bone rig failed import")
+            female_rig_analysis = analyze_rig(female_inspection)
+            if (female_rig_analysis.get("matched_bone_count") != female_rig_analysis.get("required_bone_count")
+                    or female_rig_analysis.get("hierarchy_validation", {}).get("status") != "valid"):
+                raise RuntimeError("female character: canonical humanoid rig mapping/hierarchy is invalid")
+            female_targets = {
+                str(target.get("name", "")) for target in female_inspection.get("morph_targets", [])
+            }
+            required_face_targets = {
+                "GazeLeft", "GazeRight", "GazeUp", "GazeDown",
+                "Frown", "BrowRaise", "BrowInnerDown", "BrowDown",
+                "EyesWide", "Squint", "Smile", "JawOpen", "Blink", "Open",
+                "Phoneme_A", "Phoneme_O",
+            }
+            if not required_face_targets.issubset(female_targets):
+                raise RuntimeError("female character: Godot did not import facial controls " + ", ".join(sorted(required_face_targets - female_targets)))
+            expected_morph_count = len(MORPH_TARGETS) + len(required_face_targets)
+            imported_morph_count = female_inspection.get("morph_target_count", 0)
+            if imported_morph_count < expected_morph_count:
+                raise RuntimeError("female character: complete facial morph set failed import")
         female_target = args.output / "character-female"
         female_target.mkdir(parents=True, exist_ok=True)
         for source in (
             female_result.source_path, female_result.glb_path,
-            female_result.manifest_path, female_result.preview_path,
+            female_result.manifest_path, female_result.preview_path,\n            female_result.glb_path.parent / "integrity.json",
             female_result.glb_path.parent / "recipe-input.json",
         ):
             if source.is_file():

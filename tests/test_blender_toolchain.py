@@ -124,3 +124,14 @@ def test_blender_verification_requires_embedded_character_textures() -> None:
     assert 'gltf.get("images", [])' in source
     assert 'gltf.get("textures", [])' in source
     assert "textured_materials" in source
+
+
+def test_blender_verifier_supports_foundry_v3_and_preserves_legacy_checks() -> None:
+    script = (
+        Path(__file__).resolve().parents[1] / "scripts" / "verify_blender_assets.py"
+    )
+    source = script.read_text(encoding="utf-8")
+    assert 'generator_path == "blender_foundry_v3"' in source
+    assert "passed_body_connectivity" in source
+    assert 'verify_character_textures(gltf, "male character")' in source
+    assert 'verify_character_textures(female_gltf, "female character")' in source
