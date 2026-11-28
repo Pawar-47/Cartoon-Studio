@@ -1,0 +1,57 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BLENDER_SCRIPTS = ROOT / "scripts" / "blender"
+if str(BLENDER_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(BLENDER_SCRIPTS))
+
+from foundry import skeleton_spec
+
+
+def test_foundry_skeleton_spec_is_deterministic_for_both_templates() -> None:
+    for gender in ("male", "female"):
+        first = skeleton_spec.skeleton_payload(gender)
+        second = skeleton_spec.skeleton_payload(gender)
+        assert first == second
+        assert first["profile"] == "cartoon-studio.humanoid.v2"
+        assert len(first["bones"]) >= 45
+        assert len(first["skin_edges"]) == len(skeleton_spec.SKIN_NODES) - 1
+
+
+def test_foundry_preserves_legacy_humanoid_bone_names() -> None:
+    names = {row[0] for row in skeleton_spec.BONES}
+    required = {
+        "Hips", "Spine", "Chest", "Neck", "Head",
+        "LeftShoulder", "RightShoulder",
+        "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm",
+        "LeftHand", "RightHand", "LeftUpperLeg", "RightUpperLeg",
+        "LeftLowerLeg", "RightLowerLeg", "LeftFoot", "RightFoot",
+    }
+    assert required <= names
+
+
+def test_foundry_skin_graph_is_connected_and_acyclic() -> None:
+    nodes = set(skeleton_spec.SKIN_NODES)
+    adjacency = {node: set() for node in nodes}
+    for left, right in skeleton_spec.SKIN_EDGES:
+        adjacency[left].add(right)
+        adjacency[right].add(left)
+    visited, stack = set(), [next(iter(nodes))]
+    while stack:
+        current = stack.pop()
+        if current in visited:
+            continue
+        visited.add(current)
+        stack.extend(adjacency[current] - visited)
+    assert visited == nodes
+    assert len(skeleton_spec.SKIN_EDGES) == len(nodes) - 1
+
+
+def test_foundry_has_gender_specific_skin_proportions() -> None:
+    male = skeleton_spec.skeleton_payload("male")
+    female = skeleton_spec.skeleton_payload("female")
+    assert male["radii"]["Neck"] != female["radii"]["Neck"]
+    assert male["radii"]["Chest"] != female["radii"]["Chest"]

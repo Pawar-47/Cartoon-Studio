@@ -1,0 +1,244 @@
+"""Shared character skeleton and Skin-modifier graph specification.
+
+This is deliberately pure Python: tests and non-Blender tooling can inspect it.
+Coordinates are Z-up, with the character facing -Y. Positions and radii are
+the single source used by both the generated skin graph and armature.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+
+GENERATOR_VERSION = "3.0.0"
+RIG_PROFILE_ID = "cartoon-studio.humanoid.v2"
+
+# Joint positions are authored once. Bone endpoints and skin graph nodes refer
+# to these keys; no second coordinate table is maintained in the mesh builder.
+JOINTS = {
+    "HipsStart": (0.0, 0.0, 0.85),
+    "Hips": (0.0, 0.0, 1.02),
+    "Spine": (0.0, 0.0, 1.43),
+    "Chest": (0.0, 0.0, 1.78),
+    "Neck": (0.0, 0.0, 2.16),
+    "HeadBase": (0.0, 0.0, 2.28),
+    "HeadMid": (0.0, 0.0, 2.61),
+    "Head": (0.0, 0.0, 2.96),
+    "LeftShoulder": (-0.40, 0.0, 1.80),
+    "LeftUpperArm": (-0.56, 0.0, 1.56),
+    "LeftElbow": (-0.68, 0.0, 1.31),
+    "LeftWrist": (-0.73, 0.0, 1.03),
+    "LeftPalm": (-0.73, -0.015, 0.91),
+    "LeftKnuckle1": (-0.82, -0.025, 0.87),
+    "LeftKnuckle2": (-0.77, -0.025, 0.87),
+    "LeftKnuckle3": (-0.72, -0.025, 0.87),
+    "LeftKnuckle4": (-0.67, -0.025, 0.87),
+    "LeftThumbBase": (-0.66, -0.005, 0.91),
+    "RightShoulder": (0.40, 0.0, 1.80),
+    "RightUpperArm": (0.56, 0.0, 1.56),
+    "RightElbow": (0.68, 0.0, 1.31),
+    "RightWrist": (0.73, 0.0, 1.03),
+    "RightPalm": (0.73, -0.015, 0.91),
+    "RightKnuckle1": (0.67, -0.025, 0.87),
+    "RightKnuckle2": (0.72, -0.025, 0.87),
+    "RightKnuckle3": (0.77, -0.025, 0.87),
+    "RightKnuckle4": (0.82, -0.025, 0.87),
+    "RightThumbBase": (0.66, -0.005, 0.91),
+    "LeftHip": (-0.19, 0.0, 0.95),
+    "LeftKnee": (-0.19, 0.0, 0.50),
+    "LeftAnkle": (-0.19, 0.0, 0.10),
+    "LeftHeel": (-0.19, 0.075, 0.075),
+    "LeftFootBall": (-0.19, -0.20, 0.065),
+    "LeftToe": (-0.19, -0.38, 0.055),
+    "RightHip": (0.19, 0.0, 0.95),
+    "RightKnee": (0.19, 0.0, 0.50),
+    "RightAnkle": (0.19, 0.0, 0.10),
+    "RightHeel": (0.19, 0.075, 0.075),
+    "RightFootBall": (0.19, -0.20, 0.065),
+    "RightToe": (0.19, -0.38, 0.055),
+    "LeftEyeJoint": (-0.14, -0.285, 2.64),
+    "RightEyeJoint": (0.14, -0.285, 2.64),
+    "JawJoint": (0.0, -0.12, 2.42),
+}
+
+def _finger_joints(side: str, sign: float) -> None:
+    knuckles = [f"{side}Knuckle{i}" for i in range(1, 5)]
+    lengths = (0.145, 0.17, 0.16, 0.125)
+    for index, (knuckle, length) in enumerate(zip(knuckles, lengths), start=1):
+        x, y, z = JOINTS[knuckle]
+        spread = (index - 2.5) * 0.012 * sign
+        JOINTS[f"{side}Finger{index}Intermediate"] = (x + spread, y - length * 0.52, z - 0.008)
+        JOINTS[f"{side}Finger{index}Distal"] = (x + spread * 1.25, y - length, z - 0.014)
+        JOINTS[f"{side}Finger{index}Tip"] = (x + spread * 1.35, y - length * 1.12, z - 0.018)
+    x, y, z = JOINTS[f"{side}ThumbBase"]
+    JOINTS[f"{side}ThumbIntermediate"] = (x + sign * -0.045, y - 0.055, z - 0.065)
+    JOINTS[f"{side}ThumbDistal"] = (x + sign * -0.075, y - 0.095, z - 0.105)
+    JOINTS[f"{side}ThumbTip"] = (x + sign * -0.085, y - 0.115, z - 0.125)
+
+_finger_joints("Left", -1.0)
+_finger_joints("Right", 1.0)
+
+# Bone rows: (bone name, head joint, tail joint, parent bone, deform).
+BONES = [
+    ("Hips", "HipsStart", "Hips", None, True),
+    ("Spine", "Hips", "Spine", "Hips", True),
+    ("Chest", "Spine", "Chest", "Spine", True),
+    ("Neck", "Chest", "Neck", "Chest", True),
+    ("Head", "Neck", "Head", "Neck", True),
+    ("LeftShoulder", "Chest", "LeftShoulder", "Chest", True),
+    ("LeftUpperArm", "LeftShoulder", "LeftElbow", "LeftShoulder", True),
+    ("LeftLowerArm", "LeftElbow", "LeftWrist", "LeftUpperArm", True),
+    ("LeftHand", "LeftWrist", "LeftPalm", "LeftLowerArm", True),
+    ("RightShoulder", "Chest", "RightShoulder", "Chest", True),
+    ("RightUpperArm", "RightShoulder", "RightElbow", "RightShoulder", True),
+    ("RightLowerArm", "RightElbow", "RightWrist", "RightUpperArm", True),
+    ("RightHand", "RightWrist", "RightPalm", "RightLowerArm", True),
+    ("LeftUpperLeg", "LeftHip", "LeftKnee", "Hips", True),
+    ("LeftLowerLeg", "LeftKnee", "LeftAnkle", "LeftUpperLeg", True),
+    ("LeftFoot", "LeftAnkle", "LeftToe", "LeftLowerLeg", True),
+    ("RightUpperLeg", "RightHip", "RightKnee", "Hips", True),
+    ("RightLowerLeg", "RightKnee", "RightAnkle", "RightUpperLeg", True),
+    ("RightFoot", "RightAnkle", "RightToe", "RightLowerLeg", True),
+    ("LeftToes", "LeftFootBall", "LeftToe", "LeftFoot", True),
+    ("RightToes", "RightFootBall", "RightToe", "RightFoot", True),
+    ("LeftEye", "LeftEyeJoint", "LeftEyeJoint", "Head", True),
+    ("RightEye", "RightEyeJoint", "RightEyeJoint", "Head", True),
+    ("Jaw", "JawJoint", "Neck", "Head", True),
+]
+for side in ("Left", "Right"):
+    for finger in range(1, 5):
+        previous = "LeftHand" if side == "Left" else "RightHand"
+        chain = (f"{side}Finger{finger}Intermediate", f"{side}Finger{finger}Distal", f"{side}Finger{finger}Tip")
+        start = f"{side}Knuckle{finger}"
+        for segment, endpoint in enumerate(chain):
+            name = f"{side}{('Index','Middle','Ring','Little')[finger-1]}{('Proximal','Intermediate','Distal')[segment]}"
+            BONES.append((name, start, endpoint, previous, True))
+            previous, start = name, endpoint
+    previous = f"{side}Hand"
+    start = f"{side}ThumbBase"
+    for segment, endpoint in enumerate((f"{side}ThumbIntermediate", f"{side}ThumbDistal", f"{side}ThumbTip")):
+        name = f"{side}Thumb{('Proximal','Intermediate','Distal')[segment]}"
+        BONES.append((name, start, endpoint, previous, True))
+        previous, start = name, endpoint
+    BONES.extend([
+        (f"{side}UpperArmTwist", f"{side}Shoulder", f"{side}UpperArm", f"{side}UpperArm", True),
+        (f"{side}LowerArmTwist", f"{side}Elbow", f"{side}Wrist", f"{side}LowerArm", True),
+        (f"{side}UpperLegTwist", f"{side}Hip", f"{side}Knee", f"{side}UpperLeg", True),
+    ])
+
+# Tree graph for the Blender Skin modifier. The same joint coordinates drive
+# the armature; intermediate graph vertices only exist where topology needs them.
+SKIN_EDGES = [
+    ("HipsStart", "Hips"), ("Hips", "Spine"), ("Spine", "Chest"),
+    ("Chest", "Neck"), ("Neck", "HeadBase"), ("HeadBase", "HeadMid"), ("HeadMid", "Head"),
+]
+for side in ("Left", "Right"):
+    SKIN_EDGES.extend([
+        ("Chest", f"{side}Shoulder"), (f"{side}Shoulder", f"{side}UpperArm"),
+        (f"{side}UpperArm", f"{side}Elbow"), (f"{side}Elbow", f"{side}Wrist"),
+        (f"{side}Wrist", f"{side}Palm"),
+        (f"{side}Palm", f"{side}Knuckle1"), (f"{side}Knuckle1", f"{side}Knuckle2"),
+        (f"{side}Knuckle2", f"{side}Knuckle3"), (f"{side}Knuckle3", f"{side}Knuckle4"),
+        (f"{side}Palm", f"{side}ThumbBase"),
+        (f"{side}Hip", f"{side}Knee"), (f"{side}Knee", f"{side}Ankle"),
+        (f"{side}Ankle", f"{side}Heel"), (f"{side}Heel", f"{side}FootBall"),
+        (f"{side}FootBall", f"{side}Toe"),
+    ])
+    for finger in range(1, 5):
+        SKIN_EDGES.extend([
+            (f"{side}Knuckle{finger}", f"{side}Finger{finger}Intermediate"),
+            (f"{side}Finger{finger}Intermediate", f"{side}Finger{finger}Distal"),
+            (f"{side}Finger{finger}Distal", f"{side}Finger{finger}Tip"),
+        ])
+    SKIN_EDGES.extend([
+        (f"{side}ThumbBase", f"{side}ThumbIntermediate"),
+        (f"{side}ThumbIntermediate", f"{side}ThumbDistal"),
+        (f"{side}ThumbDistal", f"{side}ThumbTip"),
+    ])
+    # Hip branches attach to the pelvis, not to the upper torso.
+    SKIN_EDGES.append(("Hips", f"{side}Hip"))
+
+def _radius_pair(rx: float, ry: float, female_scale: float = 1.0):
+    return {"male": (rx, ry), "female": (rx * female_scale, ry * female_scale)}
+
+RADII = {
+    "HipsStart": _radius_pair(.28, .20), "Hips": _radius_pair(.30, .22),
+    "Spine": _radius_pair(.30, .20), "Chest": {"male": (.42,.26), "female": (.37,.24)},
+    "Neck": {"male": (.13,.12), "female": (.105,.10)},
+    "HeadBase": {"male": (.19,.20), "female": (.185,.195)},
+    "HeadMid": {"male": (.36,.34), "female": (.35,.33)},
+    "Head": {"male": (.20,.19), "female": (.195,.185)},
+}
+for side in ("Left", "Right"):
+    RADII.update({
+        f"{side}Shoulder": {"male": (.16,.16), "female": (.14,.14)},
+        f"{side}UpperArm": {"male": (.115,.11), "female": (.10,.095)},
+        f"{side}Elbow": {"male": (.09,.085), "female": (.08,.075)},
+        f"{side}Wrist": {"male": (.065,.06), "female": (.055,.052)},
+        f"{side}Palm": {"male": (.115,.075), "female": (.10,.065)},
+        f"{side}Knuckle1": {"male": (.045,.04), "female": (.038,.034)},
+        f"{side}Knuckle2": {"male": (.05,.04), "female": (.042,.034)},
+        f"{side}Knuckle3": {"male": (.05,.04), "female": (.042,.034)},
+        f"{side}Knuckle4": {"male": (.045,.04), "female": (.038,.034)},
+        f"{side}ThumbBase": {"male": (.05,.045), "female": (.043,.04)},
+        f"{side}Hip": {"male": (.20,.19), "female": (.205,.19)},
+        f"{side}Knee": {"male": (.14,.13), "female": (.135,.125)},
+        f"{side}Ankle": {"male": (.085,.08), "female": (.075,.07)},
+        f"{side}Heel": {"male": (.105,.12), "female": (.095,.11)},
+        f"{side}FootBall": {"male": (.105,.20), "female": (.095,.18)},
+        f"{side}Toe": {"male": (.075,.15), "female": (.068,.14)},
+    })
+    for finger in range(1, 5):
+        RADII[f"{side}Finger{finger}Intermediate"] = {"male": (.031,.031), "female": (.027,.027)}
+        RADII[f"{side}Finger{finger}Distal"] = {"male": (.025,.025), "female": (.022,.022)}
+        RADII[f"{side}Finger{finger}Tip"] = {"male": (.018,.018), "female": (.016,.016)}
+    for key, pair in (
+        ("ThumbIntermediate", (.038,.036)), ("ThumbDistal", (.029,.028)), ("ThumbTip", (.02,.02))
+    ):
+        RADII[f"{side}{key}"] = {"male": pair, "female": (pair[0]*.92,pair[1]*.92)}
+
+SKIN_NODES = tuple(RADII.keys())
+
+def skeleton_payload(gender: str = "male") -> dict:
+    """Return a deterministic, JSON-compatible snapshot for recipes/tests."""
+    if gender not in {"male", "female"}:
+        raise ValueError("gender must be 'male' or 'female'")
+    return {
+        "profile": RIG_PROFILE_ID,
+        "gender": gender,
+        "joints": {name: list(position) for name, position in sorted(JOINTS.items())},
+        "radii": {name: list(RADII[name][gender]) for name in sorted(RADII)},
+        "bones": [list(row) for row in BONES],
+        "skin_edges": [list(edge) for edge in SKIN_EDGES],
+    }
+
+def validate_spec() -> None:
+    for name in SKIN_NODES:
+        if name not in JOINTS or name not in RADII:
+            raise ValueError(f"Skin node {name} has no joint coordinate or radius")
+        for gender in ("male", "female"):
+            if min(RADII[name][gender]) <= 0:
+                raise ValueError(f"Skin node {name} has a non-positive radius")
+    known = set(JOINTS)
+    for left, right in SKIN_EDGES:
+        if left not in known or right not in known or left == right:
+            raise ValueError(f"Invalid skin edge: {left} -> {right}")
+    for name, head, tail, parent, _deform in BONES:
+        if head not in known or tail not in known:
+            raise ValueError(f"Bone {name} references an unknown joint")
+        if parent is not None and parent not in {row[0] for row in BONES}:
+            raise ValueError(f"Bone {name} has an unknown parent {parent}")
+    # Graph must be a single tree: connected and acyclic.
+    adjacency = {name: set() for name in SKIN_NODES}
+    for left, right in SKIN_EDGES:
+        adjacency[left].add(right); adjacency[right].add(left)
+    seen, stack = set(), [SKIN_NODES[0]]
+    while stack:
+        node = stack.pop()
+        if node in seen: continue
+        seen.add(node); stack.extend(adjacency[node] - seen)
+    if seen != set(SKIN_NODES):
+        missing = sorted(set(SKIN_NODES) - seen)
+        raise ValueError("Skin graph is disconnected: " + ", ".join(missing))
+    if len(SKIN_EDGES) != len(SKIN_NODES) - 1:
+        raise ValueError("Skin graph must be a tree (one edge fewer than nodes)")
+
+validate_spec()

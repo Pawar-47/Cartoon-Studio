@@ -1,0 +1,49 @@
+"""Shared Blender character foundry package, version 3."""
+from __future__ import annotations
+
+from .body_builder import build_body
+from .diagnostics import mesh_integrity
+from .skeleton_spec import GENERATOR_VERSION, RIG_PROFILE_ID, skeleton_payload
+
+
+def build_character(recipe=None):
+    recipe = recipe if isinstance(recipe, dict) else {}
+    template_id = str(recipe.get("master_template_id", "cartoon-studio.stylized-adult.v1"))
+    gender = "female" if "female" in template_id.lower() else "male"
+    body, armature = build_body(gender)
+    skin = bpy_material = None
+    try:
+        import bpy
+        skin = bpy.data.materials.new("Foundry v3 | warm skin base")
+        skin.diffuse_color = (0.66, 0.36, 0.25, 1.0)
+        skin.use_nodes = True
+        shader = skin.node_tree.nodes.get("Principled BSDF")
+        if shader:
+            shader.inputs["Base Color"].default_value = (0.66, 0.36, 0.25, 1.0)
+            shader.inputs["Roughness"].default_value = 0.72
+        body.data.materials.append(skin)
+    except Exception:
+        raise
+    integrity = mesh_integrity(body)
+    return {
+        "generator_path": "blender_foundry_v3",
+        "generator_version": GENERATOR_VERSION,
+        "rig_profile_id": "cartoon-studio.humanoid.v1",
+        "rig_profile_v2": RIG_PROFILE_ID,
+        "rig": armature.name,
+        "bone_count": len(armature.data.bones),
+        "mesh_count": 1,
+        "template_id": template_id,
+        "gender_design": gender,
+        "body_builder": "Blender Skin modifier graph + subdivision",
+        "body_integrity": integrity,
+        "skeleton_spec": skeleton_payload(gender),
+        "status": "batch_1_anatomy_foundation_pending_visual_acceptance",
+        "not_yet_implemented": [
+            "quad-loop head and grown facial features",
+            "body-derived garments and drape",
+            "production hair and headwear",
+            "full expression and Urdu viseme system",
+            "pose-battery and modular kit review pack",
+        ],
+    }

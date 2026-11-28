@@ -3,6 +3,7 @@ import argparse, json, math, sys
 from pathlib import Path
 import bpy
 from mathutils import Vector
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 def args():
     values=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
@@ -765,7 +766,7 @@ def add_foundry_shape_keys(mesh, recipe):
 
 
 
-def character(recipe=None):
+def character_legacy(recipe=None):
     recipe = recipe if isinstance(recipe, dict) else {}
     master_template_id = str(recipe.get("master_template_id", "cartoon-studio.stylized-adult.v1"))
     is_female = "female" in master_template_id
@@ -1239,6 +1240,16 @@ def character(recipe=None):
         },
     }
 
+
+
+
+def character(recipe=None):
+    """Default to the body-first Blender foundry; retain the old generator as an explicit fallback."""
+    recipe = recipe if isinstance(recipe, dict) else {}
+    if recipe.get("generator_path") == "fallback_prototype":
+        return character_legacy(recipe)
+    from foundry import build_character
+    return build_character(recipe)
 
 
 def arch_curve(name, center_x, front_y, base_z, width, rise, material, radius=.035):
