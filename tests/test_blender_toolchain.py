@@ -90,6 +90,13 @@ def test_factory_contains_domain_generators_and_editable_glb_export() -> None:
     assert '"eye_surface"' in source
     assert '"eyelids"' in source
     assert "Face | lower eyelid" in source
+    assert '"Face | cheek volume.L"' in source
+    assert '"Face | cheek volume.R"' in source
+    assert "Character | welded head, neck and cheeks" in source
+    assert '"upper eyelid."' in source
+    assert '"lower eyelid."' in source
+    assert "Face | upper lip" in source
+    assert "Face | lower lip" in source
     assert "Hand | nail." in source
     assert "Hand | knuckle." in source
     assert "Hand | thumb joint." in source
