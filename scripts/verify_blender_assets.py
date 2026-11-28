@@ -219,7 +219,7 @@ def main() -> int:
         female_target.mkdir(parents=True, exist_ok=True)
         for source in (
             female_result.source_path, female_result.glb_path,
-            female_result.manifest_path, female_result.preview_path,\n            female_result.glb_path.parent / "integrity.json",
+            female_result.manifest_path, female_result.preview_path,
             female_result.glb_path.parent / "recipe-input.json",
         ):
             if source.is_file():
@@ -230,7 +230,8 @@ def main() -> int:
             "elapsed_seconds": female_result.elapsed_seconds,
             "godot_skeleton_count": female_inspection.get("skeleton_count", 0),
             "godot_morph_target_count": female_inspection.get("morph_target_count", 0),
-            "rig_ready": True,
+            "rig_ready": female_path != "blender_foundry_v3",
+            "rig_hierarchy_verified": female_path != "blender_foundry_v3",
             "matched_bone_count": female_rig_analysis.get("matched_bone_count", 0),
             "required_bone_count": female_rig_analysis.get("required_bone_count", 0),
         })
