@@ -63,3 +63,10 @@ def test_foundry_weight_pipeline_prefers_bone_heat_and_has_deterministic_fallbac
     assert 'weight_source = "segment_distance_fallback"' in source
     assert "[:4]" in source
     assert "for _pass in range(4)" in source
+
+
+def test_foundry_face_control_bones_do_not_receive_body_skin_weights() -> None:
+    deform = {row[0]: row[4] for row in skeleton_spec.BONES}
+    assert deform["LeftEye"] is False
+    assert deform["RightEye"] is False
+    assert deform["Jaw"] is False

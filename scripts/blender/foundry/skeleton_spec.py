@@ -111,9 +111,9 @@ BONES = [
     ("RightFoot", "RightAnkle", "RightToe", "RightLowerLeg", True),
     ("LeftToes", "LeftFootBall", "LeftToe", "LeftFoot", True),
     ("RightToes", "RightFootBall", "RightToe", "RightFoot", True),
-    ("LeftEye", "LeftEyeJoint", "LeftEyeJoint", "Head", True),
-    ("RightEye", "RightEyeJoint", "RightEyeJoint", "Head", True),
-    ("Jaw", "JawJoint", "Neck", "Head", True),
+    ("LeftEye", "LeftEyeJoint", "LeftEyeJoint", "Head", False),
+    ("RightEye", "RightEyeJoint", "RightEyeJoint", "Head", False),
+    ("Jaw", "JawJoint", "Neck", "Head", False),
 ]
 for side in ("Left", "Right"):
     for finger in range(1, 5):

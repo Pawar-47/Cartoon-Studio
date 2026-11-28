@@ -36,6 +36,7 @@ def build_character(recipe=None):
         "template_id": template_id,
         "gender_design": gender,
         "body_builder": "Blender Skin modifier graph + subdivision",
+        "weight_source": body.get("cartoon_studio_weight_source", "unknown"),
         "body_integrity": integrity,
         "skeleton_spec": skeleton_payload(gender),
         "status": "batch_1_anatomy_foundation_pending_visual_acceptance",
