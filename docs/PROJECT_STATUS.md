@@ -63,3 +63,10 @@ These are foundations, not evidence that the complete production studio or episo
 4. Extend the same authoring primitives into the complete Master Brief environment, interior, vehicle, furniture and prop families.
 5. Keep the requirement registry and traceability aligned with real implementation and test evidence.
 6. Preserve one active CI run at a time; batch coherent work and do not trigger CI for trivial edits.
+
+
+## Foundry v3 development update — 2026-11-28
+
+The body-first character path has started on `feature/cartoon-character-foundry`. It is additive to the shared Blender asset platform: world, prop, building, vehicle and vegetation dispatch remains in the same factory. The old primitive character path is explicitly labelled as a prototype fallback, not the default generator.
+
+Implemented in source: a deterministic skeleton/radius table, Skin-modifier graph for one connected body including articulated hands and feet, v2 armature extension while retaining the 19 canonical names, surface-distance weights capped at four influences, and per-body integrity diagnostics. The verifier now distinguishes the v3 anatomy gate from legacy character checks. Tests were added but have not been run. Blender/Godot runtime verification and user visual review are pending; this is not a production-quality or Phase 2 completion claim.

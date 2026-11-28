@@ -27,3 +27,11 @@ Continue only on `feature/cartoon-character-foundry` until Phase 2 is complete. 
 - Keep editable Blender sources, GLB outputs, manifests, stable IDs and provenance.
 - Run one CI at a time; use CI to prove coherent milestones.
 - Report only work actually implemented and tested.
+
+## Active implementation sequence — Character Foundry Correction Brief
+
+Batch 1: shared skeleton spec, continuous male/female body, v2 armature, surface weights, integrity diagnostics and review outputs. Stop for user visual review of anatomy.
+
+Then proceed in order: Batch 2 head/face topology and grown features; Batch 3 body-derived kameez/shalwar/footwear and drape; Batch 4 Pakistani headwear/hair/facial hair/dupatta; Batch 5 expressions and Urdu visemes; Batch 6 modular export, performance/LOD and traceability closure. Do not skip a visual gate or mark a placeholder complete. Shared Blender services must remain reusable by every non-character asset domain.
+
+No CI workflow files are present after the user's cleanup. Do not recreate them without explicit authorization. The historical CI #630 log is unavailable; its failure cause remains unknown. Run available pure-Python checks first, then use an approved existing Blender/Godot runner when available.

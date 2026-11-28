@@ -26,3 +26,8 @@ Automated checks establish structural/function correctness. The user must see ac
 
 ## D-008 — Preserve old main and make feature line independent
 The feature branch is the intended independent primary development line. Old main must remain preserved and must not receive merges. Changing default branch or renaming the feature branch requires safe repository-level handling and must not destroy old main.
+
+
+## D-009 — Character correction is additive to the shared Blender factory (2026-11-28)
+
+The body-first correction brief governs character anatomy, rigging, garments, headwear and expressions. It does not narrow Blender's scope. One shared Blender authoring platform continues to generate characters, worlds, buildings, roads, terrain, vegetation, interiors, vehicles, furniture, props and set dressing. Character-specific modules must use reusable shared services rather than fork or replace them. The old primitive character generator remains an explicit prototype fallback; the new Blender path is the default for character generation.

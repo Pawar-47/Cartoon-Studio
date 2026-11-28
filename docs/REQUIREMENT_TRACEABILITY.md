@@ -300,3 +300,15 @@ New binding requirements:
 Added requirement IDs: BLEND-001 through BLEND-010, GODOT-001, WEB-001, PIPE-001 and ACCEPT-001. See the current strategy tables and architecture crosswalk in this file's paired traceability document. Do not mark any new requirement VERIFIED without implementation evidence; visual quality requires explicit user review.
 
 The previous 171-row requirement inventory remains available in the repository history at the immediately preceding commit if a full row-by-row migration is required. This addendum does not claim that migration is complete.
+
+## Foundry v3 implementation evidence — 2026-11-28
+
+| Capability | Source | Verification | Status |
+|---|---|---|---|
+| Shared skeleton specification | `scripts/blender/foundry/skeleton_spec.py` | `tests/test_foundry_v3.py`: deterministic payload, legacy bone names, connected graph and gender radii | Added; not executed |
+| Body-first generator | `scripts/blender/foundry/body_builder.py` | Blender integrity payload; Godot skinned-mesh import | Source added; runtime pending |
+| Integrity diagnostics | `scripts/blender/foundry/diagnostics.py` | island count, manifold edges, loose/zero-area/unweighted geometry, max influences | Source added; runtime pending |
+| Legacy compatibility | `scripts/verify_blender_assets.py` | separate v3 and legacy validation paths; legacy texture/morph checks retained | Source updated; not executed |
+| Visual quality | Actual male/female review assets inspected by user | User visual acceptance | NOT STARTED |
+
+The branch has no Actions workflow files after the user's cleanup. CI #630 run 46106043505 is no longer retrievable. No cause is inferred and no workflow has been recreated.

@@ -307,3 +307,16 @@ New binding requirements:
 Added requirement IDs: BLEND-001 through BLEND-010, GODOT-001, WEB-001, PIPE-001 and ACCEPT-001. See the current strategy tables and architecture crosswalk in this file's paired traceability document. Do not mark any new requirement VERIFIED without implementation evidence; visual quality requires explicit user review.
 
 The previous 171-row requirement inventory remains available in the repository history at the immediately preceding commit if a full row-by-row migration is required. This addendum does not claim that migration is complete.
+
+
+## Character Foundry v3 atomic requirements (additive)
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| CHAR-V3-001 | One deterministic joint/radius table drives body graph and armature | `scripts/blender/foundry/skeleton_spec.py` | IN PROGRESS; tests added, not executed here |
+| CHAR-V3-002 | Continuous Skin-modifier body includes torso, head placeholder, arms, hands/fingers, legs and feet | `scripts/blender/foundry/body_builder.py` | IMPLEMENTED IN SOURCE; Blender result pending |
+| CHAR-V3-003 | Preserve canonical humanoid names while extending to finger, toe, eye, jaw and twist controls | `skeleton_spec.py` | IMPLEMENTED IN SOURCE; Godot mapping pending |
+| CHAR-V3-004 | Surface-distance skin weights, max four influences | `body_builder.py` | IMPLEMENTED IN SOURCE; runtime evidence pending |
+| CHAR-V3-005 | Measured integrity report and v3-aware Blender/Godot verifier | `foundry/diagnostics.py`, `scripts/verify_blender_assets.py` | IMPLEMENTED IN SOURCE; not run |
+
+No item above is VERIFIED. This addendum does not close or replace any Master Brief row. The remaining brief batches (head/face, body-derived garments, headwear/hair, expressions, modular export) remain open. The shared Blender asset-generation scope remains unchanged.

@@ -29,3 +29,10 @@ Persist stable character ID, schema version, template ID, generator version, sty
 
 ## Preservation
 Keep existing Foundry APIs/UI, recipe persistence, pure-Python generator as prototype/fallback, imported-GLB workflows, modular Quaternius/Kenney catalogues and Godot worker. The Blender authoring path must improve output quality, not break existing projects.
+
+
+## Foundry v3 — body-first implementation status
+
+The correction brief is a character-generation addendum, not a reduction of the shared Blender factory. The existing `asset_factory.py` entry point still dispatches all non-character domains. Character generation now defaults to the new `scripts/blender/foundry/` package; the former primitive character generator is retained only when a recipe explicitly sets `generator_path: "fallback_prototype"`.
+
+Batch 1 source now defines a single joint/radius specification used by the Blender Skin-modifier body graph and armature, including a head placeholder, torso, arms, four articulated fingers plus thumb per hand, legs and feet. Male/female body radii differ. Surface-distance weights are limited to four influences. Integrity diagnostics report connected components, manifold edges, loose vertices, zero-area faces, zero-weight vertices and influence counts. These are implementation claims from source inspection only; Blender execution, Godot import and user visual acceptance remain pending.
