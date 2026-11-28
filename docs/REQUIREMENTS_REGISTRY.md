@@ -316,7 +316,7 @@ The previous 171-row requirement inventory remains available in the repository h
 | CHAR-V3-001 | One deterministic joint/radius table drives body graph and armature | `scripts/blender/foundry/skeleton_spec.py` | IN PROGRESS; tests added, not executed here |
 | CHAR-V3-002 | Continuous Skin-modifier body includes torso, head placeholder, arms, hands/fingers, legs and feet | `scripts/blender/foundry/body_builder.py` | IMPLEMENTED IN SOURCE; Blender result pending |
 | CHAR-V3-003 | Preserve canonical humanoid names while extending to finger, toe, eye, jaw and twist controls | `skeleton_spec.py` | IMPLEMENTED IN SOURCE; Godot mapping pending |
-| CHAR-V3-004 | Surface-distance skin weights, max four influences | `body_builder.py` | IMPLEMENTED IN SOURCE; runtime evidence pending |
+| CHAR-V3-004 | Bone-heat weights with segment-distance fallback and max four influences | `body_builder.py` | IMPLEMENTED IN SOURCE; runtime evidence pending |
 | CHAR-V3-005 | Measured integrity report and v3-aware Blender/Godot verifier | `foundry/diagnostics.py`, `scripts/verify_blender_assets.py` | IMPLEMENTED IN SOURCE; not run |
 
 No item above is VERIFIED. This addendum does not close or replace any Master Brief row. The remaining brief batches (head/face, body-derived garments, headwear/hair, expressions, modular export) remain open. The shared Blender asset-generation scope remains unchanged.
