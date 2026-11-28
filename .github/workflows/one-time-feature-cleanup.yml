@@ -33,7 +33,7 @@ jobs:
             const currentRunId = context.runId;
 
             const runs = await github.paginate(
-              github.rest.actions.listWorkflowRuns,
+              github.rest.actions.listWorkflowRunsForRepo,
               { owner, repo, branch, per_page: 100 }
             );
             const oldRuns = runs.filter((run) => run.id !== currentRunId);
@@ -60,12 +60,12 @@ jobs:
               github.rest.actions.getActionsCacheList,
               { owner, repo, ref: branchRef, per_page: 100 }
             );
-            for (const cache of caches.actions_caches || []) {
+            for (const cache of caches) {
               await github.rest.actions.deleteActionsCacheById({
                 owner, repo, cache_id: cache.id
               });
             }
-            core.info(`Deleted ${(caches.actions_caches || []).length} cache(s) for ${branchRef}.`);
+            core.info(`Deleted ${caches.length} cache(s) for ${branchRef}.`);
 
             let deletedRuns = 0;
             for (const run of oldRuns) {
