@@ -500,8 +500,12 @@ def rig(parts):
     }
     welded_groups = [
         _fuse_component_group(
-            parts, {"Body | neck", "Face | sculpted head"},
-            "Character | welded head and neck", .018,
+            parts,
+            {
+                "Body | neck", "Face | sculpted head",
+                "Face | cheek volume.L", "Face | cheek volume.R",
+            },
+            "Character | welded head, neck and cheeks", .014,
             ["Neck", "Head"], specs, "head_neck",
         ),
         _fuse_component_group(
@@ -848,6 +852,16 @@ def character(recipe=None):
     ), "head")
 
     for sign, side in ((-1, "L"), (1, "R")):
+        # These cheek volumes are deliberately overlapped with the head and
+        # voxel-welded into its skin surface below, creating facial planes.
+        add(loft(
+            "Face | cheek volume." + side,
+            (sign * .205, -.175, 2.405),
+            [(-.105, .025, .035, 0), (-.065, .082, .070, -.012),
+             (0, .125, .105, -.018), (.065, .090, .078, -.010),
+             (.105, .025, .035, 0)],
+            skin, 40,
+        ), "head")
         add(ball("Ear | outer." + side, (sign * .335, -.005, 2.51),
                  (.082, .075, .13), highlight), "head")
         add(ball("Ear | inner." + side, (sign * .382, -.055, 2.51),
@@ -864,12 +878,22 @@ def character(recipe=None):
         add(ball("Eye | catchlight." + side, (x - .012, -.375, 2.642),
                  (.011, .008, .016), eye_white, 20), "head")
         blink_meshes.extend((white, iris_obj, pupil_obj))
-        add(curve("Face | upper eyelid." + side,
-                  [(x - .085, -.29, 2.62), (x, -.35, 2.72),
-                   (x + .085, -.29, 2.62)], .018, ear_inner), "head")
-        add(curve("Face | lower eyelid." + side,
-                  [(x - .082, -.29, 2.59), (x, -.345, 2.55),
-                   (x + .082, -.29, 2.59)], .014, highlight), "head")
+        # Sculpted tapered eyelid rims follow the eye socket instead of relying
+        # on uniform decorative curves. The tapered ends blend into the cheek.
+        add(sweep_tube(
+            "Face | upper eyelid." + side,
+            [(x - .085, -.300, 2.62), (x - .052, -.335, 2.685),
+             (x, -.352, 2.715), (x + .052, -.335, 2.685),
+             (x + .085, -.300, 2.62)],
+            [.006, .013, .016, .013, .006], ear_inner, 16,
+        ), "head")
+        add(sweep_tube(
+            "Face | lower eyelid." + side,
+            [(x - .082, -.300, 2.59), (x - .048, -.330, 2.565),
+             (x, -.348, 2.55), (x + .048, -.330, 2.565),
+             (x + .082, -.300, 2.59)],
+            [.005, .010, .012, .010, .005], highlight, 16,
+        ), "head")
         add(curve("Face | brow." + side,
                   [(x - .085, -.285, 2.765), (x, -.335, 2.79),
                    (x + .085, -.285, 2.765)], .026, hair), "head")
@@ -882,12 +906,20 @@ def character(recipe=None):
     ), "head")
     mouth_obj = add(ball("Face | mouth cavity", (0, -.275, 2.245),
                          (.105, .035, .048), mouth, 32), "head")
-    add(curve("Face | upper lip",
-              [(-.12, -.308, 2.285), (0, -.323, 2.275),
-               (.12, -.308, 2.285)], .014, ear_inner), "head")
-    add(curve("Face | lower lip",
-              [(-.09, -.30, 2.225), (0, -.315, 2.205),
-               (.09, -.30, 2.225)], .012, highlight), "head")
+    add(sweep_tube(
+        "Face | upper lip",
+        [(-.12, -.308, 2.285), (-.065, -.322, 2.278),
+         (0, -.328, 2.272), (.065, -.322, 2.278),
+         (.12, -.308, 2.285)],
+        [.004, .012, .015, .012, .004], ear_inner, 16,
+    ), "head")
+    add(sweep_tube(
+        "Face | lower lip",
+        [(-.09, -.300, 2.225), (-.045, -.315, 2.211),
+         (0, -.320, 2.205), (.045, -.315, 2.211),
+         (.09, -.300, 2.225)],
+        [.004, .010, .013, .010, .004], highlight, 16,
+    ), "head")
     for sign, side in ((-1, "L"), (1, "R")):
         add(ball("Face | cheek highlight." + side,
                  (sign * .225, -.222, 2.405), (.075, .035, .055),
