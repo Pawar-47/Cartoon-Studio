@@ -55,3 +55,11 @@ def test_foundry_has_gender_specific_skin_proportions() -> None:
     female = skeleton_spec.skeleton_payload("female")
     assert male["radii"]["Neck"] != female["radii"]["Neck"]
     assert male["radii"]["Chest"] != female["radii"]["Chest"]
+
+
+def test_foundry_weight_pipeline_prefers_bone_heat_and_has_deterministic_fallback() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert 'bpy.ops.object.parent_set(type="ARMATURE_AUTO")' in source
+    assert 'weight_source = "segment_distance_fallback"' in source
+    assert "[:4]" in source
+    assert "for _pass in range(4)" in source

@@ -77,27 +77,96 @@ def _create_armature_and_weights(body):
     for name, _head, _tail, _parent, deform in spec.BONES:
         arm.data.bones[name].use_deform = deform
 
-    groups = {name: body.vertex_groups.new(name=name) for name, *_ in spec.BONES if name not in {"LeftEye","RightEye","Jaw"}}
-    segments = []
-    for name, head_key, tail_key, _parent, _deform in spec.BONES:
-        if name not in groups:
-            continue
-        segments.append((name, Vector(spec.JOINTS[head_key]), Vector(spec.JOINTS[tail_key])))
-    for vertex in body.data.vertices:
-        point = vertex.co
-        ranked = sorted(
-            (_segment_distance(point, start, end), name)
-            for name, start, end in segments
-        )[:4]
-        raw = [1.0 / ((distance + .035) ** 2) for distance, _name in ranked]
-        total = sum(raw) or 1.0
-        for (_distance, name), weight in zip(ranked, raw):
-            groups[name].add([vertex.index], weight / total, "REPLACE")
-    modifier = body.modifiers.new("Foundry v3 | shared skeleton skin", "ARMATURE")
-    modifier.object = arm
+    # Prefer Blender's bone-heat solution on the single continuous surface.
+    # If heat cannot solve this branching hand/foot topology, use the deterministic
+    # segment-distance fallback; both paths receive identical cleanup.
+    weight_source = "bone_heat"
+    try:
+        bpy.ops.object.select_all(action="DESELECT")
+        body.select_set(True)
+        arm.select_set(True)
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+        if not body.vertex_groups or any(not vertex.groups for vertex in body.data.vertices):
+            raise RuntimeError("Bone heat left one or more vertices unweighted")
+        initial_weights = []
+        group_names = {group.index: group.name for group in body.vertex_groups}
+        for vertex in body.data.vertices:
+            initial_weights.append({
+                group_names[item.group]: item.weight
+                for item in vertex.groups
+                if item.group in group_names and item.weight > 1e-8
+            })
+    except (RuntimeError, TypeError):
+        weight_source = "segment_distance_fallback"
+        for group in list(body.vertex_groups):
+            body.vertex_groups.remove(group)
+        segments = [
+            (name, Vector(spec.JOINTS[head_key]), Vector(spec.JOINTS[tail_key]))
+            for name, head_key, tail_key, _parent, _deform in spec.BONES
+            if name not in {"LeftEye", "RightEye", "Jaw"}
+        ]
+        initial_weights = []
+        for vertex in body.data.vertices:
+            ranked = sorted(
+                (_segment_distance(vertex.co, start, end), name)
+                for name, start, end in segments
+            )[:4]
+            raw = [1.0 / ((distance + .035) ** 2) for distance, _name in ranked]
+            total = sum(raw) or 1.0
+            initial_weights.append({
+                name: weight / total
+                for (_distance, name), weight in zip(ranked, raw)
+            })
+
+    # Rebuild a clean, predictable group set. Smooth weights over the actual
+    # body edge graph, then enforce glTF's four-influence limit and normalization.
+    for group in list(body.vertex_groups):
+        body.vertex_groups.remove(group)
+    groups = {
+        name: body.vertex_groups.new(name=name)
+        for name, *_ in spec.BONES
+        if name not in {"LeftEye", "RightEye", "Jaw"}
+    }
+    neighbours = [set() for _vertex in body.data.vertices]
+    for edge in body.data.edges:
+        left, right = edge.vertices
+        neighbours[left].add(right)
+        neighbours[right].add(left)
+    smoothed = initial_weights
+    for _pass in range(4):
+        next_weights = []
+        for index, own in enumerate(smoothed):
+            adjacent = [smoothed[item] for item in neighbours[index]]
+            if not adjacent:
+                next_weights.append(dict(own))
+                continue
+            averaged = {}
+            for row in adjacent:
+                for name, value in row.items():
+                    averaged[name] = averaged.get(name, 0.0) + value / len(adjacent)
+            names = set(own) | set(averaged)
+            next_weights.append({
+                name: .5 * own.get(name, 0.0) + .5 * averaged.get(name, 0.0)
+                for name in names
+            })
+        smoothed = next_weights
+    for index, values in enumerate(smoothed):
+        ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)[:4]
+        total = sum(weight for _name, weight in ranked) or 1.0
+        for name, weight in ranked:
+            groups[name].add([index], weight / total, "REPLACE")
+    modifier = next(
+        (item for item in body.modifiers if item.type == "ARMATURE" and item.object == arm),
+        None,
+    )
+    if modifier is None:
+        modifier = body.modifiers.new("Foundry v3 | shared skeleton skin", "ARMATURE")
+        modifier.object = arm
     body.parent = arm
     body["cartoon_studio_body_role"] = "single_connected_body_skin"
     body["cartoon_studio_skeleton_profile"] = spec.RIG_PROFILE_ID
+    body["cartoon_studio_weight_source"] = weight_source
     arm["cartoon_studio_rig_profile_v2"] = spec.RIG_PROFILE_ID
     arm["cartoon_studio_legacy_rig_profile_id"] = "cartoon-studio.humanoid.v1"
     return arm
