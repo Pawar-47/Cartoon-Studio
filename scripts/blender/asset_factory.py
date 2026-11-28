@@ -1534,12 +1534,14 @@ def main():
     scene.render.engine="BLENDER_EEVEE_NEXT"
     bpy.ops.wm.save_as_mainfile(filepath=str(blend))
     manifest={"schema_version":1,"asset_id":a.asset_id,"asset_kind":a.asset_kind,"name":a.name,
-      "generator":"cartoon-studio-blender-factory","generator_version":"0.4.0","culture_profile":a.culture_profile,
+      "generator":"cartoon-studio-blender-factory","generator_version":details.get("generator_version","0.4.0"),"generator_path":details.get("generator_path","shared_blender_factory"),"culture_profile":a.culture_profile,
       "blender_version":bpy.app.version_string,"source_file":blend.name,"glb_file":glb.name,
       "preview_file":preview.name,"editable_source":True,
       "recipe_file":a.recipe_json.name if a.recipe_json else None,
       "license":"Original procedural asset; no third-party geometry included.",
       "details":details}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+    if a.asset_kind == "character" and isinstance(details.get("body_integrity"), dict):
+        (out/"integrity.json").write_text(json.dumps(details["body_integrity"],indent=2),encoding="utf-8")
     print("CARTOON_STUDIO_ASSET_COMPLETE "+json.dumps(manifest))
 if __name__=="__main__": main()

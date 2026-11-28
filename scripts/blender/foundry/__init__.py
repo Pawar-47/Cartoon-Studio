@@ -1,7 +1,6 @@
 """Shared Blender character foundry package, version 3."""
 from __future__ import annotations
 
-from .body_builder import build_body
 from .diagnostics import mesh_integrity
 from .skeleton_spec import GENERATOR_VERSION, RIG_PROFILE_ID, skeleton_payload
 
@@ -10,6 +9,7 @@ def build_character(recipe=None):
     recipe = recipe if isinstance(recipe, dict) else {}
     template_id = str(recipe.get("master_template_id", "cartoon-studio.stylized-adult.v1"))
     gender = "female" if "female" in template_id.lower() else "male"
+    from .body_builder import build_body
     body, armature = build_body(gender)
     skin = bpy_material = None
     try:

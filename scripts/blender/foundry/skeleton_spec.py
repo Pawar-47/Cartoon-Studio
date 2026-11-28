@@ -54,6 +54,18 @@ JOINTS = {
     "RightHeel": (0.19, 0.075, 0.075),
     "RightFootBall": (0.19, -0.20, 0.065),
     "RightToe": (0.19, -0.38, 0.055),
+    "LeftUpperArmTwistHead": (-0.48, 0.0, 1.66),
+    "LeftUpperArmTwistTail": (-0.61, 0.0, 1.42),
+    "LeftLowerArmTwistHead": (-0.69, 0.0, 1.25),
+    "LeftLowerArmTwistTail": (-0.715, 0.0, 1.10),
+    "LeftUpperLegTwistHead": (-0.19, 0.0, 0.82),
+    "LeftUpperLegTwistTail": (-0.19, 0.0, 0.62),
+    "RightUpperArmTwistHead": (0.48, 0.0, 1.66),
+    "RightUpperArmTwistTail": (0.61, 0.0, 1.42),
+    "RightLowerArmTwistHead": (0.69, 0.0, 1.25),
+    "RightLowerArmTwistTail": (0.715, 0.0, 1.10),
+    "RightUpperLegTwistHead": (0.19, 0.0, 0.82),
+    "RightUpperLegTwistTail": (0.19, 0.0, 0.62),
     "LeftEyeJoint": (-0.14, -0.285, 2.64),
     "RightEyeJoint": (0.14, -0.285, 2.64),
     "JawJoint": (0.0, -0.12, 2.42),
@@ -119,9 +131,9 @@ for side in ("Left", "Right"):
         BONES.append((name, start, endpoint, previous, True))
         previous, start = name, endpoint
     BONES.extend([
-        (f"{side}UpperArmTwist", f"{side}Shoulder", f"{side}UpperArm", f"{side}UpperArm", True),
-        (f"{side}LowerArmTwist", f"{side}Elbow", f"{side}Wrist", f"{side}LowerArm", True),
-        (f"{side}UpperLegTwist", f"{side}Hip", f"{side}Knee", f"{side}UpperLeg", True),
+        (f"{side}UpperArmTwist", f"{side}UpperArmTwistHead", f"{side}UpperArmTwistTail", f"{side}UpperArm", True),
+        (f"{side}LowerArmTwist", f"{side}LowerArmTwistHead", f"{side}LowerArmTwistTail", f"{side}LowerArm", True),
+        (f"{side}UpperLegTwist", f"{side}UpperLegTwistHead", f"{side}UpperLegTwistTail", f"{side}UpperLeg", True),
     ])
 
 # Tree graph for the Blender Skin modifier. The same joint coordinates drive
@@ -160,8 +172,8 @@ def _radius_pair(rx: float, ry: float, female_scale: float = 1.0):
     return {"male": (rx, ry), "female": (rx * female_scale, ry * female_scale)}
 
 RADII = {
-    "HipsStart": _radius_pair(.28, .20), "Hips": _radius_pair(.30, .22),
-    "Spine": _radius_pair(.30, .20), "Chest": {"male": (.42,.26), "female": (.37,.24)},
+    "HipsStart": _radius_pair(.28, .20), "Hips": {"male": (.30,.22), "female": (.33,.23)},
+    "Spine": {"male": (.30,.20), "female": (.26,.18)}, "Chest": {"male": (.42,.26), "female": (.37,.24)},
     "Neck": {"male": (.13,.12), "female": (.105,.10)},
     "HeadBase": {"male": (.19,.20), "female": (.185,.195)},
     "HeadMid": {"male": (.36,.34), "female": (.35,.33)},
@@ -179,7 +191,7 @@ for side in ("Left", "Right"):
         f"{side}Knuckle3": {"male": (.05,.04), "female": (.042,.034)},
         f"{side}Knuckle4": {"male": (.045,.04), "female": (.038,.034)},
         f"{side}ThumbBase": {"male": (.05,.045), "female": (.043,.04)},
-        f"{side}Hip": {"male": (.20,.19), "female": (.205,.19)},
+        f"{side}Hip": {"male": (.20,.19), "female": (.22,.20)},
         f"{side}Knee": {"male": (.14,.13), "female": (.135,.125)},
         f"{side}Ankle": {"male": (.085,.08), "female": (.075,.07)},
         f"{side}Heel": {"male": (.105,.12), "female": (.095,.11)},
