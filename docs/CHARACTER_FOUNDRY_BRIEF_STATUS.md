@@ -336,3 +336,16 @@ depth, re-seated at a 0.054 radius with a 0.032 socket, and built at 96 × 64
 segments so the iris and pupil bands are round instead of a blocky square. Both
 eyes are present in the pack's front and three-quarter face renders; a side
 turnaround necessarily shows one.
+
+
+
+## 2026-11-29 — Digit lanes widened and the last wire edges removed
+
+The first run of the new hand layout reported 26 finger-isolation violations
+and the connectivity gate still failed on exactly two wire edges. The lanes were
+0.044 apart while a digit is 0.052 across, so neighbouring digits merged into a
+paddle; they are now 0.056 apart (y −0.084, −0.028, +0.028, +0.084 at
+x ±0.715), which keeps a small web between them. The two wire edges sat between
+the shoulder and a vertex above the neck cut; cutting and welding the neck can
+leave an edge with no face, and the head builder now removes any such edge before
+the mesh is written, the same cleanup the surface symmetrizer already performs.

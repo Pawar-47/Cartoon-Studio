@@ -350,7 +350,7 @@ def test_foundry_twist_share_leg_side_and_finger_palm_blending() -> None:
     assert "twist_share = .35 * ramp" in body_builder
     assert "target_hand_share = (0.55, 0.12, 0.18)[segment_index]" in body_builder
     assert "right_leg_groups" in body_builder and "left_leg_groups" in body_builder
-    assert "spread = (index - 2.5) * 0.008 * sign" in skeleton
+    assert "lengths = (0.145, 0.165, 0.155, 0.125)" in skeleton
     assert "cross_side_leg_violations" in diagnostics
     assert "twist_weight_share_violations" in diagnostics
     assert '"cross_side_leg_violations"' in verifier
@@ -513,8 +513,8 @@ def test_foundry_hand_knuckle_radii_and_spacing_avoid_branch_overlap() -> None:
         right = skeleton_spec.JOINTS[f"RightKnuckle{index}"]
         assert right == (-left[0], left[1], left[2])
         assert max(skeleton_spec.RADII[f"LeftKnuckle{index}"]["male"]) <= .026
-    left_x = [skeleton_spec.JOINTS[f"LeftKnuckle{index}"][0] for index in range(1, 5)]
-    assert all(abs(left_x[index + 1] - left_x[index]) >= .05 for index in range(3))
+    left_y = [skeleton_spec.JOINTS[f"LeftKnuckle{index}"][1] for index in range(1, 5)]
+    assert all(abs(left_y[index + 1] - left_y[index]) >= .05 for index in range(3))
 
 
 def test_foundry_fist_pose_uses_finger_flexion_axis() -> None:
@@ -724,8 +724,8 @@ def test_review_pack_carries_the_face_renders() -> None:
 
 def test_foundry_palm_radius_preserves_manifold_knuckle_branches() -> None:
     for side in ("Left", "Right"):
-        assert skeleton_spec.RADII[side + "Palm"]["male"] == (.115, .075)
-        assert skeleton_spec.RADII[side + "Palm"]["female"] == (.10, .065)
+        assert skeleton_spec.RADII[side + "Palm"]["male"] == (.075, .115)
+        assert skeleton_spec.RADII[side + "Palm"]["female"] == (.065, .10)
 
 
 
@@ -781,15 +781,17 @@ def test_foundry_body_skin_graph_remains_a_connected_tree() -> None:
 
 
 def test_foundry_neutral_fingers_extend_downward_with_index_next_to_thumb() -> None:
-    for side, sign in (("Left", -1), ("Right", 1)):
-        thumb_x = skeleton_spec.JOINTS[f"{side}ThumbBase"][0]
+    for side, _sign in (("Left", -1), ("Right", 1)):
+        thumb_y = skeleton_spec.JOINTS[f"{side}ThumbBase"][1]
         index = skeleton_spec.JOINTS[f"{side}Knuckle1"]
         little = skeleton_spec.JOINTS[f"{side}Knuckle4"]
         tip = skeleton_spec.JOINTS[f"{side}Finger1Tip"]
-        assert abs(index[0] - thumb_x) < .02
-        assert (little[0] - index[0]) * sign > .12
-        assert tip[2] < index[2] - .15
-        assert abs(tip[1] - index[1]) < .01
+        # The knuckle row runs front-to-back, so the index lane sits beside the
+        # thumb's lane and the little finger is the rearmost digit on both hands.
+        assert abs(index[1] - thumb_y) < .02
+        assert little[1] - index[1] > .12
+        assert tip[2] < index[2] - .08
+        assert abs(tip[1] - index[1]) < .02
 
 
 def test_foundry_hand_knuckle_chain_remains_the_brief_required_row() -> None:

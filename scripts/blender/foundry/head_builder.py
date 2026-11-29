@@ -318,6 +318,12 @@ def attach_head(body, gender: str = "male"):
                 offset += Vector(direction) * (amplitude * math.exp(-falloff))
             vertex.co += offset
 
+        # Cutting and welding the neck, and mirroring the surface, can leave an
+        # edge with no face on it near the shoulder. A wire edge is reported as
+        # a non-manifold edge, so it is removed before the mesh is written.
+        wire_edges = [edge for edge in bm.edges if not edge.link_faces]
+        if wire_edges:
+            bmesh.ops.delete(bm, geom=wire_edges, context="EDGES")
         bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
         bm.normal_update()
         bm.to_mesh(body.data)
