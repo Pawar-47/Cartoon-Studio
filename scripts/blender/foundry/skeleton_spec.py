@@ -24,25 +24,23 @@ JOINTS = {
     "LeftUpperArm": (-0.56, 0.0, 1.56),
     "LeftElbow": (-0.68, 0.0, 1.31),
     "LeftWrist": (-0.73, 0.0, 1.03),
-    "LeftPalm": (-0.73, -0.015, 0.91),
-    # The knuckle row sits forward of the palm centre so the fingers grow out of
-    # the front edge of the palm instead of out of its middle. Standing on the
-    # palm centre, the four digits read as a claw in the review renders.
-    "LeftKnuckle1": (-0.84, -0.085, 0.87),
-    "LeftKnuckle2": (-0.78, -0.085, 0.87),
-    "LeftKnuckle3": (-0.72, -0.085, 0.87),
-    "LeftKnuckle4": (-0.66, -0.085, 0.87),
-    "LeftThumbBase": (-0.655, -0.045, 0.905),
+    "LeftPalm": (-0.73, 0.015, 0.91),
+    # Index is adjacent to the thumb; little finger is the outermost digit.
+    "LeftKnuckle1": (-0.66, 0.0, 0.87),
+    "LeftKnuckle2": (-0.72, 0.0, 0.87),
+    "LeftKnuckle3": (-0.78, 0.0, 0.87),
+    "LeftKnuckle4": (-0.84, 0.0, 0.87),
+    "LeftThumbBase": (-0.66, -0.005, 0.91),
     "RightShoulder": (0.40, 0.0, 1.80),
     "RightUpperArm": (0.56, 0.0, 1.56),
     "RightElbow": (0.68, 0.0, 1.31),
     "RightWrist": (0.73, 0.0, 1.03),
-    "RightPalm": (0.73, -0.015, 0.91),
-    "RightKnuckle1": (0.84, -0.085, 0.87),
-    "RightKnuckle2": (0.78, -0.085, 0.87),
-    "RightKnuckle3": (0.72, -0.085, 0.87),
-    "RightKnuckle4": (0.66, -0.085, 0.87),
-    "RightThumbBase": (0.655, -0.045, 0.905),
+    "RightPalm": (0.73, 0.015, 0.91),
+    "RightKnuckle1": (0.66, 0.0, 0.87),
+    "RightKnuckle2": (0.72, 0.0, 0.87),
+    "RightKnuckle3": (0.78, 0.0, 0.87),
+    "RightKnuckle4": (0.84, 0.0, 0.87),
+    "RightThumbBase": (0.66, -0.005, 0.91),
     "LeftHip": (-0.19, 0.0, 0.95),
     "LeftKnee": (-0.19, 0.0, 0.50),
     "LeftAnkle": (-0.19, 0.0, 0.10),
@@ -74,17 +72,25 @@ JOINTS = {
 
 def _finger_joints(side: str, sign: float) -> None:
     knuckles = [f"{side}Knuckle{i}" for i in range(1, 5)]
-    lengths = (0.145, 0.17, 0.16, 0.125)
+    # Neutral fingers hang below the palm (-Z), not forward into the camera (-Y).
+    # Knuckle 1 is the index beside the thumb; knuckle 4 is the little finger.
+    lengths = (0.17, 0.19, 0.18, 0.15)
     for index, (knuckle, length) in enumerate(zip(knuckles, lengths), start=1):
         x, y, z = JOINTS[knuckle]
-        spread = (index - 2.5) * 0.012 * -sign
-        JOINTS[f"{side}Finger{index}Intermediate"] = (x + spread, y - length * 0.52, z - 0.008)
-        JOINTS[f"{side}Finger{index}Distal"] = (x + spread * 1.25, y - length, z - 0.014)
-        JOINTS[f"{side}Finger{index}Tip"] = (x + spread * 1.35, y - length * 1.12, z - 0.018)
+        spread = (index - 2.5) * 0.008 * sign
+        JOINTS[f"{side}Finger{index}Intermediate"] = (
+            x + spread, y, z - length * 0.52
+        )
+        JOINTS[f"{side}Finger{index}Distal"] = (
+            x + spread * 1.25, y, z - length
+        )
+        JOINTS[f"{side}Finger{index}Tip"] = (
+            x + spread * 1.35, y, z - length * 1.12
+        )
     x, y, z = JOINTS[f"{side}ThumbBase"]
-    JOINTS[f"{side}ThumbIntermediate"] = (x + sign * -0.045, y - 0.055, z - 0.065)
-    JOINTS[f"{side}ThumbDistal"] = (x + sign * -0.075, y - 0.095, z - 0.105)
-    JOINTS[f"{side}ThumbTip"] = (x + sign * -0.085, y - 0.115, z - 0.125)
+    JOINTS[f"{side}ThumbIntermediate"] = (x + sign * -0.045, y - 0.035, z - 0.045)
+    JOINTS[f"{side}ThumbDistal"] = (x + sign * -0.075, y - 0.060, z - 0.075)
+    JOINTS[f"{side}ThumbTip"] = (x + sign * -0.085, y - 0.075, z - 0.095)
 
 _finger_joints("Left", -1.0)
 _finger_joints("Right", 1.0)

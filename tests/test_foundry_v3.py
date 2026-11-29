@@ -348,9 +348,9 @@ def test_foundry_twist_share_leg_side_and_finger_palm_blending() -> None:
         ROOT / "scripts" / "verify_blender_assets.py"
     ).read_text(encoding="utf-8")
     assert "twist_share = .35 * ramp" in body_builder
-    assert "target_hand_share = (0.55, 0.12, 0.02)[segment_index]" in body_builder
+    assert "target_hand_share = (0.55, 0.12, 0.18)[segment_index]" in body_builder
     assert "right_leg_groups" in body_builder and "left_leg_groups" in body_builder
-    assert "spread = (index - 2.5) * 0.012 * -sign" in skeleton
+    assert "spread = (index - 2.5) * 0.008 * sign" in skeleton
     assert "cross_side_leg_violations" in diagnostics
     assert "twist_weight_share_violations" in diagnostics
     assert '"cross_side_leg_violations"' in verifier
@@ -364,6 +364,8 @@ def test_foundry_surface_is_symmetrized_before_weight_generation() -> None:
     body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
     assert "def _symmetrize_surface(body" in body
     assert "_symmetrize_surface(body)" in body
+    assert "bmesh.ops.symmetrize(" in body
+    assert 'direction="-X"' in body
     assert "cartoon_studio_geometry_mirror_pairs" in body
 
 
@@ -404,7 +406,7 @@ def test_foundry_joint_masks_use_continuous_falloff() -> None:
     assert "soft_window(elbow_t, -.12, .75, .25)" in body
     assert "soft_window(hip_t, -.18, .32, .12)" in body
     assert "soft_window(knee_t, -.15, .20, .22)" in body
-    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .06)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .10)" in body
     assert "midline_factor = _smoothstep(abs(vertex.co.x) / .04)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
     assert body.index(
@@ -430,8 +432,13 @@ def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     assert "smooth_weight_maps(" in body
     assert "z_min=" not in body and "z_max=" not in body and "x_limit" not in body
     assert '"LeftShoulder", "RightShoulder"' in body
-    assert 'spec.JOINTS["Neck"], .24, passes=2, blend=.18' in body
-    assert 'spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.18' in body
+    assert 'spec.JOINTS["Spine"], .30, passes=3, blend=.25' in body
+    assert 'spec.JOINTS["Neck"], .34, passes=4, blend=.28' in body
+    assert 'spec.JOINTS[side + "Shoulder"], .42, passes=4, blend=.30' in body
+    assert 'spec.JOINTS[side + "Elbow"], .28, passes=3, blend=.25' in body
+    assert 'spec.JOINTS[side + "Wrist"], .24, passes=3, blend=.25' in body
+    assert 'spec.JOINTS[side + "Hip"], .25, passes=3, blend=.25' in body
+    assert 'spec.JOINTS[side + "Knee"], .22, passes=3, blend=.25' in body
     assert 'for _pass in range(2):' in body
     assert '.82 * own.get(name, 0.0) + .18 * averaged.get(name, 0.0)' in body
 
@@ -479,7 +486,7 @@ def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     assert "soft_window(elbow_t, -.20, .20, .25)" in body
     assert "shoulder_keep = (" in body
     assert "destination = " in body
-    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .06)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .10)" in body
     assert "head_factor = head_lateral_factor * head_vertical_factor" in body
     assert "head_lateral_factor = 1.0 - _smoothstep" in body
     assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body
@@ -512,8 +519,9 @@ def test_foundry_hand_knuckle_radii_and_spacing_avoid_branch_overlap() -> None:
 
 def test_foundry_fist_pose_uses_finger_flexion_axis() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
-    assert 'fist[side + digit + segment] = ((1, 0, 0), -degrees)' in source
+    assert 'fist[side + digit + segment] = ((1, 0, 0), degrees)' in source
     assert 'spread[side + digit + "Proximal"]' in source
+    assert '(0, 1, 0), (digit_index - 2) * 8 * sign' in source
 
 
 def test_foundry_integrity_report_records_non_manifold_edge_evidence() -> None:
@@ -551,7 +559,7 @@ def test_foundry_joint_pivot_containment_covers_shoulders_hips_and_ankles() -> N
 
 def test_foundry_finger_spread_rotates_digits_outward() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
-    assert "(2 - digit_index) * 8 * sign" in source
+    assert "(digit_index - 2) * 8 * sign" in source
 
 
 def test_foundry_leg_influences_fade_out_above_the_hip_cap() -> None:
@@ -696,7 +704,10 @@ def test_foundry_head_is_wired_before_weighting_and_has_whitelisted_eyes() -> No
     assert "def attach_head(" in head
     assert "bmesh.ops.bisect_plane(" in head
     assert "bmesh.ops.bridge_loops(" in head
-    assert "HEAD_BRIDGE_FRACTIONS = (1.0 / 3.0, 2.0 / 3.0, 1.0)" in head
+    assert (
+        "HEAD_BRIDGE_FRACTIONS = (1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, "
+        "4.0 / 6.0, 5.0 / 6.0, 1.0)" in head
+    )
     assert "Neck opening is not one simple closed edge loop" in head
     assert "cartoon_studio_head_rule" in head
     assert "from .head_builder import build_eyes, head_landmarks" in foundry
@@ -748,7 +759,8 @@ def test_foundry_body_skin_ends_at_neck_and_head_is_built_from_opening() -> None
     assert ("Chest", "Neck") in skeleton_spec.BODY_SKIN_EDGES
     assert all(not (set(edge) & placeholder) for edge in skeleton_spec.BODY_SKIN_EDGES)
     assert head_builder.NECK_CUT_Z < head_builder.HEAD_PROFILE[0][0]
-    assert head_builder.HEAD_BRIDGE_FRACTIONS == (1.0 / 3.0, 2.0 / 3.0, 1.0)
+    expected_bridge = (1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, 4.0 / 6.0, 5.0 / 6.0, 1.0)
+    assert head_builder.HEAD_BRIDGE_FRACTIONS == expected_bridge
 
 
 def test_foundry_body_skin_graph_remains_a_connected_tree() -> None:
@@ -766,3 +778,41 @@ def test_foundry_body_skin_graph_remains_a_connected_tree() -> None:
         stack.extend(adjacency[current] - seen)
     assert seen == nodes
     assert len(skeleton_spec.BODY_SKIN_EDGES) == len(nodes) - 1
+
+
+def test_foundry_neutral_fingers_extend_downward_with_index_next_to_thumb() -> None:
+    for side, sign in (("Left", -1), ("Right", 1)):
+        thumb_x = skeleton_spec.JOINTS[f"{side}ThumbBase"][0]
+        index = skeleton_spec.JOINTS[f"{side}Knuckle1"]
+        little = skeleton_spec.JOINTS[f"{side}Knuckle4"]
+        tip = skeleton_spec.JOINTS[f"{side}Finger1Tip"]
+        assert abs(index[0] - thumb_x) < .02
+        assert (little[0] - index[0]) * sign > .12
+        assert tip[2] < index[2] - .15
+        assert abs(tip[1] - index[1]) < .01
+
+
+def test_foundry_hand_knuckle_chain_remains_the_brief_required_row() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "skeleton_spec.py").read_text(encoding="utf-8")
+    assert '(f"{side}Palm", f"{side}Knuckle1")' in source
+    assert '(f"{side}Knuckle1", f"{side}Knuckle2")' in source
+    assert '(f"{side}Knuckle2", f"{side}Knuckle3")' in source
+    assert '(f"{side}Knuckle3", f"{side}Knuckle4")' in source
+
+
+
+def test_foundry_head_base_is_above_neck_opening_and_keeps_original_height() -> None:
+    from foundry import head_builder
+
+    assert head_builder.NECK_CUT_Z == 1.98
+    assert head_builder.CHIN_Z == 2.02
+    assert head_builder.HEAD_PROFILE[0][0] == 2.04
+    assert abs(head_builder.HEAD_HEIGHT - 1.03) < 1e-9
+    assert head_builder.HEAD_PROFILE[-1][0] < head_builder.CROWN_Z
+
+
+def test_foundry_fist_curl_is_limited_to_100_degrees_total() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert '("Proximal", 30)' in source
+    assert '("Intermediate", 40)' in source
+    assert '("Distal", 30)' in source

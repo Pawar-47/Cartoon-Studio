@@ -157,32 +157,48 @@ CI #743 test job passed; Blender/Godot completed geometry generation but pose ba
 CI #744 test job passed; Blender/Godot pose battery still failed 21/42, worst 9.92033x at the shoulder/head bridge. Moving the cut plane to z=2.16 did not isolate the neck: the generated edge still connected shoulder-region body geometry to the bridge, and arm-raise compression worsened. This disproves the cut-height-only hypothesis. The actual source-level cause is the body Skin graph itself: it still includes Neck→HeadBase→HeadMid→Head placeholder branches, so the Skin modifier's neck/head junction broadens the cross-section before the detailed head bridge is attached. The next correction separates the body Skin graph from the full armature skeleton: preserve the full canonical SKIN_EDGES/SKIN_NODES payload for compatibility, but build the body surface only from BODY_SKIN_NODES/BODY_SKIN_EDGES ending at Neck. Then the existing z=1.98 cut intersects the actual neck tube, and the detailed head is grown from that isolated opening. Head weights transition from z=1.98 across the three bridge rings to the first head profile ring at z=2.04. This keeps canonical bone positions and the required head dimensions unchanged.
 
 
+## 2026-11-29 — CI #744 visual diagnosis and focused hand/pelvis correction
 
-## 2026-11-29 — Surface correction: elbow, hand and pelvis wedge
+The published male review pack from CI #744 was inspected in actual front/side/back turnarounds and the hand close-up. The neutral fingers currently project toward the camera (-Y), making them appear foreshortened and backward-bent in the front view; the index/little ordering is also reversed relative to the thumb. The hand correction preserves the correction brief's four-knuckle row and per-finger three-node chains, but reorients the neutral digits down (-Z), places the index next to the thumb, lengthens the four finger chains slightly, and corrects fist curl and finger-spread axes for the new neutral orientation. The palm remains a flat X-Z surface, so with the character facing -Y its palm side is oriented to the rear (+Y).
 
-Owner review of the published pack reported a fold at the elbow, a hand that
-reads as a claw, and a wedge of surface over one hip. Source inspection of the
-generated surface found one shared cause in the Skin modifier output:
+The front/back turnarounds also show a one-sided angular pelvis/hip flap. Inspection of the exported GLB found that the applied Skin surface was not fully symmetric: the previous mutual-nearest KDTree averaging only corrected matched pairs within 0.05 units and left unmatched pelvis junction vertices. This patch replaces that approximate point-pair adjustment with Blender BMesh's topology-aware symmetrize operation, using the negative-X half as the deterministic source for positive X. It runs before weight generation, so the body remains one connected mesh and weights are generated from the corrected geometry. No pose thresholds or acceptance gates are relaxed. CI #745 must verify topology, manifoldness, bilateral symmetry, hand pose metrics and fresh review renders for both sides; visual acceptance remains the owner's gate.
 
-- the modifier is not bilaterally symmetric, which is why the wedge appeared on
-  one hip only; the pose report had already measured it as a 0.0436 joint-pivot
-  offset on one hip against 0.0034 on the other;
-- the same output fans a flap at the pelvis branch and pinches where the forearm
-  narrows;
-- the knuckle row sat on the palm centre, so four digits grew out of the middle
-  of the palm and read as a claw;
-- the eyeballs sat 4.2 cm proud of the face, so they read as two balls stuck on
-  the front of the head.
 
-Changes in this batch: subdivision raised from one level to two; every joint
-sphere relaxed through a feathered vertex group, before and after a
-bisect-and-mirror that makes the body exactly symmetric; knuckle row and thumb
-base moved to the front edge of the palm; eye sockets deepened and the eyeballs
-seated in them; brow, lid and lip displacement raised within the brief's 0.05
-amplitude limit; eye spheres raised to 48x32 so the iris and pupil bands are
-round. The shoulder weight envelope was narrowed to the arm surface: at a 0.40
-radial reach it caught torso vertices 0.29 from the arm axis and made them 83%
-upper arm. Three edge-graph passes now close the steps the joint overrides left.
+## 2026-11-29 — CI #746: hand/pelvis correction integration
 
-No acceptance threshold changed. The measured result for this batch is the
-committed `docs/review-pack/male/pose-battery.json`.
+The independent hand-orientation and topology-aware symmetry correction was preserved. CI #746 exposed a small import regression: removing the module-level KDTree import for the new BMesh geometry symmetrizer also removed the KDTree still used later by the bilateral weight-mirroring pass. Blender stopped before generation with NameError: KDTree; the pure-Python job reported Ruff F821 at the same line. Restore the KDTree import while retaining the BMesh topology-aware geometry symmetrizer. The next structural neck correction raises the cut to z=2.04, shifts the chin/profile/crown up .04 to preserve the 1.03 head height, and starts Head weights at the new base ring z=2.08. The body-only Skin graph and all hand/pelvis changes remain intact.
+
+
+## 2026-11-29 — CI #747 integration measurements
+
+CI #747 generated the male review pack after restoring KDTree and retaining the independent BMesh symmetry/hand-orientation changes. The test job exposed four stale source assertions: two still described the old finger-spread axis/offset, one expected literal LeftPalm edges instead of the bilateral f-string, and one expected the old finger-spread sign. These are updated to the current implementation. The 42-pose battery regressed to 25/42 with worst 12.4239x at the shoulder bridge after moving the cut/head base upward to2.04; neck turn was4.28155x, neck tilt3.95963x, hip flex2.61959x, knee2.4582x, wrist2.23802x, elbow2.19609x, and the new fist pose failed5.1682x. This patch rolls the head-base shift back to the proven z=1.98/2.04 dimensions, increases the BMesh bridge from3 to6 intermediate rings, spreads Head ownership over .10 units, and reduces fist curl from145 to100 degrees to avoid distal collapse. The body-only Skin graph, BMesh bilateral symmetrizer, downward finger orientation, KDTree weight mirroring, and pelvis improvements are preserved. No acceptance threshold is relaxed.
+
+
+## 2026-11-29 — CI #748: targeted joint-weight smoothing
+
+CI #748 Blender generated the male pack, but the pose battery remained 25/42; worst shoulder raise150 12.36362x, neck turn3.96067x, neck tilt3.56330x, spine twist3.63767x, hip flex2.61959x, knee2.45820x, wrist2.23802x, elbow2.19609x, fist3.57198x. The six-ring bridge only marginally changed the shoulder edge; the remaining dominant defect is abrupt group ownership across adjacent vertices around actual joint centres. The test job failed only on two Ruff E501 lines in the newly expanded bridge assertions. This patch increases topology-aware smoothing locally around Spine, Neck, Shoulder, Elbow, Wrist, Hip and Knee using the measured joint-centred distance masks, without global smoothing or changing geometry/rig coordinates. It also increases distal finger-to-Hand transition to reduce the measured fist boundary discontinuity. The two long assertions are wrapped. All 1.8 pose thresholds remain unchanged.
+
+
+## 2026-11-29 — Surface correction: joint fillets, bilateral surface, eyes
+
+Owner review of the published pack reported a fold at the elbow and a wedge of
+surface over one hip. Reading the generated surface found one shared cause: the
+Skin modifier is not bilaterally symmetric and fans its surface at every graph
+branch. The pose report had already measured the asymmetry as a 0.0436 joint-pivot
+offset on one hip against 0.0034 on the other, and the same output fans a flap at
+the pelvis branch and pinches where the forearm narrows.
+
+Changes in this batch: subdivision raised from one level to two, so the surface
+has real resolution between the cage loops; every joint sphere relaxed through a
+feathered vertex group, before and after the bilateral symmetrizer, with a weld
+pass over the mirror seam; the shoulder weight envelope narrowed to the arm
+surface, because at a .40 radial reach it also caught torso vertices .29 from the
+arm axis and made them 83% upper arm; three edge-graph passes added after the
+joint overrides so the steps those masks leave are closed before the influence
+cap; eye sockets deepened, the eyeballs seated in them and the eye spheres raised
+to 48x32 so the iris and pupil bands are round; brow, lid and lip displacement
+raised within the brief's .05 amplitude limit.
+
+The downward neutral fingers with the index beside the thumb are kept unchanged
+from the previous batch. No acceptance threshold changed; the measured result of
+this batch is the committed `docs/review-pack/male/pose-battery.json`.

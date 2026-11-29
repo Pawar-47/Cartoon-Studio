@@ -64,44 +64,27 @@ def _redistribute_joint_pair(weights, first, first_twist, second, second_twist, 
         weights.pop(second_twist, None)
 
 
-def _symmetrize_surface(body, tolerance: float = .05) -> int:
-    """Mirror matched surface vertices around X=0 without changing topology."""
-    tree = KDTree(len(body.data.vertices))
-    for vertex in body.data.vertices:
-        tree.insert(vertex.co, vertex.index)
-    tree.balance()
-    processed = set()
-    pairs = 0
-    for vertex in body.data.vertices:
-        if vertex.index in processed or abs(vertex.co.x) < 1e-5:
-            continue
-        target = Vector((-vertex.co.x, vertex.co.y, vertex.co.z))
-        _co, mirror_index, distance = tree.find(target)
-        if mirror_index == vertex.index or distance > tolerance:
-            continue
-        mirror_vertex = body.data.vertices[mirror_index]
-        reverse_target = Vector((
-            -mirror_vertex.co.x, mirror_vertex.co.y, mirror_vertex.co.z
-        ))
-        _reverse_co, reverse_index, reverse_distance = tree.find(reverse_target)
-        if (
-            reverse_index != vertex.index
-            or reverse_distance > tolerance
-            or mirror_index in processed
-        ):
-            continue
-        reflected = Vector((
-            -mirror_vertex.co.x, mirror_vertex.co.y, mirror_vertex.co.z
-        ))
-        midpoint = (vertex.co + reflected) * .5
-        vertex.co = midpoint
-        mirror_vertex.co = Vector((-midpoint.x, midpoint.y, midpoint.z))
-        processed.add(vertex.index)
-        processed.add(mirror_index)
-        pairs += 1
-    body.data.update()
+def _symmetrize_surface(body, tolerance: float = 1e-4) -> int:
+    """Enforce exact bilateral surface symmetry, including mesh topology."""
+    import bmesh
+
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(body.data)
+        geometry = list(bm.verts) + list(bm.edges) + list(bm.faces)
+        bmesh.ops.symmetrize(
+            bm, input=geometry, direction="-X", dist=tolerance,
+            use_shapekey=False,
+        )
+        bm.normal_update()
+        pairs = sum(1 for vertex in bm.verts if vertex.co.x < -tolerance)
+        bm.to_mesh(body.data)
+        body.data.update()
+    finally:
+        bm.free()
     body["cartoon_studio_geometry_mirror_pairs"] = pairs
     body["cartoon_studio_geometry_mirror_tolerance"] = tolerance
+    body["cartoon_studio_geometry_symmetry_method"] = "bmesh_topology_negative_x_to_positive_x"
     return pairs
 
 
@@ -148,41 +131,6 @@ def _relax_joint_surface(body, centres, radius, iterations=6, factor=.5):
     body.vertex_groups.remove(group)
     body.data.update()
     return relaxed
-
-
-def _enforce_bilateral_surface(body):
-    """Bisect at X=0, mirror one half and weld the seam.
-
-    The Skin modifier is not bilaterally symmetric. This graph built a larger
-    pelvis socket on one hip than on the other, which the pose report measured as
-    a 0.044 joint-pivot offset on one side against 0.003 on the other and which
-    reads in the renders as a wedge over one hip. Keeping one half and mirroring
-    it makes the surface exactly symmetric by construction; the weld pass makes
-    sure the two halves are joined into one surface rather than touching.
-    """
-    import bmesh
-    import bpy
-
-    bpy.ops.object.select_all(action="DESELECT")
-    body.select_set(True)
-    bpy.context.view_layer.objects.active = body
-    mirror = body.modifiers.new("Foundry v3 | bilateral symmetry", "MIRROR")
-    mirror.use_axis = (True, False, False)
-    mirror.use_bisect_axis = (True, False, False)
-    mirror.use_clip = True
-    mirror.use_mirror_merge = True
-    mirror.merge_threshold = .001
-    bpy.ops.object.modifier_apply(modifier=mirror.name)
-
-    surface = bmesh.new()
-    try:
-        surface.from_mesh(body.data)
-        bmesh.ops.remove_doubles(surface, verts=list(surface.verts), dist=.0015)
-        surface.normal_update()
-        surface.to_mesh(body.data)
-        body.data.update()
-    finally:
-        surface.free()
 
 
 def _create_skin_graph(gender: str):
@@ -255,9 +203,9 @@ def _create_skin_graph(gender: str):
     body["cartoon_studio_relaxed_joint_vertices"] = relaxed
 
     _symmetrize_surface(body)
-    _enforce_bilateral_surface(body)
-    # Whatever flap the first pass left now exists on both halves, so one more
-    # short symmetric pass over the pelvis socket removes it on both hips.
+    # The symmetrizer keeps one half and mirrors it onto the other, so whatever
+    # flap the first relaxation left now sits on both hips; one more short pass
+    # over the pelvis socket takes it off both.
     _relax_joint_surface(
         body, [spec.JOINTS["LeftHip"], spec.JOINTS["RightHip"]],
         .19, iterations=4, factor=.30,
@@ -506,7 +454,7 @@ def _create_armature_and_weights(body):
                 name: value for name, value in digit_values.items()
                 if value > 1e-8
             }
-            target_hand_share = (0.55, 0.12, 0.02)[segment_index]
+            target_hand_share = (0.55, 0.12, 0.18)[segment_index]
             hand_share = max(values.get(hand_name, 0.0), target_hand_share)
             lower_share = min(values.get(lower_name, 0.0), .08)
             lower_share = min(lower_share, max(0.0, 1.0 - hand_share))
@@ -619,7 +567,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.02) / max(head_width * .22, .02)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.98) / .06)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .10)
         head_factor = head_lateral_factor * head_vertical_factor
         current_head = values.get("Head", 0.0)
         desired_head = total_weight * head_factor
@@ -814,9 +762,15 @@ def _create_armature_and_weights(body):
             factor=blend, repeat=passes, influence=influence,
         )
 
+    # A measured spine-bend/twist edge crossed from Spine into Hips on only
+    # one side of the centre line; smooth that torso junction on its own band.
+    smooth_weight_transition(
+        ("Hips", "Spine", "Chest"),
+        spec.JOINTS["Spine"], .30, passes=3, blend=.25,
+    )
     smooth_weight_transition(
         ("Spine", "Chest", "Neck", "Head"),
-        spec.JOINTS["Neck"], .24, passes=2, blend=.18,
+        spec.JOINTS["Neck"], .34, passes=4, blend=.28,
     )
     for side in ("Left", "Right"):
         smooth_weight_transition(
@@ -824,33 +778,33 @@ def _create_armature_and_weights(body):
                 "Spine", "Chest", side + "Shoulder",
                 side + "UpperArm", side + "UpperArmTwist",
             ),
-            spec.JOINTS[side + "Shoulder"], .30, passes=2, blend=.18,
+            spec.JOINTS[side + "Shoulder"], .42, passes=4, blend=.30,
         )
         smooth_weight_transition(
             (
                 side + "UpperArm", side + "UpperArmTwist",
                 side + "LowerArm", side + "LowerArmTwist",
             ),
-            spec.JOINTS[side + "Elbow"], .22, passes=2, blend=.18,
+            spec.JOINTS[side + "Elbow"], .28, passes=3, blend=.25,
         )
         smooth_weight_transition(
             (
                 side + "LowerArm", side + "LowerArmTwist", side + "Hand",
             ),
-            spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.18,
+            spec.JOINTS[side + "Wrist"], .24, passes=3, blend=.25,
         )
         smooth_weight_transition(
             (
                 "Hips", "Spine", side + "UpperLeg", side + "UpperLegTwist",
             ),
-            spec.JOINTS[side + "Hip"], .20, passes=2, blend=.18,
+            spec.JOINTS[side + "Hip"], .25, passes=3, blend=.25,
         )
         smooth_weight_transition(
             (
                 side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg",
             ),
-            spec.JOINTS[side + "Knee"], .16, passes=2, blend=.18,
+            spec.JOINTS[side + "Knee"], .22, passes=3, blend=.25,
         )
         smooth_weight_transition(
             (side + "LowerLeg", side + "Foot", side + "Toes"),
@@ -872,7 +826,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.98) / .06)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .10)
         head_factor = head_lateral_factor * head_vertical_factor
 
         neck_radius = max(spec.RADII["Neck"][gender])
@@ -1311,7 +1265,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.98) / .06)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .10)
         head_factor = head_lateral_factor * head_vertical_factor
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_radial_distance = (point.x * point.x + point.y * point.y) ** .5
@@ -1502,6 +1456,9 @@ def _create_armature_and_weights(body):
         total = sum(value for _name, value in ranked) or 1.0
         smoothed[index] = {name: value / total for name, value in ranked}
 
+    # Paired vertices were already averaged, limited to four influences and
+    # normalized above. The three passes before this point are topology
+    # smoothing, so they cannot undo the mirrored tie order the pairs share.
     for index, values in enumerate(smoothed):
         for name, weight in values.items():
             groups[name].add([index], weight, "REPLACE")
