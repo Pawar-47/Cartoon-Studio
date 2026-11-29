@@ -212,3 +212,8 @@ Branch: feature/cartoon-character-foundry; main untouched. CI #740 generated the
 ## Resume checkpoint — CI #741
 
 Branch: feature/cartoon-character-foundry; main untouched. BMesh neck/head bridge executed without topology errors. CI #741 pose battery failed 21/42; worst arm raise 150 7.20593, neck turn 5.47595, hip flex 2.74744. Centre-line and pivot gates pass. Upper-thigh-only pelvis transfer improved hip flex from 4.43405 to 2.74744. Pure-Python job failed only three Ruff E501 lines in radial Neck math. Next pass widens shoulder/head transition feathers and fixes formatting. Female output and owner visual acceptance remain pending.
+
+
+## Resume checkpoint — CI #742 (2026-11-29)
+
+Branch: feature/cartoon-character-foundry; main untouched. CI #742 run 46243338280: test job PASS; Blender/Godot runtime FAIL only on the 42-pose battery (21/42). Integrity, centre-line and pivot gates pass; stretch threshold remains 1.8. Measured worst: arm raise 150 6.57807x across adjacent BMesh bridge rings z=2.00/1.98; neck turn 4.09666x; neck tilt 3.89374x; hip flex 2.68131x; knee flex 2.45794x; wrist flex 2.23634x; elbow flex 2.19609x. The previous CI #741 corrections (BMesh bridge, upper-thigh-only pelvis ownership) are retained. This patch implements D-015: head transition feather .08→.12 over bridge rings, shoulder window/radial feather widened, pelvis lateral/vertical feather softened. Next run once; inspect the new pose battery and address the largest remaining edge clusters. Female output still pending; do not ask for visual acceptance or begin Batch 2 until both gender packs and all technical gates pass.

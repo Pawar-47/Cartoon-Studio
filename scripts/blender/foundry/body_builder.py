@@ -508,7 +508,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.02) / max(head_width * .22, .02)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.98) / .08)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .12)
         head_factor = head_lateral_factor * head_vertical_factor
         current_head = values.get("Head", 0.0)
         desired_head = total_weight * head_factor
@@ -755,7 +755,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.98) / .08)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .12)
         head_factor = head_lateral_factor * head_vertical_factor
 
         neck_radius = max(spec.RADII["Neck"][gender])
@@ -1194,7 +1194,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.98) / .08)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .12)
         head_factor = head_lateral_factor * head_vertical_factor
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_radial_distance = (point.x * point.x + point.y * point.y) ** .5
@@ -1240,8 +1240,8 @@ def _create_armature_and_weights(body):
             shoulder_t = _projection_parameter(point, shoulder, elbow)
             shoulder_distance = _segment_distance(point, shoulder, elbow)
             shoulder_keep = (
-                soft_window(shoulder_t, -.80, .25, .40)
-                * radial_falloff(shoulder_distance, .10, .60)
+                soft_window(shoulder_t, -.95, .35, .55)
+                * radial_falloff(shoulder_distance, .10, .70)
             )
             shoulder_name = side + "Shoulder"
             current = values.get(shoulder_name, 0.0)
@@ -1314,8 +1314,8 @@ def _create_armature_and_weights(body):
             "RightUpperLeg", "RightUpperLegTwist",
         }
         pelvis_midline = (
-            soft_window(point.z, .78, 1.05, .20)
-            * radial_falloff(abs(point.x), .0, .24)
+            soft_window(point.z, .78, 1.05, .28)
+            * radial_falloff(abs(point.x), .0, .32)
         )
         transferred = 0.0
         for name in pelvis_upper_leg_groups:

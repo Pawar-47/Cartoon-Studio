@@ -140,3 +140,8 @@ transition; reblend the elbow after final segment projection; and apply a
 narrow upper-thigh midline fade without fading lower legs or feet. No
 acceptance thresholds are changed. Batch 1 remains active; user visual
 acceptance is pending.
+
+
+## 2026-11-29 — CI #742 transition-ring follow-up
+
+CI #742 pure-Python tests passed. Blender/Godot completed generation and reported 21/42 pose failures at the unchanged 1.8 stretch limit; centre-line and pivot checks passed. The head/shoulder bridge remains the largest defect: arm raise 150 reached 6.57807x on adjacent bridge rings at z=2.00 and 1.98, with shoulder shares 0.45 and 0.64; neck turn 4.09666x and neck tilt 3.89374x. Hip flex improved to 2.68131x after restricting pelvis transfer to upper-thigh groups. Remaining limb failures include forearm 1.88141x, elbow 2.19609x, wrist 2.23634x and knee 2.45794x. This patch follows decision D-015: widen Head influence over the three interpolated bridge rings, widen the shoulder-root axial/radial feather, and soften the pelvis lateral and vertical falloff. No threshold or gate changes.
