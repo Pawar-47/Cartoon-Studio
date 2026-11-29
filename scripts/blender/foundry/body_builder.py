@@ -906,70 +906,6 @@ def _create_armature_and_weights(body):
         if transferred > 1e-8:
             values["Hips"] = values.get("Hips", 0.0) + transferred
 
-    # Reapply the glTF influence cap and normalization after joint redistribution.
-    for index, weights in enumerate(smoothed):
-        ranked = sorted(weights.items(), key=lambda item: item[1], reverse=True)[:4]
-        total = sum(value for _name, value in ranked) or 1.0
-        smoothed[index] = {name: value / total for name, value in ranked}
-
-    # Enforce bilateral weight symmetry only across matching anatomical digits.
-    mirror_tree = KDTree(len(body.data.vertices))
-    for vertex in body.data.vertices:
-        mirror_tree.insert(vertex.co, vertex.index)
-    mirror_tree.balance()
-    mirrored_pairs = 0
-    def mirror_group(name):
-        if name.startswith("Left"):
-            return "Right" + name[4:]
-        if name.startswith("Right"):
-            return "Left" + name[5:]
-        return name
-    for vertex in body.data.vertices:
-        mirrored_co = Vector((-vertex.co.x, vertex.co.y, vertex.co.z))
-        _co, mirror_index, distance = mirror_tree.find(mirrored_co)
-        if distance > .02 or mirror_index <= vertex.index:
-            continue
-        mirror_vertex = body.data.vertices[mirror_index]
-        _reverse_co, reverse_index, reverse_distance = mirror_tree.find(
-            Vector((-mirror_vertex.co.x, mirror_vertex.co.y, mirror_vertex.co.z))
-        )
-        if reverse_index != vertex.index or reverse_distance > .02:
-            continue
-        left_weights = smoothed[vertex.index]
-        right_weights = smoothed[mirror_index]
-        digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
-        own_digits = {
-            token for name, weight in left_weights.items()
-            if weight > .02 for token in digit_tokens if token in name
-        }
-        mirror_digits = {
-            token for name, weight in right_weights.items()
-            if weight > .02 for token in digit_tokens if token in name
-        }
-        if (
-            len(own_digits) > 1
-            or len(mirror_digits) > 1
-            or own_digits != mirror_digits
-        ):
-            continue
-        candidate_names = set(left_weights) | {
-            mirror_group(name) for name in right_weights
-        }
-        averaged = {
-            name: .5 * (
-                left_weights.get(name, 0.0)
-                + right_weights.get(mirror_group(name), 0.0)
-            )
-            for name in candidate_names
-        }
-        ranked = sorted(averaged.items(), key=lambda item: item[1], reverse=True)[:4]
-        total = sum(value for _name, value in ranked) or 1.0
-        smoothed[vertex.index] = {name: value / total for name, value in ranked}
-        smoothed[mirror_index] = {
-            mirror_group(name): value / total for name, value in ranked
-        }
-        mirrored_pairs += 1
-
     # Finger webbing is shared hand surface. The edge diagnostics found
     # adjacent vertices assigned to different digit chains, and abrupt
     # finger-to-palm boundaries. Keep those webbing edges on the Hand group.
@@ -1064,6 +1000,70 @@ def _create_armature_and_weights(body):
             for name in digit_names:
                 values[name] *= retained
             values[hand_name] = current_hand + transfer
+
+    # Reapply the glTF influence cap and normalization after joint redistribution.
+    for index, weights in enumerate(smoothed):
+        ranked = sorted(weights.items(), key=lambda item: item[1], reverse=True)[:4]
+        total = sum(value for _name, value in ranked) or 1.0
+        smoothed[index] = {name: value / total for name, value in ranked}
+
+    # Enforce bilateral weight symmetry only across matching anatomical digits.
+    mirror_tree = KDTree(len(body.data.vertices))
+    for vertex in body.data.vertices:
+        mirror_tree.insert(vertex.co, vertex.index)
+    mirror_tree.balance()
+    mirrored_pairs = 0
+    def mirror_group(name):
+        if name.startswith("Left"):
+            return "Right" + name[4:]
+        if name.startswith("Right"):
+            return "Left" + name[5:]
+        return name
+    for vertex in body.data.vertices:
+        mirrored_co = Vector((-vertex.co.x, vertex.co.y, vertex.co.z))
+        _co, mirror_index, distance = mirror_tree.find(mirrored_co)
+        if distance > .02 or mirror_index <= vertex.index:
+            continue
+        mirror_vertex = body.data.vertices[mirror_index]
+        _reverse_co, reverse_index, reverse_distance = mirror_tree.find(
+            Vector((-mirror_vertex.co.x, mirror_vertex.co.y, mirror_vertex.co.z))
+        )
+        if reverse_index != vertex.index or reverse_distance > .02:
+            continue
+        left_weights = smoothed[vertex.index]
+        right_weights = smoothed[mirror_index]
+        digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
+        own_digits = {
+            token for name, weight in left_weights.items()
+            if weight > .02 for token in digit_tokens if token in name
+        }
+        mirror_digits = {
+            token for name, weight in right_weights.items()
+            if weight > .02 for token in digit_tokens if token in name
+        }
+        if (
+            len(own_digits) > 1
+            or len(mirror_digits) > 1
+            or own_digits != mirror_digits
+        ):
+            continue
+        candidate_names = set(left_weights) | {
+            mirror_group(name) for name in right_weights
+        }
+        averaged = {
+            name: .5 * (
+                left_weights.get(name, 0.0)
+                + right_weights.get(mirror_group(name), 0.0)
+            )
+            for name in candidate_names
+        }
+        ranked = sorted(averaged.items(), key=lambda item: item[1], reverse=True)[:4]
+        total = sum(value for _name, value in ranked) or 1.0
+        smoothed[vertex.index] = {name: value / total for name, value in ranked}
+        smoothed[mirror_index] = {
+            mirror_group(name): value / total for name, value in ranked
+        }
+        mirrored_pairs += 1
 
     # Paired vertices were already averaged, limited to four influences and
     # normalized above. Re-truncating here can break mirrored tie ordering.

@@ -433,7 +433,7 @@ def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
     assert "transfer_digit_weights_to_hand(index, .95)" in body
     assert 'left_hand >= .45 and right_digit_total >= .35' in body
     assert 'right_hand >= .45 and left_digit_total >= .35' in body
-    assert body.index("mirrored_pairs += 1") < body.index("# Finger webbing is shared hand surface")
+    assert body.index("# Finger webbing is shared hand surface") < body.index("mirrored_pairs = 0")
     assert "for edge in body.data.edges:" in body
     assert "cartoon_studio_finger_boundary_vertex_count" in body
     assert "finger_boundary_vertex_count" in (
@@ -695,4 +695,6 @@ def test_weight_graph_smoothing_preserves_each_vertex_group_total() -> None:
         weights, adjacency, ("A", "B"), factor=.5, repeat=4
     )
     assert all(abs(sum(row.values()) - 1.0) < 1e-8 for row in result)
-    assert abs(result[0].get("A", 0.0) - result[1].get("A", 0.0)) < abs(weights[0].get("A", 0.0) - weights[1].get("A", 0.0))
+    before = abs(weights[0].get("A", 0.0) - weights[1].get("A", 0.0))
+    after = abs(result[0].get("A", 0.0) - result[1].get("A", 0.0))
+    assert after < before
