@@ -505,6 +505,9 @@ def weight_integrity(obj):
         "finger_isolation_violations": finger_violations,
         "mirrored_vertex_pairs": mirror_pairs,
         "vertices_without_mirror": mirror_unmatched,
+        "mirror_vertex_coverage_ratio": round(
+            (2.0 * mirror_pairs) / len(obj.data.vertices), 6
+        ) if obj.data.vertices else 1.0,
         "mirror_weight_max_error": round(mirror_max_error, 8),
     }
 

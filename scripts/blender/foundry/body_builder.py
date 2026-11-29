@@ -302,11 +302,11 @@ def _create_armature_and_weights(body):
         }
         mirrored_pairs += 1
 
+    # Paired vertices were already averaged, limited to four influences and
+    # normalized above. Re-truncating here can break mirrored tie ordering.
     for index, values in enumerate(smoothed):
-        ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)[:4]
-        total = sum(weight for _name, weight in ranked) or 1.0
-        for name, weight in ranked:
-            groups[name].add([index], weight / total, "REPLACE")
+        for name, weight in values.items():
+            groups[name].add([index], weight, "REPLACE")
     modifier = next(
         (item for item in body.modifiers if item.type == "ARMATURE" and item.object == arm),
         None,

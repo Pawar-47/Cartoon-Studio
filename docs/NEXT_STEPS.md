@@ -52,3 +52,8 @@ The branch has no GitHub Actions workflow files after the requested storage clea
 The original CI #630 raw logs were removed during the requested cleanup. The historical Blender/Godot workflow was recovered from repository history and temporarily restored on the feature branch. Run #678 reproduced the unsupported Blender API use. The next run advanced to body connectivity/weight integrity and exposed the two loose vertices, finger-weight leakage and mirrored-pair threshold issue. Those findings have source fixes, with additional twist, pivot and centre-line measurements now added.
 
 A later browser job failed for an independent environment reason: it ran on Windows without Blender installed. Browser acceptance has been moved into the Linux job that already downloads Blender 4.5.17 and Godot 4.7.2, and will reuse those exact executables. One current-source full run must now prove the body, rig, browser workflow and Blender-to-Godot round-trip. No Batch 2 work starts until Batch 1 has passed and the user has visually accepted the actual Blender review pack.
+
+
+## Latest measured Batch 1 checkpoint
+
+The latest Blender 4.5.17 execution confirms one connected manifold body with no loose vertices, wire edges or zero-area faces. It also confirms 0 zero-weight vertices, 4 maximum influences, normalized weights and 0 finger-isolation violations. Remaining failure: mirrored-weight error 0.08922502 exceeds 0.02; 75 vertices are unmatched by the spatial mirror search. The source correction removes a second weight truncation after mirror averaging and records coverage separately; the 0.02 mirrored-weight threshold remains enforced. The latest full workflow is being aligned so browser acceptance runs in the same Linux job as the pinned Blender/Godot runtimes.

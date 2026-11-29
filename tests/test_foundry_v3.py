@@ -252,3 +252,20 @@ def test_browser_acceptance_preserves_canonical_rig_with_extended_bone_count() -
     assert "!hasCanonicalRig(femaleBones)" in source
     assert "femaleBones.length!==19" not in source
     assert "maleBones.length!==19" not in source
+
+
+
+def test_foundry_mirror_weights_are_not_retruncated_after_pair_averaging() -> None:
+    body_builder = (
+        BLENDER_SCRIPTS / "foundry" / "body_builder.py"
+    ).read_text(encoding="utf-8")
+    diagnostics = (
+        BLENDER_SCRIPTS / "foundry" / "diagnostics.py"
+    ).read_text(encoding="utf-8")
+    verifier = (
+        ROOT / "scripts" / "verify_blender_assets.py"
+    ).read_text(encoding="utf-8")
+    assert "Paired vertices were already averaged" in body_builder
+    assert '"mirror_vertex_coverage_ratio"' in diagnostics
+    assert '"vertices_without_mirror",' not in verifier
+    assert 'integrity.get("mirror_weight_max_error", 1.0) > .02' in verifier
