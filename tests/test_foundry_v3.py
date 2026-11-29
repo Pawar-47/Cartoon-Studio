@@ -8,7 +8,7 @@ BLENDER_SCRIPTS = ROOT / "scripts" / "blender"
 if str(BLENDER_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(BLENDER_SCRIPTS))
 
-from foundry import skeleton_spec
+from foundry import skeleton_spec  # noqa: E402
 
 
 def test_foundry_skeleton_spec_is_deterministic_for_both_templates() -> None:
@@ -158,8 +158,12 @@ def test_foundry_weight_diagnostics_compare_mirrored_vertex_group_weights() -> N
 
 def test_foundry_verifier_runs_generation_and_both_godot_imports_before_v3_gates() -> None:
     source = (ROOT / "scripts" / "verify_blender_assets.py").read_text(encoding="utf-8")
-    assert source.index("result = worker.generate(") < source.index("godot_inspection = godot.inspect_glb(")
-    assert source.index("godot_inspection = godot.inspect_glb(") < source.index("foundry_v3_report = None")
+    assert source.index("result = worker.generate(") < source.index(
+        "godot_inspection = godot.inspect_glb("
+    )
+    assert source.index("godot_inspection = godot.inspect_glb(") < source.index(
+        "foundry_v3_report = None"
+    )
     assert "female_inspection = godot.inspect_glb(" in source
     assert "def verify_foundry_v3(" in source
     assert "female_foundry_v3_report = verify_foundry_v3(" in source
