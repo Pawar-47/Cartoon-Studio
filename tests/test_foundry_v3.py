@@ -537,7 +537,8 @@ def test_foundry_head_is_wired_before_weighting_and_has_whitelisted_eyes() -> No
     foundry = (BLENDER_SCRIPTS / "foundry" / "__init__.py").read_text(encoding="utf-8")
     head = (BLENDER_SCRIPTS / "foundry" / "head_builder.py").read_text(encoding="utf-8")
     assert "from .head_builder import attach_head" in body
-    assert body.index("attach_head(body, gender)") < body.index(
+    build_body = body[body.index("def build_body("):]
+    assert build_body.index("attach_head(body, gender)") < build_body.index(
         "_create_armature_and_weights(body)"
     )
     assert "def attach_head(" in head
