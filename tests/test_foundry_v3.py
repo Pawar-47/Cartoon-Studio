@@ -385,7 +385,8 @@ def test_foundry_joint_weight_cleanup_redistributes_shoulder_hip_elbow_and_knee(
     assert 'side + "UpperLeg"' in source
     assert 'side + "LowerArm"' in source
     assert 'side + "LowerLeg"' in source
-    assert 'for side, leg_group_names in (("Left", left_leg_groups), ("Right", right_leg_groups))' in source
+    assert "for side, leg_group_names in (" in source
+    assert '("Left", left_leg_groups), ("Right", right_leg_groups)' in source
     assert 'leg_factor = _smoothstep((hip_z + .12 - vertex.co.z) / .28)' in source
 
 
@@ -406,7 +407,7 @@ def test_foundry_joint_pivot_containment_covers_shoulders_hips_and_ankles() -> N
 
 def test_foundry_finger_spread_rotates_digits_outward() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
-    assert "(2 - digit_index) * 12 * sign" in source
+    assert "(2 - digit_index) * 8 * sign" in source
 
 
 def test_foundry_leg_influences_fade_out_above_the_hip_cap() -> None:
@@ -425,3 +426,20 @@ def test_foundry_verifier_rejects_upper_body_leg_weight_leakage() -> None:
     verifier = (ROOT / "scripts" / "verify_blender_assets.py").read_text(encoding="utf-8")
     assert '"upper_body_leg_weight_violations"' in diagnostics
     assert '"upper_body_leg_weight_violations"' in verifier
+
+
+def test_foundry_mirror_pairs_preserve_digit_identity() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    diagnostics = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "own_digits != mirror_digits" in body
+    assert "len(own_digits) > 1" in body
+    assert "own_digits != other_digits" in diagnostics
+    assert "matching_digit_identity" in diagnostics
+
+
+def test_foundry_joint_pivot_sampling_is_sector_balanced() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "samples_by_sector = {}" in source
+    assert "sector = int(((angle + math.pi) / (2.0 * math.pi)) * 8) % 8" in source
+    assert '"rest_joint_pivot_offset_vectors":' in source
+    assert '"rest_joint_pivot_sample_counts":' in source

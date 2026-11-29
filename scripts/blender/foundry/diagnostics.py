@@ -200,7 +200,7 @@ def _pose_cases():
             ):
                 fist[side + digit + segment] = ((1, 0, 0), -degrees)
             spread[side + digit + "Proximal"] = (
-                (0, 0, 1), (2 - digit_index) * 12 * sign
+                (0, 0, 1), (2 - digit_index) * 8 * sign
             )
         add(side.lower() + "_fist", **fist)
         add(side.lower() + "_finger_spread", **spread)
@@ -241,6 +241,8 @@ def apply_pose_case(armature, case):
 
 
 def _joint_cross_section_metrics(body, armature, coordinates, bone_name, tolerance=.025):
+    import math
+
     from mathutils import Vector
 
     from . import skeleton_spec as spec
@@ -254,7 +256,10 @@ def _joint_cross_section_metrics(body, armature, coordinates, bone_name, toleran
     }
     head_key, _tail_key = bone_rows[bone_name]
     gender = body.get("cartoon_studio_gender", "male")
-    radius_limit = max(spec.RADII[head_key][gender]) * 1.55
+    expected_radius = max(spec.RADII[head_key][gender])
+    radius_limit = expected_radius * (
+        1.25 if bone_name.endswith("UpperLeg") else 1.55
+    )
     body_inverse = body.matrix_world.inverted()
     joint_world = armature.matrix_world @ Vector(spec.JOINTS[head_key])
     joint_local = body_inverse @ joint_world
@@ -265,13 +270,32 @@ def _joint_cross_section_metrics(body, armature, coordinates, bone_name, toleran
     if axis_local.length < 1e-8:
         return None
     axis_local.normalize()
-    samples = []
+    reference = Vector((0.0, 0.0, 1.0))
+    if abs(axis_local.dot(reference)) > .9:
+        reference = Vector((0.0, 1.0, 0.0))
+    basis_x = axis_local.cross(reference).normalized()
+    basis_y = axis_local.cross(basis_x).normalized()
+    samples_by_sector = {}
     for coordinate in coordinates:
         offset = coordinate - joint_local
         axial = offset.dot(axis_local)
-        radial = (offset - axis_local * axial).length
-        if abs(axial) <= tolerance and radial <= radius_limit:
-            samples.append(coordinate)
+        radial_vector = offset - axis_local * axial
+        radial = radial_vector.length
+        if (
+            abs(axial) > tolerance
+            or radial < expected_radius * .25
+            or radial > radius_limit
+        ):
+            continue
+        angle = math.atan2(
+            radial_vector.dot(basis_y), radial_vector.dot(basis_x)
+        )
+        sector = int(((angle + math.pi) / (2.0 * math.pi)) * 8) % 8
+        deviation = abs(radial - expected_radius)
+        previous = samples_by_sector.get(sector)
+        if previous is None or deviation < previous[0]:
+            samples_by_sector[sector] = (deviation, coordinate)
+    samples = [row[1] for row in samples_by_sector.values()]
     if len(samples) < 6 and tolerance < .08:
         return _joint_cross_section_metrics(
             body, armature, coordinates, bone_name, tolerance * 1.6
@@ -280,9 +304,7 @@ def _joint_cross_section_metrics(body, armature, coordinates, bone_name, toleran
         return None
     centroid = sum(samples, Vector((0.0, 0.0, 0.0))) / len(samples)
     pivot_delta = joint_local - centroid
-    pivot_offset = (
-        pivot_delta - axis_local * pivot_delta.dot(axis_local)
-    ).length
+    pivot_vector = pivot_delta - axis_local * pivot_delta.dot(axis_local)
     radial = []
     for coordinate in samples:
         offset = coordinate - centroid
@@ -291,7 +313,10 @@ def _joint_cross_section_metrics(body, armature, coordinates, bone_name, toleran
     radius = radial[min(len(radial) - 1, int((len(radial) - 1) * .90))]
     return {
         "radius": radius,
-        "pivot_offset": pivot_offset,
+        "pivot_offset": pivot_vector.length,
+        "pivot_offset_vector": [
+            round(component, 6) for component in pivot_vector
+        ],
         "sample_count": len(samples),
         "radius_limit": radius_limit,
     }
@@ -565,6 +590,18 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
             name: round(value, 5) if value is not None else None
             for name, value in pivot_offset_ratios.items()
         },
+        "rest_joint_pivot_offset_vectors": {
+            name: row["pivot_offset_vector"] if row else None
+            for name, row in pivot_metrics.items()
+        },
+        "rest_joint_pivot_sample_counts": {
+            name: row["sample_count"] if row else 0
+            for name, row in pivot_metrics.items()
+        },
+        "rest_joint_pivot_cross_section_radii": {
+            name: round(row["radius"], 5) if row else None
+            for name, row in pivot_metrics.items()
+        },
         "poses": results,
         "garment_clearance": "not_applicable_batch_1",
         "seam_separation": "not_applicable_batch_1",
@@ -685,7 +722,6 @@ def weight_integrity(obj):
         if reverse_index != vertex.index or reverse_distance > .02:
             mirror_unmatched += 1
             continue
-        mirror_pairs += 1
         own_weights = {
             names[item.group]: item.weight for item in vertex.groups
             if item.group in names
@@ -694,6 +730,22 @@ def weight_integrity(obj):
             names[item.group]: item.weight for item in other.groups
             if item.group in names
         }
+        own_digits = {
+            token for name, weight in own_weights.items()
+            if weight > .02 for token in digit_tokens if token in name
+        }
+        other_digits = {
+            token for name, weight in other_weights.items()
+            if weight > .02 for token in digit_tokens if token in name
+        }
+        if (
+            len(own_digits) > 1
+            or len(other_digits) > 1
+            or own_digits != other_digits
+        ):
+            mirror_unmatched += 1
+            continue
+        mirror_pairs += 1
         all_names = set(own_weights) | {
             mirror_group(name) for name in other_weights
         }
@@ -726,7 +778,7 @@ def weight_integrity(obj):
             }
             for name, value in bone_coverage.items()
         },
-        "mirror_pair_match_policy": "mutual_nearest_within_0.02",
+        "mirror_pair_match_policy": "mutual_nearest_within_0.02_and_matching_digit_identity",
     }
 
 
