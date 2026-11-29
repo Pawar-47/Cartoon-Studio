@@ -400,3 +400,31 @@ flex 3.0 mm, hip abduction 1.7 mm) at the Skin modifier's cap fans, where any
 weight difference is divided by almost nothing. Those edge endpoints are welded
 next, so the remaining numbers are the ones that belong to real surface edges:
 neck turn, knee, fist and right wrist.
+
+
+
+## 2026-11-29 — Measured state, and the joint-resolution correction
+
+The 4 mm cap-edge weld removed the false failures. The battery now passes at
+the unchanged 1.8 limit for: wrist extension 1.79x, wrist ulnar 1.09x, forearm
+twist 1.01x, thigh twist 1.03x, spine bend 1.43x, spine twist 1.32x, hip
+extension 1.23x, hip abduction 1.70x, ankle 1.41-1.59x and toe 1.42x.
+
+What still fails is real geometry: T-pose 5.39x, arm raise 4.18-6.81x, arm
+forward 2.94-3.56x, neck turn 3.64x, neck tilt 3.09x, hip flex 2.64x, knee
+flex 2.01x, right wrist flexion 1.82x and fist 4.05x.
+
+Reading the endpoints, three causes, each with its own correction in this batch:
+
+- the shoulder has one loop between the chest and the arm, so a 90 degree raise
+  puts the whole turn across a single edge. Faces inside every joint sphere are
+  now subdivided once, before the surface is mirrored.
+- the neck bridge put a 0.31 step of Head weight across one 22 mm edge; it now
+  has twelve transition rings instead of six, halving every step.
+- the fist failed because the digit block switched on at a fixed 45 mm distance,
+  so the two ends of one edge sat on opposite sides of the boundary. The digit
+  block now fades into the palm between 25 mm and 50 mm.
+
+The face features were also too shallow to read at render scale: the brow, lid
+and lip displacements are raised toward the brief's 0.05 limit with tighter
+radii, so they read as a ridge, lids and lips rather than a smooth egg.

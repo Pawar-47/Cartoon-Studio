@@ -23,7 +23,10 @@ HEAD_HEIGHT = CROWN_Z - CHIN_Z
 # The neck cut loop is subdivided up to this many segments so the face surface
 # has enough resolution for a nose, lips and eyelids.
 HEAD_SEGMENT_TARGET = 72
-HEAD_BRIDGE_FRACTIONS = (1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, 4.0 / 6.0, 5.0 / 6.0, 1.0)
+# Twelve transition rings between the neck cut and the first head profile ring.
+# Six rings put a 0.31 step of Head weight across one 22 mm edge, which a 70
+# degree neck turn measured as a 3.6x stretch; twelve rings halve that step.
+HEAD_BRIDGE_FRACTIONS = tuple(index / 12.0 for index in range(1, 13))
 
 # Landmarks as fractions of head height from chin (0) to crown (1); correction
 # brief section 4.1.
@@ -97,20 +100,20 @@ def feature_fields(gender: str = "male") -> tuple:
 
     # Brow ridge. The ridge has to lift the skin enough to read as a brow with no
     # separate brow geometry, because no facial feature may carry its own object
-    # or its own skin material.
+    # or its own skin material. A tight vertical radius keeps the ridge crisp.
     for sign in (-1.0, 1.0):
-        add((sign * .150, -.258, 2.706), (.104, .092, .046),
-            (0.0, -1.0, .10), .020, .011)
+        add((sign * .150, -.256, 2.702), (.100, .090, .030),
+            (0.0, -1.0, .10), .026, .015)
     # Eye sockets pushed inward, with a raised lid ridge above and below. The
     # socket is deep enough that the eyeball's front pole sits in it instead of
-    # bulging out of the face.
+    # bulging out of the face, and the lids are tight enough to frame the eye.
     for sign in (-1.0, 1.0):
         add((sign * .145, -.268, 2.618), (.088, .078, .052),
             (0.0, 1.0, 0.0), .032, .030)
-        add((sign * .145, -.280, 2.688), (.084, .042, .019),
-            (0.0, -1.0, 0.0), .012, .011)
-        add((sign * .145, -.278, 2.558), (.077, .042, .015),
-            (0.0, -1.0, 0.0), .009, .008)
+        add((sign * .145, -.282, 2.672), (.086, .044, .014),
+            (0.0, -1.0, 0.0), .020, .017)
+        add((sign * .145, -.280, 2.566), (.080, .044, .012),
+            (0.0, -1.0, 0.0), .015, .013)
     # Nose: bridge, tip, wings and nostril dimples.
     add((0.0, -.270, 2.520), (.042, .050, .110), (0.0, -1.0, 0.0), .022, .019)
     add((0.0, -.285, 2.435), (.052, .050, .045), (0.0, -1.0, .18), .045, .038)
@@ -120,12 +123,12 @@ def feature_fields(gender: str = "male") -> tuple:
         add((sign * .030, -.290, 2.415), (.018, .020, .014),
             (0.0, 1.0, 0.0), .012, .011)
     # Philtrum groove, lips and the mouth line between them. The lips are volume
-    # raised out of the face surface, so mouth width and thickness survive any
-    # later smoothing of the head without extra geometry.
+    # raised out of the face surface with a tight depth radius, so mouth width
+    # and thickness survive any later smoothing of the head.
     add((0.0, -.286, 2.335), (.016, .028, .035), (0.0, 1.0, 0.0), .009, .008)
-    add((0.0, -.285, 2.278), (.072, .040, .022), (0.0, -1.0, 0.0), .018, .021)
-    add((0.0, -.282, 2.230), (.064, .040, .022), (0.0, -1.0, 0.0), .019, .023)
-    add((0.0, -.288, 2.252), (.070, .032, .010), (0.0, 1.0, 0.0), .013, .012)
+    add((0.0, -.285, 2.278), (.062, .034, .016), (0.0, -1.0, 0.0), .024, .027)
+    add((0.0, -.282, 2.230), (.056, .034, .016), (0.0, -1.0, 0.0), .025, .029)
+    add((0.0, -.288, 2.252), (.068, .032, .010), (0.0, 1.0, 0.0), .013, .012)
     # Cheekbones, jaw corners and chin.
     for sign in (-1.0, 1.0):
         add((sign * .215, -.215, 2.500), (.110, .090, .075),

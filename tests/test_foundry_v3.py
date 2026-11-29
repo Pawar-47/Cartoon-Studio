@@ -704,10 +704,8 @@ def test_foundry_head_is_wired_before_weighting_and_has_whitelisted_eyes() -> No
     assert "def attach_head(" in head
     assert "bmesh.ops.bisect_plane(" in head
     assert "def close_ring(lower_ring, ring, ring_label)" in head
-    assert (
-        "HEAD_BRIDGE_FRACTIONS = (1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, "
-        "4.0 / 6.0, 5.0 / 6.0, 1.0)" in head
-    )
+    assert "HEAD_BRIDGE_FRACTIONS = tuple(" in head
+    assert "index / 12.0 for index in range(1, 13)" in head
     assert "Neck opening is not one simple closed edge loop" in head
     assert "cartoon_studio_head_rule" in head
     assert "from .head_builder import build_eyes, head_landmarks" in foundry
@@ -759,7 +757,7 @@ def test_foundry_body_skin_ends_at_neck_and_head_is_built_from_opening() -> None
     assert ("Chest", "Neck") in skeleton_spec.BODY_SKIN_EDGES
     assert all(not (set(edge) & placeholder) for edge in skeleton_spec.BODY_SKIN_EDGES)
     assert head_builder.NECK_CUT_Z < head_builder.HEAD_PROFILE[0][0]
-    expected_bridge = (1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, 4.0 / 6.0, 5.0 / 6.0, 1.0)
+    expected_bridge = tuple(index / 12.0 for index in range(1, 13))
     assert head_builder.HEAD_BRIDGE_FRACTIONS == expected_bridge
 
 

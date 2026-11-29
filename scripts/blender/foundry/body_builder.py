@@ -416,6 +416,41 @@ def _bridge_wrist_hands(body) -> int:
     return bridge_counts["Left"] + bridge_counts["Right"]
 
 
+def _refine_joint_regions(body, centres, radius, cuts=1):
+    """Add loops inside a joint sphere before the surface is mirrored.
+
+    The Skin modifier builds one loop per graph node, so a shoulder has a single
+    loop between the chest and the arm. A 90 degree arm raise across that one
+    loop is measured as 5x edge stretch no matter how the weights are blended,
+    because one edge carries the whole turn. Subdividing only the faces inside
+    the joint sphere spreads the same turn over several loops.
+    """
+    import bmesh
+
+    targets = [Vector(value) for value in centres]
+    mesh = bmesh.new()
+    subdivided = 0
+    try:
+        mesh.from_mesh(body.data)
+        faces = [
+            face for face in mesh.faces
+            if min(
+                (face.calc_center_median() - point).length for point in targets
+            ) <= radius
+        ]
+        edges = {edge for face in faces for edge in face.edges}
+        if edges:
+            subdivided = len(edges)
+            bmesh.ops.subdivide_edges(
+                mesh, edges=list(edges), cuts=cuts, use_grid_fill=True,
+            )
+            mesh.to_mesh(body.data)
+            body.data.update()
+    finally:
+        mesh.free()
+    return subdivided
+
+
 def _create_skin_graph(gender: str):
     import bpy
 
@@ -488,6 +523,25 @@ def _create_skin_graph(gender: str):
                 ),
             )
     body["cartoon_studio_relaxed_joint_vertices"] = relaxed
+
+    # Give the joints loops to bend across before the surface is mirrored.
+    refined = 0
+    for side in ("Left", "Right"):
+        for joint_key, radius in (
+            ("Shoulder", .22),
+            ("Elbow", .14),
+            ("Wrist", .12),
+            ("Hip", .20),
+            ("Knee", .15),
+            ("Ankle", .11),
+        ):
+            refined = max(
+                refined,
+                _refine_joint_regions(
+                    body, [spec.JOINTS[side + joint_key]], radius,
+                ),
+            )
+    body["cartoon_studio_refined_joint_edges"] = refined
 
     _symmetrize_surface(body)
     # The hand islands are separate surfaces when the Skin modifier cannot join
