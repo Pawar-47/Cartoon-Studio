@@ -831,9 +831,11 @@ def test_foundry_symmetry_cleanup_removes_wire_edges() -> None:
 
 def test_foundry_wrist_bridge_selects_distinct_axial_caps() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
-    assert "projection = (centre - wrist).dot(axis)" in source
-    assert "caps_to_remove = list(set(arm_caps) | set(palm_caps))" in source
-    assert "palm_caps = nearby_cap_faces(palm, axis, (palm - wrist).length, .045)" in source
+    assert "def connected_components()" in source
+    assert "body_component = max(components, key=len)" in source
+    assert "hand_component = closest_component(palm, hand_candidates)" in source
+    assert "def cap_patch(component, point, axis)" in source
+    assert "bmesh.ops.bridge_loops(bm, edges=arm_loop + palm_loop)" in source
 
 
 def test_foundry_wrist_bridge_reuses_existing_boundary_loops_before_cap_removal() -> None:
@@ -841,4 +843,4 @@ def test_foundry_wrist_bridge_reuses_existing_boundary_loops_before_cap_removal(
     assert "arm_loop = closest_loop(wrist, .18)" in source
     assert "if not arm_loop:" in source
     assert "if not palm_loop:" in source
-    assert "nearest_face_diagnostics()" in source
+    assert "arm_faces={arm_diagnostics} palm_faces={palm_diagnostics}" in source
