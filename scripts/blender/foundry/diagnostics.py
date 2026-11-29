@@ -374,6 +374,9 @@ def _limb_centerline_metrics(body, armature, coordinates):
             basis_y = axis.cross(basis_x).normalized()
             samples_by_sector = {}
             tolerance = max(.05, min(.08, segment.length * .12))
+            radial_limit = expected_radius * (
+                2.0 if bone_name.endswith("UpperLeg") else 1.55
+            )
             for coordinate in coordinates:
                 delta = coordinate - center
                 axial = delta.dot(axis)
@@ -382,7 +385,7 @@ def _limb_centerline_metrics(body, armature, coordinates):
                 if (
                     abs(axial) > tolerance
                     or radial < expected_radius * .25
-                    or radial > expected_radius * 1.55
+                    or radial > radial_limit
                 ):
                     continue
                 angle = math.atan2(

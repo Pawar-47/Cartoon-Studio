@@ -294,7 +294,8 @@ def test_pose_battery_uses_world_axis_quaternions_and_local_limb_samples() -> No
     assert 'pose_bone.rotation_mode = "QUATERNION"' in diagnostics
     assert "armature.data.bones[bone_name].matrix_local" in diagnostics
     assert "radial < expected_radius * .25" in diagnostics
-    assert "radial > expected_radius * 1.55" in diagnostics
+    assert "radial > radial_limit" in diagnostics
+    assert "2.0 if bone_name.endswith(\"UpperLeg\") else 1.55" in diagnostics
     assert "for fraction in (.70, .75, .80)" in diagnostics
     assert "expected_radius = max(spec.RADII[head_key][gender])" in diagnostics
     assert "radius_limit = expected_radius * (" in diagnostics
@@ -407,6 +408,9 @@ def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     assert 'spec.JOINTS[side + "Hip"]' in body
     assert 'spec.JOINTS[side + "Knee"]' in body
     assert 'spec.JOINTS[side + "Ankle"]' in body
+    assert "z_max=1.90" in body
+    assert "z_min=1.90, z_max=2.10" in body
+    assert 'values["Neck"] = values.get("Neck", 0.0) + removed' in body
 
 
 def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
@@ -414,7 +418,8 @@ def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
     assert "cross_digit_vertices" in body
     assert "finger_boundary_vertices" in body
     assert "transfer_digit_weights_to_hand(index, 1.0)" in body
-    assert "transfer_digit_weights_to_hand(index, .65)" in body
+    assert "transfer_digit_weights_to_hand(index, .85)" in body
+    assert body.index("mirrored_pairs += 1") < body.index("# Finger webbing is shared hand surface")
 
 
 def test_foundry_verifier_rejects_cross_side_leg_and_twist_share_violations() -> None:

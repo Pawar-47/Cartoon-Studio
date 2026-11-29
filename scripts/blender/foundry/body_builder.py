@@ -607,15 +607,17 @@ def _create_armature_and_weights(body):
             values.pop("Head", None)
         if head_removed > 1e-8:
             target = (
-                ("LeftShoulder" if point.x < 0 else "RightShoulder")
-                if abs(point.x) > .24 and point.z > 1.55
+                "Neck" if point.z >= 1.90
                 else "Chest" if point.z > 1.55 else "Spine"
             )
             values[target] = values.get(target, 0.0) + head_removed
 
         neck_radius = max(spec.RADII["Neck"][gender])
-        lateral_neck_factor = 1.0 - _smoothstep(
-            (abs(point.x) - neck_radius * .75) / (neck_radius * .80)
+        lateral_neck_factor = (
+            1.0 if 1.90 <= point.z <= 2.08
+            else 1.0 - _smoothstep(
+                (abs(point.x) - neck_radius * .75) / (neck_radius * .80)
+            )
         )
         neck_current = values.get("Neck", 0.0)
         neck_kept = neck_current * lateral_neck_factor
@@ -625,21 +627,20 @@ def _create_armature_and_weights(body):
         else:
             values.pop("Neck", None)
         if neck_removed > 1e-8:
-            target = (
-                ("LeftShoulder" if point.x < 0 else "RightShoulder")
-                if abs(point.x) > neck_radius * .75 and point.z > 1.55
-                else "Chest" if point.z > 1.55 else "Spine"
-            )
+            target = "Chest" if point.z > 1.55 else "Spine"
             values[target] = values.get(target, 0.0) + neck_removed
         if 1.90 <= point.z <= 2.08:
-            shoulder_name = ("LeftShoulder" if point.x < 0 else "RightShoulder")
-            shoulder_weight = values.get(shoulder_name, 0.0)
-            shoulder_cap = .65
-            if shoulder_weight > shoulder_cap:
-                values[shoulder_name] = shoulder_cap
-                values["Chest"] = (
-                    values.get("Chest", 0.0) + shoulder_weight - shoulder_cap
-                )
+            # The neck/head attachment ring follows Neck/Head, not the clavicle
+            # or upper arm. Bone-heat leakage here tears during arm raises.
+            for side in ("Left", "Right"):
+                removed = 0.0
+                for group_name in (
+                    side + "Shoulder", side + "UpperArm",
+                    side + "UpperArmTwist",
+                ):
+                    removed += values.pop(group_name, 0.0)
+                if removed > 1e-8:
+                    values["Neck"] = values.get("Neck", 0.0) + removed
 
         for side in ("Left", "Right"):
             shoulder = Vector(spec.JOINTS[side + "Shoulder"])
@@ -757,13 +758,17 @@ def _create_armature_and_weights(body):
     # measured pose battery exposed abrupt weight cliffs at shoulder, elbow,
     # wrist, hip, knee and ankle edges; preserve each vertex's local influence
     # total while blending only the anatomically adjacent groups.
-    def smooth_weight_transition(group_names, center, radius, passes=2, blend=.35):
+    def smooth_weight_transition(group_names, center, radius, passes=4, blend=.45, z_min=None, z_max=None):
         group_names = tuple(group_names)
         center = Vector(center)
         for _pass in range(passes):
             source = [dict(weights) for weights in smoothed]
             for index, vertex in enumerate(body.data.vertices):
                 if (vertex.co - center).length > radius:
+                    continue
+                if z_min is not None and vertex.co.z < z_min:
+                    continue
+                if z_max is not None and vertex.co.z > z_max:
                     continue
                 adjacent = neighbours[index]
                 if not adjacent:
@@ -797,13 +802,20 @@ def _create_armature_and_weights(body):
                         values.pop(name, None)
                 smoothed[index] = values
 
+    smooth_weight_transition(
+        ("Spine", "Chest", "Neck", "Head"),
+        spec.JOINTS["Neck"], .42,
+        passes=3, blend=.45, z_min=1.90, z_max=2.10,
+    )
+
     for side in ("Left", "Right"):
         smooth_weight_transition(
             (
-                "Spine", "Chest", "Neck", "Head",
-                side + "Shoulder", side + "UpperArm", side + "UpperArmTwist",
+                "Spine", "Chest", side + "Shoulder",
+                side + "UpperArm", side + "UpperArmTwist",
             ),
             spec.JOINTS[side + "Shoulder"], .42,
+            passes=4, blend=.45, z_max=1.90,
         )
         smooth_weight_transition(
             (
@@ -811,14 +823,17 @@ def _create_armature_and_weights(body):
                 side + "LowerArm", side + "LowerArmTwist",
             ),
             spec.JOINTS[side + "Elbow"], .25,
+            passes=4, blend=.45,
         )
         smooth_weight_transition(
             (side + "LowerArm", side + "LowerArmTwist", side + "Hand"),
             spec.JOINTS[side + "Wrist"], .18,
+            passes=4, blend=.45,
         )
         smooth_weight_transition(
             ("Hips", "Spine", side + "UpperLeg", side + "UpperLegTwist"),
             spec.JOINTS[side + "Hip"], .27,
+            passes=4, blend=.45,
         )
         smooth_weight_transition(
             (
@@ -826,61 +841,13 @@ def _create_armature_and_weights(body):
                 side + "LowerLeg",
             ),
             spec.JOINTS[side + "Knee"], .22,
+            passes=4, blend=.45,
         )
         smooth_weight_transition(
             (side + "LowerLeg", side + "Foot", side + "Toes"),
             spec.JOINTS[side + "Ankle"], .20,
+            passes=3, blend=.45,
         )
-
-    # Finger webbing is shared hand surface. The edge diagnostics found
-    # adjacent vertices assigned to different digit chains, and abrupt
-    # finger-to-palm boundaries. Keep those webbing edges on the Hand group.
-    digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
-
-    def vertex_digits(weights):
-        return {
-            token
-            for name, weight in weights.items()
-            if name in digit_bones and weight > .02
-            for token in digit_tokens
-            if token in name
-        }
-
-    cross_digit_vertices = set()
-    finger_boundary_vertices = set()
-    for index, adjacent in enumerate(neighbours):
-        own_digits = vertex_digits(smoothed[index])
-        if not own_digits:
-            continue
-        for other in adjacent:
-            other_digits = vertex_digits(smoothed[other])
-            if other_digits and other_digits != own_digits:
-                cross_digit_vertices.update((index, other))
-            elif not other_digits:
-                finger_boundary_vertices.add(index)
-
-    def transfer_digit_weights_to_hand(index, fraction):
-        values = smoothed[index]
-        for side in ("Left", "Right"):
-            digit_names = [
-                name for name in digit_bones
-                if name.startswith(side) and values.get(name, 0.0) > 1e-8
-            ]
-            moved = sum(values[name] * fraction for name in digit_names)
-            if moved <= 1e-8:
-                continue
-            for name in digit_names:
-                kept = values[name] * (1.0 - fraction)
-                if kept > 1e-8:
-                    values[name] = kept
-                else:
-                    values.pop(name, None)
-            values[side + "Hand"] = values.get(side + "Hand", 0.0) + moved
-
-    for index in cross_digit_vertices:
-        transfer_digit_weights_to_hand(index, 1.0)
-    for index in finger_boundary_vertices - cross_digit_vertices:
-        transfer_digit_weights_to_hand(index, .65)
 
     # Reapply the glTF influence cap and normalization after joint redistribution.
     for index, weights in enumerate(smoothed):
@@ -945,6 +912,56 @@ def _create_armature_and_weights(body):
             mirror_group(name): value / total for name, value in ranked
         }
         mirrored_pairs += 1
+
+    # Finger webbing is shared hand surface. The edge diagnostics found
+    # adjacent vertices assigned to different digit chains, and abrupt
+    # finger-to-palm boundaries. Keep those webbing edges on the Hand group.
+    digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
+
+    def vertex_digits(weights):
+        return {
+            token
+            for name, weight in weights.items()
+            if name in digit_bones and weight > .02
+            for token in digit_tokens
+            if token in name
+        }
+
+    cross_digit_vertices = set()
+    finger_boundary_vertices = set()
+    for index, adjacent in enumerate(neighbours):
+        own_digits = vertex_digits(smoothed[index])
+        if not own_digits:
+            continue
+        for other in adjacent:
+            other_digits = vertex_digits(smoothed[other])
+            if other_digits and other_digits != own_digits:
+                cross_digit_vertices.update((index, other))
+            elif not other_digits:
+                finger_boundary_vertices.add(index)
+
+    def transfer_digit_weights_to_hand(index, fraction):
+        values = smoothed[index]
+        for side in ("Left", "Right"):
+            digit_names = [
+                name for name in digit_bones
+                if name.startswith(side) and values.get(name, 0.0) > 1e-8
+            ]
+            moved = sum(values[name] * fraction for name in digit_names)
+            if moved <= 1e-8:
+                continue
+            for name in digit_names:
+                kept = values[name] * (1.0 - fraction)
+                if kept > 1e-8:
+                    values[name] = kept
+                else:
+                    values.pop(name, None)
+            values[side + "Hand"] = values.get(side + "Hand", 0.0) + moved
+
+    for index in cross_digit_vertices:
+        transfer_digit_weights_to_hand(index, 1.0)
+    for index in finger_boundary_vertices - cross_digit_vertices:
+        transfer_digit_weights_to_hand(index, .85)
 
     # Paired vertices were already averaged, limited to four influences and
     # normalized above. Re-truncating here can break mirrored tie ordering.
