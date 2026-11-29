@@ -13,7 +13,7 @@ Blender is the shared authoring and generation platform for characters, worlds, 
 - Current work is restricted to this feature branch until Phase 2 is complete.
 - `main` remains untouched and is not to be overwritten or merged into implicitly.
 - PR #23 remains a draft and must not be merged until the user authorizes integration after Phase 2 and both branches are reconciled.
-- CI #663 (run ID 46154076697) passed at `ff32d086e41d15c40210aa7e065ded65360081e5`: unit/test job and Blender/Godot/browser workflow job both succeeded.
+- The historical Blender/Godot CI workflow was recovered from commit history and temporarily restored on this feature branch to reproduce correction-brief Gate 0. Initial fresh runs exposed the Blender manifold API misuse and subsequent topology/weight issues; later Windows lint and pytest passed at an intermediate checkpoint. The current source corrections are awaiting a fresh full run.
 
 ## Existing application foundation
 

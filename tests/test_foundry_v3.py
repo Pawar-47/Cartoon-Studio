@@ -241,3 +241,14 @@ def test_foundry_weights_distribute_twist_bones_and_enforce_finger_chains() -> N
     assert "passed_limb_centerline_alignment" in diagnostics
     assert "passed_joint_pivot_containment" in diagnostics
     assert "mesh centre-line to bone distance exceeds 0.02" in verifier
+
+
+
+def test_browser_acceptance_preserves_canonical_rig_without_requiring_exact_bone_count() -> None:
+    source = (
+        ROOT / "scripts" / "character_studio_visual_acceptance.mjs"
+    ).read_text(encoding="utf-8")
+    assert "requiredHumanoidBones" in source
+    assert "!hasCanonicalRig(femaleBones)" in source
+    assert "femaleBones.length!==19" not in source
+    assert "maleBones.length!==19" not in source

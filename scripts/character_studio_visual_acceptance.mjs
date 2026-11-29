@@ -315,9 +315,22 @@ try {
   const femaleInspection = female.data.asset.engine_inspection;
   const femaleBones=(femaleInspection.skeletons||[]).flatMap((skeleton)=>skeleton.bones||[]);
   const maleBones=(maleInspection?.skeletons||[]).flatMap((skeleton)=>skeleton.bones||[]);
-  if(femaleInspection.skeleton_count!==1||femaleInspection.morph_target_count<16||femaleBones.length!==19
-    ||(!femaleOnly&&(!maleInspection||maleInspection.skeleton_count!==1||maleInspection.morph_target_count<16||maleBones.length!==19))) {
-    throw new Error("Godot inspection did not confirm the 19-bone rig and 16 morph targets.");
+  const requiredHumanoidBones = [
+    "Hips", "Spine", "Head",
+    "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+    "RightUpperLeg", "RightLowerLeg", "RightFoot",
+    "LeftUpperArm", "LeftLowerArm", "LeftHand",
+    "RightUpperArm", "RightLowerArm", "RightHand",
+  ];
+  const hasCanonicalRig = (bones) => requiredHumanoidBones.every((required) =>
+    bones.some((bone) => bone.name === required)
+  );
+  if(femaleInspection.skeleton_count!==1||femaleInspection.morph_target_count<16
+    ||femaleBones.length<requiredHumanoidBones.length||!hasCanonicalRig(femaleBones)
+    ||(!femaleOnly&&(!maleInspection||maleInspection.skeleton_count!==1
+      ||maleInspection.morph_target_count<16||maleBones.length<requiredHumanoidBones.length
+      ||!hasCanonicalRig(maleBones)))) {
+    throw new Error("Godot inspection did not confirm one skeleton, all canonical humanoid bones and 16 morph targets.");
   }
   record(femaleOnly
     ? "Female GLB passed the live Godot import/inspection API."
