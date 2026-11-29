@@ -261,6 +261,8 @@ def main() -> int:
         female_inspection = godot.inspect_glb(
             female_result.glb_path, allowed_root=project, timeout_seconds=180
         )
+        if not female_inspection.get("ok"):
+            raise RuntimeError("female character: Godot 4.7.2 could not import the Blender GLB: " + str(female_inspection))
         female_path = female_result.manifest.get("details", {}).get("generator_path")
         female_foundry_v3_report = None
         if female_path == "blender_foundry_v3":

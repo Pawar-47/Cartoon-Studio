@@ -163,3 +163,10 @@ def test_foundry_verifier_runs_generation_and_both_godot_imports_before_v3_gates
     assert "female_inspection = godot.inspect_glb(" in source
     assert "def verify_foundry_v3(" in source
     assert "female_foundry_v3_report = verify_foundry_v3(" in source
+
+
+def test_foundry_verifier_checks_female_godot_import_before_female_rig_access() -> None:
+    source = (ROOT / "scripts" / "verify_blender_assets.py").read_text(encoding="utf-8")
+    assert source.index("female_inspection = godot.inspect_glb(") < source.index(
+        'if not female_inspection.get("ok")'
+    ) < source.index("female_bones = {")
