@@ -409,11 +409,12 @@ def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     assert 'spec.JOINTS[side + "Hip"]' in body
     assert 'spec.JOINTS[side + "Knee"]' in body
     assert 'spec.JOINTS[side + "Ankle"]' in body
-    assert "z_max=1.90" in body
+    assert "z_max=1.98" in body
     assert "z_min=1.90, z_max=2.10" in body
     assert 'values["Neck"] = values.get("Neck", 0.0) + removed' in body
-    assert "x_limit=.32" in body
-    assert "1.90 <= point.z <= 2.08 and abs(point.x) <= .32" in body
+    assert "x_limit=.40" in body
+    assert "1.90 <= point.z <= 2.08 and abs(point.x) <= .40" in body
+    assert '"LeftShoulder", "RightShoulder"' in body
 
 
 def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
@@ -428,6 +429,27 @@ def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
     assert "finger_boundary_vertex_count" in (
         BLENDER_SCRIPTS / "foundry" / "diagnostics.py"
     ).read_text(encoding="utf-8")
+    assert "for vertex in body.data.vertices:" in body
+    assert "vertex.co.y <= -.15 or vertex.co.z <= .78" in body
+    assert "transfer = min(digit_total, max(0.0, .80 - current_hand))" in body
+
+
+
+
+
+
+def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "Joint smoothing can reintroduce small amounts" in body
+    assert "upper_t > 1.0" in body
+    assert "lower_t > 1.15" in body
+    assert "max(0.0, min(1.0, hip_t + .45))" in body
+    assert "max(0.0, min(1.0, (knee_t + .25) / .55))" in body
+
+
+def test_foundry_centerline_samples_use_interior_limb_sections() -> None:
+    diagnostics = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "for fraction in (.80, .85, .90)" in diagnostics
 
 
 def test_foundry_verifier_rejects_cross_side_leg_and_twist_share_violations() -> None:

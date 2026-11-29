@@ -364,7 +364,7 @@ def _limb_centerline_metrics(body, armature, coordinates):
         start_radius = max(spec.RADII[head_key][gender])
         end_radius = max(spec.RADII[tail_key][gender])
         offsets, counts = [], []
-        for fraction in (.70, .75, .80):
+        for fraction in (.80, .85, .90):
             center = start + segment * fraction
             expected_radius = start_radius * (1.0 - fraction) + end_radius * fraction
             reference = Vector((0.0, 0.0, 1.0))

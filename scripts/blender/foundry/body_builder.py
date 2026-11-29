@@ -607,14 +607,14 @@ def _create_armature_and_weights(body):
             values.pop("Head", None)
         if head_removed > 1e-8:
             target = (
-                "Neck" if 1.90 <= point.z <= 2.08 and abs(point.x) <= .32
+                "Neck" if 1.90 <= point.z <= 2.08 and abs(point.x) <= .40
                 else "Chest" if point.z > 1.55 else "Spine"
             )
             values[target] = values.get(target, 0.0) + head_removed
 
         neck_radius = max(spec.RADII["Neck"][gender])
         lateral_neck_factor = (
-            1.0 if 1.90 <= point.z <= 2.08 and abs(point.x) <= .32
+            1.0 if 1.90 <= point.z <= 2.08 and abs(point.x) <= .40
             else 1.0 - _smoothstep(
                 (abs(point.x) - neck_radius * .75) / (neck_radius * .80)
             )
@@ -629,7 +629,7 @@ def _create_armature_and_weights(body):
         if neck_removed > 1e-8:
             target = "Chest" if point.z > 1.55 else "Spine"
             values[target] = values.get(target, 0.0) + neck_removed
-        if 1.90 <= point.z <= 2.08 and abs(point.x) <= .32:
+        if 1.90 <= point.z <= 2.08 and abs(point.x) <= .40:
             # The neck/head attachment ring follows Neck/Head, not the clavicle
             # or upper arm. Bone-heat leakage here tears during arm raises.
             for side in ("Left", "Right"):
@@ -808,9 +808,14 @@ def _create_armature_and_weights(body):
                 smoothed[index] = values
 
     smooth_weight_transition(
-        ("Spine", "Chest", "Neck", "Head"),
+        (
+            "Spine", "Chest", "Neck", "Head",
+            "LeftShoulder", "RightShoulder",
+            "LeftUpperArm", "RightUpperArm",
+            "LeftUpperArmTwist", "RightUpperArmTwist",
+        ),
         spec.JOINTS["Neck"], .42,
-        passes=4, blend=.50, z_min=1.90, z_max=2.10, x_limit=.32,
+        passes=6, blend=.65, z_min=1.90, z_max=2.10, x_limit=.40,
     )
 
     for side in ("Left", "Right"):
@@ -820,7 +825,7 @@ def _create_armature_and_weights(body):
                 side + "UpperArm", side + "UpperArmTwist",
             ),
             spec.JOINTS[side + "Shoulder"], .42,
-            passes=6, blend=.50, z_max=1.90,
+            passes=6, blend=.60, z_max=1.98,
         )
         smooth_weight_transition(
             (
@@ -853,6 +858,99 @@ def _create_armature_and_weights(body):
             spec.JOINTS[side + "Ankle"], .20,
             passes=4, blend=.50,
         )
+
+    # Joint smoothing can reintroduce small amounts of unrelated bone heat.
+    # Enforce the final segment envelopes after all graph diffusion and before
+    # the four-influence cap, preserving the measured joint/limb boundaries.
+    for index, vertex in enumerate(body.data.vertices):
+        point = vertex.co
+        values = smoothed[index]
+
+        if point.z < 2.02:
+            head_weight = values.pop("Head", 0.0)
+            if head_weight > 1e-8:
+                values["Neck"] = values.get("Neck", 0.0) + head_weight
+
+        # Inner shoulder vertices are the torso/arm seam. Limit their arm share
+        # so the connected torso edge does not follow the arm as a rigid island.
+        if 1.45 <= point.z <= 1.75 and abs(point.x) <= .40:
+            for side in ("Left", "Right"):
+                arm_names = (side + "UpperArm", side + "UpperArmTwist")
+                arm_total = sum(values.get(name, 0.0) for name in arm_names)
+                if arm_total > .55:
+                    retained = .55 / arm_total
+                    for name in arm_names:
+                        values[name] *= retained
+                    removed = arm_total - .55
+                    target = "Chest" if point.z >= 1.55 else "Spine"
+                    values[target] = values.get(target, 0.0) + removed
+
+        for side in ("Left", "Right"):
+            shoulder = Vector(spec.JOINTS[side + "Shoulder"])
+            elbow = Vector(spec.JOINTS[side + "Elbow"])
+            wrist = Vector(spec.JOINTS[side + "Wrist"])
+            upper_t = _projection_parameter(point, shoulder, elbow)
+            upper_distance = _segment_distance(point, shoulder, elbow)
+            upper_radius = max(
+                *spec.RADII[side + "Shoulder"][gender],
+                *spec.RADII[side + "UpperArm"][gender],
+                *spec.RADII[side + "Elbow"][gender],
+            )
+            lower_t = _projection_parameter(point, elbow, wrist)
+            lower_distance = _segment_distance(point, elbow, wrist)
+            lower_radius = max(
+                *spec.RADII[side + "Elbow"][gender],
+                *spec.RADII[side + "Wrist"][gender],
+            )
+            if (
+                upper_t < -.05 or upper_t > 1.0
+                or upper_distance > upper_radius * 1.15
+            ):
+                removed = 0.0
+                for name in (side + "UpperArm", side + "UpperArmTwist"):
+                    removed += values.pop(name, 0.0)
+                if removed > 1e-8:
+                    if (
+                        -.05 <= lower_t <= 1.15
+                        and lower_distance <= lower_radius * 1.6
+                    ):
+                        target = side + "LowerArm"
+                    else:
+                        target = "Chest" if point.z >= 1.55 else "Spine"
+                    values[target] = values.get(target, 0.0) + removed
+            if (
+                lower_t < -.05 or lower_t > 1.15
+                or lower_distance > lower_radius * 1.6
+            ):
+                removed = 0.0
+                for name in (side + "LowerArm", side + "LowerArmTwist"):
+                    removed += values.pop(name, 0.0)
+                if removed > 1e-8:
+                    target = (
+                        side + "UpperArm" if -.05 <= upper_t <= 1.0
+                        else side + "Hand" if lower_t > 1.15
+                        else "Chest" if point.z >= 1.55 else "Spine"
+                    )
+                    values[target] = values.get(target, 0.0) + removed
+
+            hip = Vector(spec.JOINTS[side + "Hip"])
+            knee = Vector(spec.JOINTS[side + "Knee"])
+            ankle = Vector(spec.JOINTS[side + "Ankle"])
+            hip_t = _projection_parameter(point, hip, knee)
+            if _segment_distance(point, hip, knee) <= .24:
+                _redistribute_joint_pair(
+                    values, "Hips", None,
+                    side + "UpperLeg", side + "UpperLegTwist",
+                    max(0.0, min(1.0, hip_t + .45)),
+                )
+            knee_t = _projection_parameter(point, knee, ankle)
+            if _segment_distance(point, knee, ankle) <= .22:
+                _redistribute_joint_pair(
+                    values, side + "UpperLeg", side + "UpperLegTwist",
+                    side + "LowerLeg", None,
+                    max(0.0, min(1.0, (knee_t + .25) / .55)),
+                )
+        smoothed[index] = values
 
     # Reapply the glTF influence cap and normalization after joint redistribution.
     for index, weights in enumerate(smoothed):
@@ -971,6 +1069,31 @@ def _create_armature_and_weights(body):
         transfer_digit_weights_to_hand(index, 1.0)
     for index in finger_boundary_vertices - cross_digit_vertices:
         transfer_digit_weights_to_hand(index, .85)
+
+    # The webbing band immediately in front of the palm follows the Hand bone.
+    # It includes the thumb-to-little-finger web where graph adjacency alone can
+    # miss a boundary vertex because both sides already carry digit weights.
+    for index, vertex in enumerate(body.data.vertices):
+        if vertex.co.y <= -.15 or vertex.co.z <= .78:
+            continue
+        values = smoothed[index]
+        for side in ("Left", "Right"):
+            hand_name = side + "Hand"
+            digit_names = [
+                name for name, weight in values.items()
+                if name.startswith(side)
+                and any(token in name for token in digit_tokens)
+                and weight > 1e-8
+            ]
+            digit_total = sum(values[name] for name in digit_names)
+            current_hand = values.get(hand_name, 0.0)
+            transfer = min(digit_total, max(0.0, .80 - current_hand))
+            if transfer <= 1e-8 or digit_total <= 1e-8:
+                continue
+            retained = (digit_total - transfer) / digit_total
+            for name in digit_names:
+                values[name] *= retained
+            values[hand_name] = current_hand + transfer
 
     # Paired vertices were already averaged, limited to four influences and
     # normalized above. Re-truncating here can break mirrored tie ordering.
