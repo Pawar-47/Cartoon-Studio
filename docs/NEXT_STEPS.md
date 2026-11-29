@@ -45,3 +45,8 @@ No CI workflow files are present after the user's cleanup. Do not recreate them 
 4. Present the real male/female anatomy pack for owner visual acceptance. Do not start Batch 2 before that gate.
 
 The branch has no GitHub Actions workflow files after the requested storage cleanup. Do not recreate workflows. CI #630 raw logs are unavailable, so its failure cause remains unknown. The new tests and Blender-specific code have not been executed in this session.
+
+
+## Mandatory Gate 0 — BLOCKED
+
+The correction brief explicitly forbids beginning Batch 1 while CI #630's Blender-to-Godot verification failure remains unexplained. The historical run and raw logs were removed during the owner's requested Actions storage cleanup; the feature branch has no workflow files. The current main branch has a general CI workflow, but it does not run the Blender-to-Godot verification job, and this connector cannot dispatch workflows. Do not create a replacement workflow or claim Gate 0 is passed. Obtain the original failure evidence or an approved existing Blender runner before continuing to the next implementation batch.
