@@ -163,6 +163,10 @@ def main() -> int:
             early_recipe = result.glb_path.parent / "recipe-input.json"
             if early_recipe.is_file():
                 early_sources.append(early_recipe)
+            for diagnostic_name in ("integrity.json", "pose-battery.json"):
+                diagnostic_file = result.glb_path.parent / diagnostic_name
+                if diagnostic_file.is_file():
+                    early_sources.append(diagnostic_file)
             for source in early_sources:
                 shutil.copy2(source, target / source.name)
             early_review = result.glb_path.parent / "review"
@@ -295,6 +299,10 @@ def main() -> int:
         for source in early_female_sources:
             if source.is_file():
                 shutil.copy2(source, female_target / source.name)
+        for diagnostic_name in ("integrity.json", "pose-battery.json"):
+            diagnostic_file = female_result.glb_path.parent / diagnostic_name
+            if diagnostic_file.is_file():
+                shutil.copy2(diagnostic_file, female_target / diagnostic_name)
         early_female_review = female_result.glb_path.parent / "review"
         if early_female_review.is_dir():
             shutil.copytree(
