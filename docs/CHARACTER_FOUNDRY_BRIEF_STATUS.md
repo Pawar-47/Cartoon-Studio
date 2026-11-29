@@ -349,3 +349,20 @@ x ±0.715), which keeps a small web between them. The two wire edges sat between
 the shoulder and a vertex above the neck cut; cutting and welding the neck can
 leave an edge with no face, and the head builder now removes any such edge before
 the mesh is written, the same cleanup the surface symmetrizer already performs.
+
+
+
+## 2026-11-29 — Iris and pupil as round discs
+
+The narrowed-surface pack shows the new hand reads as a hand: the forearm flows
+into a palm, four digits hang in a front-to-back row and the thumb points
+forward and down instead of standing beside the forearm. The wrist still carries
+the torn web of the bridge strip at this commit; the stronger 0.17 wrist fillet
+is in the next build.
+
+The face render shows both eyes, but each iris and pupil was a **blocky
+square**: the bands were painted onto the sphere by polygon angle, and a 12°
+cone covers only a handful of polygons around the pole. The iris and the pupil
+are now 48-sided discs placed just in front of the eyeball's flattened front
+pole, sized from the same 26° and 12° cones, so they are round at any render
+size.

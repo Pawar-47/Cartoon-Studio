@@ -354,49 +354,57 @@ def _material(name: str, colour, roughness: float = .5):
 
 
 def build_eyes(gender: str = "male", armature=None):
-    """Two eyeballs as one whitelisted object, rigid on the Head bone."""
+    """Two eyeballs as one whitelisted object, rigid on the Head bone.
+
+    The sclera is a flattened eyeball lens. The iris and the pupil are round
+    discs in front of it, because painting them onto the sphere as material
+    bands gave a blocky square: a cone that small covers only a handful of the
+    sphere's polygons around the pole.
+    """
     import bpy
 
     key = str(gender).lower() if str(gender).lower() in EYE_RADIUS else "male"
     radius = EYE_RADIUS[key]
     centre_x, centre_y, centre_z = EYE_CENTRE[key]
+    sclera = _material("Eyes | ivory sclera", (.97, .95, .90), .28)
+    iris = _material("Eyes | amber iris", (.30, .16, .05), .24)
+    pupil = _material("Eyes | pupil", (.012, .008, .006), .18)
     bpy.ops.object.select_all(action="DESELECT")
     pieces = []
+    # Front pole of the flattened eyeball: the discs sit just in front of it.
+    front = centre_y - radius * EYE_FLATTEN
     for sign in (-1.0, 1.0):
         bpy.ops.mesh.primitive_uv_sphere_add(
             segments=96, ring_count=64, radius=radius,
             location=(sign * centre_x, centre_y, centre_z),
         )
-        piece = bpy.context.object
-        piece.name = "Eye | ball " + ("L" if sign < 0 else "R")
+        ball = bpy.context.object
+        ball.name = "Eye | ball " + ("L" if sign < 0 else "R")
         # An eyeball is a lens, not a ball. Flattened front-to-back it sits in
-        # the socket and shows a round iris; left round it bulges out of the
-        # face as a sphere.
-        piece.scale = (1.0, EYE_FLATTEN, 1.0)
+        # the socket instead of bulging out of the face.
+        ball.scale = (1.0, EYE_FLATTEN, 1.0)
         bpy.ops.object.transform_apply(
             location=False, rotation=False, scale=True,
         )
-        for polygon in piece.data.polygons:
+        ball.data.materials.append(sclera)
+        for polygon in ball.data.polygons:
             polygon.use_smooth = True
-        pieces.append(piece)
-
-    sclera = _material("Eyes | ivory sclera", (.97, .95, .90), .28)
-    iris = _material("Eyes | amber iris", (.30, .16, .05), .24)
-    pupil = _material("Eyes | pupil", (.012, .008, .006), .18)
-    for piece in pieces:
-        for material in (sclera, iris, pupil):
-            piece.data.materials.append(material)
-        for polygon in piece.data.polygons:
-            direction = polygon.center
-            length = direction.length or 1.0
-            unit = direction / length
-            # Gaze is -Y, so the off-axis angle is acos(-unit.y).
-            cosine = max(-1.0, min(1.0, unit.y * -1.0))
-            angle = math.degrees(math.acos(cosine))
-            if angle <= PUPIL_CONE_DEGREES:
-                polygon.material_index = 2
-            elif angle <= IRIS_CONE_DEGREES:
-                polygon.material_index = 1
+        pieces.append(ball)
+        for cone, offset, material in (
+            (IRIS_CONE_DEGREES, .0015, iris),
+            (PUPIL_CONE_DEGREES, .0035, pupil),
+        ):
+            bpy.ops.mesh.primitive_circle_add(
+                vertices=48,
+                radius=radius * math.sin(math.radians(cone)),
+                location=(sign * centre_x, front - offset, centre_z),
+                rotation=(math.pi / 2.0, 0.0, 0.0),
+                fill_type="NGON",
+            )
+            disc = bpy.context.object
+            disc.name = "Eye | disc " + ("L" if sign < 0 else "R")
+            disc.data.materials.append(material)
+            pieces.append(disc)
 
     bpy.ops.object.select_all(action="DESELECT")
     for piece in pieces:
