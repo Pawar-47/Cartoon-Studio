@@ -317,8 +317,6 @@ def _limb_centerline_metrics(body, armature, coordinates):
         for fraction in (.30, .50, .70):
             center = start + segment * fraction
             expected_radius = start_radius * (1.0 - fraction) + end_radius * fraction
-            inner_radius = expected_radius * .70
-            outer_radius = expected_radius * 1.40
             reference = Vector((0.0, 0.0, 1.0))
             if abs(axis.dot(reference)) > .9:
                 reference = Vector((0.0, 1.0, 0.0))

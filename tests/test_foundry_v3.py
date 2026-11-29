@@ -343,4 +343,5 @@ def test_foundry_twist_share_leg_side_and_finger_palm_blending() -> None:
     assert "spread = (index - 2.5) * 0.012 * -sign" in skeleton
     assert "cross_side_leg_violations" in diagnostics
     assert "twist_weight_share_violations" in diagnostics
-    assert '"cross_side_leg_violations", "twist_weight_share_violations"' in verifier
+    assert '"cross_side_leg_violations"' in verifier
+    assert '"twist_weight_share_violations"' in verifier
