@@ -952,7 +952,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.02) / max(head_width * .22, .02)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.98) / .10)
+        head_vertical_factor = _smoothstep((point.z - 1.90) / .20)
         head_factor = head_lateral_factor * head_vertical_factor
         current_head = values.get("Head", 0.0)
         desired_head = total_weight * head_factor
@@ -1211,7 +1211,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.98) / .10)
+        head_vertical_factor = _smoothstep((point.z - 1.90) / .20)
         head_factor = head_lateral_factor * head_vertical_factor
 
         neck_radius = max(spec.RADII["Neck"][gender])
@@ -1532,12 +1532,19 @@ def _create_armature_and_weights(body):
     # miss a boundary vertex because both sides already carry digit weights.
     for index, vertex in enumerate(body.data.vertices):
         point = vertex.co
-        # Fade the palm-to-finger webbing band continuously across both the
-        # front/back and vertical boundaries; the old y/z cut-offs split
-        # adjacent vertices in the fist and finger-spread pose tests.
-        front_factor = 1.0 - _smoothstep(((-point.y) - .22) / .10)
-        height_factor = _smoothstep((point.z - .70) / .08)
-        palm_band_factor = front_factor * height_factor
+        # The webbing band belongs to the palm surface, so it is keyed on the
+        # distance to the wrist-to-palm segment. Keyed on height it also caught
+        # the hanging digits, which the fist pose measured as a 4x stretch
+        # between two vertices in the middle of a finger.
+        palm_distance = min(
+            _segment_distance(
+                point,
+                Vector(spec.JOINTS[side + "Wrist"]),
+                Vector(spec.JOINTS[side + "Palm"]),
+            )
+            for side in ("Left", "Right")
+        )
+        palm_band_factor = 1.0 - _smoothstep((palm_distance - .055) / .045)
         values = smoothed[index]
         for side in ("Left", "Right"):
             hand_name = side + "Hand"
@@ -1650,7 +1657,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.98) / .10)
+        head_vertical_factor = _smoothstep((point.z - 1.90) / .20)
         head_factor = head_lateral_factor * head_vertical_factor
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_radial_distance = (point.x * point.x + point.y * point.y) ** .5

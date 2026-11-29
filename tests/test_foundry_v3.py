@@ -406,7 +406,7 @@ def test_foundry_joint_masks_use_continuous_falloff() -> None:
     assert "soft_window(elbow_t, -.12, .75, .25)" in body
     assert "soft_window(hip_t, -.18, .32, .12)" in body
     assert "soft_window(knee_t, -.15, .20, .22)" in body
-    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .10)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.90) / .20)" in body
     assert "midline_factor = _smoothstep(abs(vertex.co.x) / .04)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
     assert body.index(
@@ -458,12 +458,11 @@ def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
         BLENDER_SCRIPTS / "foundry" / "diagnostics.py"
     ).read_text(encoding="utf-8")
     assert "for vertex in body.data.vertices:" in body
-    assert "palm_band_factor = front_factor * height_factor" in body
-    assert "front_factor = 1.0 - _smoothstep(((-point.y) - .22) / .10)" in body
-    assert "height_factor = _smoothstep((point.z - .70) / .08)" in body
+    assert "palm_band_factor = 1.0 - _smoothstep" in body
+    assert "_segment_distance(" in body
     assert "max(0.0, .95 - current_hand) * palm_band_factor" in body
     assert body.index("Apply the adjacency-derived boundary correction last") > body.index(
-        "palm_band_factor = front_factor * height_factor"
+        "palm_band_factor = 1.0 - _smoothstep"
     )
 
 
@@ -486,7 +485,7 @@ def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     assert "soft_window(elbow_t, -.20, .20, .25)" in body
     assert "shoulder_keep = (" in body
     assert "destination = " in body
-    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .10)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.90) / .20)" in body
     assert "head_factor = head_lateral_factor * head_vertical_factor" in body
     assert "head_lateral_factor = 1.0 - _smoothstep" in body
     assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body

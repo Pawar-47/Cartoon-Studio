@@ -21,11 +21,23 @@ SKIRT_FLARE = {"male": 1.12, "female": 1.18}
 HEM_Z = {"male": .62, "female": .52}
 SHALWAR_EASE = .12
 SHALWAR_ANKLE_EASE = .03
-NECK_TOP_Z = 2.06
+NECK_TOP_Z = 1.90
+# A torso ring must ignore anything outside this radius from the body axis: a
+# hand or a forearm that shares the same height otherwise pulls one sector of
+# the ring out into a long spike.
+KAMEEZ_LIMIT = .30
+SHALWAR_LIMIT = .17
 
 
-def _silhouette(body, z: float, centre, tolerance: float, sectors: int = SECTORS):
-    """Largest body radius per angular sector in a thin slab at ``z``."""
+def _silhouette(body, z: float, centre, tolerance: float, limit=None,
+                sectors: int = SECTORS):
+    """Largest body radius per angular sector in a thin slab at ``z``.
+
+    Vertices farther than ``limit`` from the centre are ignored, so an arm or a
+    hand at the same height cannot push a torso ring into a spike. The measured
+    sectors are then smoothed around the ring, because a single stray vertex
+    otherwise leaves a single long point in the surface.
+    """
     centre_x, centre_y = centre
     radii = [0.0] * sectors
     for vertex in body.data.vertices:
@@ -34,6 +46,8 @@ def _silhouette(body, z: float, centre, tolerance: float, sectors: int = SECTORS
         offset_x = vertex.co.x - centre_x
         offset_y = vertex.co.y - centre_y
         radius = math.hypot(offset_x, offset_y)
+        if limit is not None and radius > limit:
+            continue
         sector = int(
             ((math.atan2(offset_y, offset_x) + math.pi) / (2.0 * math.pi)) * sectors
         ) % sectors
@@ -51,6 +65,13 @@ def _silhouette(body, z: float, centre, tolerance: float, sectors: int = SECTORS
             abs(item - index), sectors - abs(item - index)
         ))
         radii[index] = radii[nearest]
+    for _pass in range(2):
+        smoothed = list(radii)
+        for index in range(sectors):
+            previous = radii[(index - 1) % sectors]
+            following = radii[(index + 1) % sectors]
+            smoothed[index] = .25 * previous + .5 * radii[index] + .25 * following
+        radii = smoothed
     return radii
 
 
@@ -147,17 +168,21 @@ def build_kameez(body, gender: str = "male", material=None, armature=None):
             (.055, .30, .34) if key == "male" else (.56, .13, .26),
         )
     bm = bmesh.new()
-    heights = [NECK_TOP_Z, 1.95, 1.80, 1.65, 1.50, 1.35, 1.20, 1.08]
+    # The kameez starts at the base of the neck, not around the head, and its
+    # rings are measured with the arm-spike limit in force.
+    heights = [NECK_TOP_Z, 1.84, 1.76, 1.65, 1.52, 1.38, 1.24, 1.10]
     hip_z = 1.02
     rings = []
     hip_radii = None
     for z in heights:
-        radii = _silhouette(body, z, (0.0, 0.0), .035)
+        radii = _silhouette(body, z, (0.0, 0.0), .035, limit=KAMEEZ_LIMIT)
         if z <= hip_z:
             hip_radii = radii
         rings.append(_ring_vertices(bm, radii, z, (0.0, 0.0), KAMEEZ_EASE))
     if hip_radii is None:
-        hip_radii = _silhouette(body, hip_z, (0.0, 0.0), .05)
+        hip_radii = _silhouette(
+            body, hip_z, (0.0, 0.0), .05, limit=KAMEEZ_LIMIT,
+        )
     flare_steps = 6
     for step in range(1, flare_steps + 1):
         progress = step / float(flare_steps)
@@ -189,10 +214,12 @@ def build_shalwar(body, gender: str = "male", material=None, armature=None):
     bm = bmesh.new()
     for sign, side in ((-1.0, "Left"), (1.0, "Right")):
         centre = (sign * .19, 0.0)
-        heights = [1.02, .90, .75, .60, .45, .32, .22, .16, .12]
+        heights = [1.02, .90, .78, .64, .50, .36, .24, .16, .12]
         rings = []
         for index, z in enumerate(heights):
-            radii = _silhouette(body, z, centre, .045)
+            radii = _silhouette(
+                body, z, centre, .045, limit=SHALWAR_LIMIT,
+            )
             # Loose through the thigh, gathering hard into the ankle.
             progress = index / float(len(heights) - 1)
             ease = SHALWAR_EASE * (1.0 - progress ** 2) + SHALWAR_ANKLE_EASE
