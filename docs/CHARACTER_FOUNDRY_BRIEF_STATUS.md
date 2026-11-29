@@ -278,3 +278,33 @@ have to be re-measured after that weld.
 The face render also framed one eyeball, not the face: the face cameras sat 1.0
 and 1.35 units from the head with an 85 mm lens, which covers about 0.2 units.
 They now sit 2.05 units away at 75 mm, so the whole head is in frame.
+
+
+
+## 2026-11-29 — Rendered body review, and what the pack measures
+
+The deferred-garment pack shows the body itself for the first time since the
+surface correction. Reading its actual renders:
+
+- the limbs are now smooth surfaces; the hip flap and the elbow pinch the owner
+  reported are gone from the turnarounds;
+- the wrist is not: the Skin modifier leaves the palm as a separate island, the
+  wrist bridge joins it with a narrow resampled strip, and the strip reads as a
+  torn seam with the four fingers hanging from it like a rake;
+- the eye does not read: the deepened socket seated the ball too far back, so the
+  face render shows one small dark dot instead of a sclera, iris and pupil;
+- a small flap remains at the groin on both sides.
+
+The global weld added to remove degenerate edges was wrong: merging every vertex
+within 2e-4 tore the bridged wrist and shoulder surfaces and the connectivity
+gate reported 74 non-manifold edges with 2 wire edges. It is replaced by a weld
+of the neck-cut boundary only, because a plane crossing an almost parallel edge
+leaves a 1e-5 edge there; that edge is the measured 150x stretch in T-pose and
+299x in the 150-degree arm raise, not a real deformation.
+
+This batch also relaxes both wrists after the bridge so the strip rounds into the
+forearm, re-seats the eye at a 0.058 radius with a 0.026 socket so the eyeball
+shows a real lens, and keeps the neck-cut boundary weld. The face still carries
+no readable brow, nose or lips: the displacement fields are within the brief's
+0.05 amplitude limit but are too shallow to read at the render scale, which is
+the outstanding Batch 2 work.

@@ -62,11 +62,11 @@ HEAD_PROFILE = (
     (3.045, .070, .055, .065, .0),
 )
 
-EYE_RADIUS = {"male": .050, "female": .048}
-# The eyeball sits inside the socket the face surface is pushed into, so its
-# front pole is roughly flush with the lid opening. Placed further forward the
-# whole sphere reads as two balls stuck on the front of the head.
-EYE_CENTRE = {"male": (-.145, -.190, 2.615), "female": (-.148, -.188, 2.617)}
+EYE_RADIUS = {"male": .058, "female": .055}
+# The eyeball has to show a real lens of sclera, iris and pupil inside the lid
+# opening. Seated too deep the pack showed one small dark dot instead of an eye;
+# placed too far forward it reads as a ball stuck on the head.
+EYE_CENTRE = {"male": (-.145, -.215, 2.615), "female": (-.148, -.213, 2.617)}
 EYE_LOOK = (0.0, -1.0, 0.0)
 # Sclera, iris and pupil bands as angles from the forward gaze direction.
 IRIS_CONE_DEGREES = 26.0
@@ -103,7 +103,7 @@ def feature_fields(gender: str = "male") -> tuple:
     # bulging out of the face.
     for sign in (-1.0, 1.0):
         add((sign * .145, -.268, 2.618), (.088, .078, .052),
-            (0.0, 1.0, 0.0), .042, .038)
+            (0.0, 1.0, 0.0), .026, .024)
         add((sign * .145, -.280, 2.688), (.084, .042, .019),
             (0.0, -1.0, 0.0), .012, .011)
         add((sign * .145, -.278, 2.558), (.077, .042, .015),
@@ -186,11 +186,6 @@ def attach_head(body, gender: str = "male"):
     try:
         bm.from_mesh(body.data)
         bm.verts.ensure_lookup_table()
-        # Weld the near-coincident vertices the bilateral symmetrizer leaves on
-        # the mirror seam. A 1e-5 edge through the neck cut later reads as a
-        # 150x stretch ratio in the pose battery while nothing deforms.
-        bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=2e-4)
-        bm.verts.ensure_lookup_table()
         # Cut only the neck tube. The plane is below the shoulder surface, but
         # the smoothed shoulder blend reaches close to it, and anything the cut
         # opened there arrived at the head bridge as a second boundary loop. The
@@ -214,6 +209,14 @@ def attach_head(body, gender: str = "male"):
         boundary = [edge for edge in bm.edges if edge.is_boundary]
         if not boundary:
             raise RuntimeError("Neck cut left no boundary loop to grow from")
+        # A plane crossing an almost parallel edge leaves two vertices 1e-5 apart.
+        # That edge is degenerate in the rest pose and reads as a huge stretch
+        # ratio once the neck moves, so the cut loop is welded first.
+        bmesh.ops.remove_doubles(
+            bm, verts=[vertex for edge in boundary for vertex in edge.verts],
+            dist=1e-4,
+        )
+        boundary = [edge for edge in bm.edges if edge.is_boundary]
         # The skin surface is coarse around the neck. Subdivide the open loop so
         # the face has enough surface resolution for a nose, lips and lids, then
         # collect it again in angular order.
