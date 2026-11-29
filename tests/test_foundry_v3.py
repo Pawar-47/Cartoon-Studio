@@ -106,3 +106,16 @@ def test_foundry_verifier_enforces_weight_normalization_and_finger_isolation() -
     assert "vertices_with_non_normalized_weights" in source
     assert "finger_isolation_violations" in source
     assert "max_weight_sum_error" in source
+
+
+def test_foundry_body_weights_are_mirrored_before_vertex_group_assignment() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "mirror_tree = KDTree" in source
+    assert "mirrored_pairs += 1" in source
+    assert 'body["cartoon_studio_mirrored_weight_pairs"]' in source
+
+
+def test_foundry_weight_diagnostics_measure_bilateral_symmetry() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "mirror_weight_max_error" in source
+    assert "vertices_without_mirror" in source

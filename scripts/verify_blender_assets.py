@@ -83,8 +83,9 @@ def main() -> int:
                             or any(integrity.get(key, 0) for key in (
                                 "vertices_over_four_influences",
                                 "vertices_with_non_normalized_weights",
-                                "finger_isolation_violations",
-                            )) or integrity.get("max_weight_sum_error", 1.0) > 1e-4):
+                                "finger_isolation_violations", "vertices_without_mirror",
+                            )) or integrity.get("max_weight_sum_error", 1.0) > 1e-4
+                            or integrity.get("mirror_weight_max_error", 1.0) > .02):
                         raise RuntimeError("character: Foundry v3 skin or four-influence limit failed")
                     pose_report = result.manifest.get("details", {}).get("pose_battery", {})
                     if not pose_report.get("poses") or not pose_report.get("passed"):
@@ -191,8 +192,9 @@ def main() -> int:
                     or any(integrity.get(key, 0) for key in (
                         "vertices_over_four_influences",
                         "vertices_with_non_normalized_weights",
-                        "finger_isolation_violations",
-                    )) or integrity.get("max_weight_sum_error", 1.0) > 1e-4):
+                        "finger_isolation_violations", "vertices_without_mirror",
+                    )) or integrity.get("max_weight_sum_error", 1.0) > 1e-4
+                    or integrity.get("mirror_weight_max_error", 1.0) > .02):
                 raise RuntimeError("female character: Foundry v3 skin or four-influence limit failed")
             female_pose_report = female_result.manifest.get("details", {}).get("pose_battery", {})
             if not female_pose_report.get("poses") or not female_pose_report.get("passed"):

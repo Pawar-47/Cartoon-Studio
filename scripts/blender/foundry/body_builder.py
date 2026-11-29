@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 from mathutils import Vector
+from mathutils.kdtree import KDTree
 
 from . import skeleton_spec as spec
 
@@ -151,6 +152,44 @@ def _create_armature_and_weights(body):
                 for name in names
             })
         smoothed = next_weights
+
+    # Enforce bilateral weight symmetry from mirrored surface vertices.
+    mirror_tree = KDTree(len(body.data.vertices))
+    for vertex in body.data.vertices:
+        mirror_tree.insert(vertex.co, vertex.index)
+    mirror_tree.balance()
+    mirrored_pairs = 0
+    def mirror_group(name):
+        if name.startswith("Left"):
+            return "Right" + name[4:]
+        if name.startswith("Right"):
+            return "Left" + name[5:]
+        return name
+    for vertex in body.data.vertices:
+        mirrored_co = Vector((-vertex.co.x, vertex.co.y, vertex.co.z))
+        _co, mirror_index, distance = mirror_tree.find(mirrored_co)
+        if distance > .01 or mirror_index <= vertex.index:
+            continue
+        left_weights = smoothed[vertex.index]
+        right_weights = smoothed[mirror_index]
+        candidate_names = set(left_weights) | {
+            mirror_group(name) for name in right_weights
+        }
+        averaged = {
+            name: .5 * (
+                left_weights.get(name, 0.0)
+                + right_weights.get(mirror_group(name), 0.0)
+            )
+            for name in candidate_names
+        }
+        ranked = sorted(averaged.items(), key=lambda item: item[1], reverse=True)[:4]
+        total = sum(value for _name, value in ranked) or 1.0
+        smoothed[vertex.index] = {name: value / total for name, value in ranked}
+        smoothed[mirror_index] = {
+            mirror_group(name): value / total for name, value in ranked
+        }
+        mirrored_pairs += 1
+
     for index, values in enumerate(smoothed):
         ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)[:4]
         total = sum(weight for _name, weight in ranked) or 1.0
@@ -167,6 +206,7 @@ def _create_armature_and_weights(body):
     body["cartoon_studio_body_role"] = "single_connected_body_skin"
     body["cartoon_studio_skeleton_profile"] = spec.RIG_PROFILE_ID
     body["cartoon_studio_weight_source"] = weight_source
+    body["cartoon_studio_mirrored_weight_pairs"] = mirrored_pairs
     arm["cartoon_studio_rig_profile_v2"] = spec.RIG_PROFILE_ID
     arm["cartoon_studio_legacy_rig_profile_id"] = "cartoon-studio.humanoid.v1"
     return arm

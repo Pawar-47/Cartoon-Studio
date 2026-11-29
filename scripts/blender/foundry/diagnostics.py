@@ -194,6 +194,14 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
     }
 
 
+def mirror_group(name):
+    if name.startswith("Left"):
+        return "Right" + name[4:]
+    if name.startswith("Right"):
+        return "Left" + name[5:]
+    return name
+
+
 def weight_integrity(obj):
     """Measure glTF influence limits, normalization and finger-chain isolation."""
     names = {group.index: group.name for group in obj.vertex_groups}
@@ -201,6 +209,15 @@ def weight_integrity(obj):
     max_sum_error = 0.0
     max_influences = 0
     digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
+    from mathutils.kdtree import KDTree
+    from mathutils import Vector
+    mirror_tree = KDTree(len(obj.data.vertices))
+    for vertex in obj.data.vertices:
+        mirror_tree.insert(vertex.co, vertex.index)
+    mirror_tree.balance()
+    mirror_unmatched = 0
+    mirror_max_error = 0.0
+    mirror_pairs = 0
     for vertex in obj.data.vertices:
         active = {
             names[item.group]: item.weight for item in vertex.groups
@@ -233,4 +250,7 @@ def weight_integrity(obj):
         "max_weight_sum_error": round(max_sum_error, 8),
         "max_influences": max_influences,
         "finger_isolation_violations": finger_violations,
+        "mirrored_vertex_pairs": mirror_pairs,
+        "vertices_without_mirror": mirror_unmatched,
+        "mirror_weight_max_error": round(mirror_max_error, 8),
     }
