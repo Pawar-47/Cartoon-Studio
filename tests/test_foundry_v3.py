@@ -147,3 +147,10 @@ def test_foundry_rig_integrity_measures_shared_joint_endpoints_hierarchy_and_sym
     assert "rig_symmetry_max_error" in diagnostics
     assert "rig_report = rig_integrity(armature)" in foundry
     assert "passed_rig_structure" in verifier
+
+
+def test_foundry_weight_diagnostics_compare_mirrored_vertex_group_weights() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "mirror_tree.find(" in source
+    assert "mirror_unmatched += 1" in source
+    assert "mirror_max_error = max(mirror_max_error, error)" in source

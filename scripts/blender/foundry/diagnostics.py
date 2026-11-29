@@ -243,6 +243,34 @@ def weight_integrity(obj):
         ]
         if len(set(active_digits)) > 1:
             finger_violations += 1
+    for vertex in obj.data.vertices:
+        _co, mirror_index, distance = mirror_tree.find(
+            Vector((-vertex.co.x, vertex.co.y, vertex.co.z))
+        )
+        if distance > .01:
+            mirror_unmatched += 1
+            continue
+        if mirror_index <= vertex.index:
+            continue
+        mirror_pairs += 1
+        other = obj.data.vertices[mirror_index]
+        own_weights = {
+            names[item.group]: item.weight for item in vertex.groups
+            if item.group in names
+        }
+        other_weights = {
+            names[item.group]: item.weight for item in other.groups
+            if item.group in names
+        }
+        all_names = set(own_weights) | {
+            mirror_group(name) for name in other_weights
+        }
+        for name in all_names:
+            error = abs(
+                own_weights.get(name, 0.0)
+                - other_weights.get(mirror_group(name), 0.0)
+            )
+            mirror_max_error = max(mirror_max_error, error)
     return {
         "zero_weight_vertices": zero,
         "vertices_over_four_influences": over_limit,
