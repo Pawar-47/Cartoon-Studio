@@ -243,7 +243,7 @@ def _create_armature_and_weights(body):
     for vertex in body.data.vertices:
         mirrored_co = Vector((-vertex.co.x, vertex.co.y, vertex.co.z))
         _co, mirror_index, distance = mirror_tree.find(mirrored_co)
-        if distance > .01 or mirror_index <= vertex.index:
+        if distance > .02 or mirror_index <= vertex.index:
             continue
         left_weights = smoothed[vertex.index]
         right_weights = smoothed[mirror_index]
