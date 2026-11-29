@@ -295,7 +295,8 @@ def test_pose_battery_uses_world_axis_quaternions_and_local_limb_samples() -> No
     assert "armature.data.bones[bone_name].matrix_local" in diagnostics
     assert "radial < expected_radius * .25" in diagnostics
     assert "radial > radial_limit" in diagnostics
-    assert "2.0 if bone_name.endswith(\"UpperLeg\") else 1.55" in diagnostics
+    assert "radial_limit = expected_radius * 2.0" in diagnostics
+    assert "tolerance = max(.025, min(.04, segment.length * .06))" in diagnostics
     assert ".08 if bone_name.endswith(\"UpperLeg\")" in diagnostics
     assert "for fraction in (.70, .75, .80)" in diagnostics
     assert "expected_radius = max(spec.RADII[head_key][gender])" in diagnostics
@@ -387,17 +388,21 @@ def test_joint_pivot_measurement_samples_just_inside_the_joint() -> None:
 
 def test_foundry_foot_weights_are_reassigned_to_foot_and_toes() -> None:
     body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
-    assert "foot_region_factor = _smoothstep" in body
+    assert "foot_factor = (" in body
+    assert "radial_falloff(point.z, .06, .24)" in body
     assert "toe_share = _smoothstep" in body
     assert "values[foot_name]" in body
     assert "values[toe_name]" in body
 
 
-def test_foundry_arm_weights_are_limited_to_their_actual_segments() -> None:
+def test_foundry_joint_masks_use_continuous_falloff() -> None:
     body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
-    assert "upper_radius * 1.15" in body
-    assert "lower_radius * 1.6" in body
-    assert "elif lower_t < .88" in body
+    assert "soft_window(shoulder_t, -.20, .70, .18)" in body
+    assert "radial_falloff(shoulder_distance, .12, .32)" in body
+    assert "soft_window(elbow_t, -.12, .75, .15)" in body
+    assert "soft_window(hip_t, -.18, .32, .12)" in body
+    assert "soft_window(knee_t, -.15, .20, .12)" in body
+    assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
 
 
 def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
@@ -409,11 +414,10 @@ def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     assert 'spec.JOINTS[side + "Hip"]' in body
     assert 'spec.JOINTS[side + "Knee"]' in body
     assert 'spec.JOINTS[side + "Ankle"]' in body
-    assert "z_max=1.98" in body
-    assert "z_min=1.90, z_max=2.10" in body
-    assert 'values["Neck"] = values.get("Neck", 0.0) + removed' in body
-    assert "x_limit=.40" in body
-    assert "1.90 <= point.z <= 2.08 and abs(point.x) <= .40" in body
+    assert "soft_window" in body
+    assert "radial_falloff" in body
+    assert "smooth_weight_maps(" in body
+    assert "z_min=" not in body and "z_max=" not in body and "x_limit" not in body
     assert '"LeftShoulder", "RightShoulder"' in body
 
 
@@ -422,7 +426,9 @@ def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
     assert "cross_digit_vertices" in body
     assert "finger_boundary_vertices" in body
     assert "transfer_digit_weights_to_hand(index, 1.0)" in body
-    assert "transfer_digit_weights_to_hand(index, .85)" in body
+    assert "transfer_digit_weights_to_hand(index, .95)" in body
+    assert 'left_hand >= .45 and right_digit_total >= .35' in body
+    assert 'right_hand >= .45 and left_digit_total >= .35' in body
     assert body.index("mirrored_pairs += 1") < body.index("# Finger webbing is shared hand surface")
     assert "for edge in body.data.edges:" in body
     assert "cartoon_studio_finger_boundary_vertex_count" in body
@@ -660,3 +666,25 @@ def test_foundry_palm_radius_preserves_manifold_knuckle_branches() -> None:
     for side in ("Left", "Right"):
         assert skeleton_spec.RADII[side + "Palm"]["male"] == (.115, .075)
         assert skeleton_spec.RADII[side + "Palm"]["female"] == (.10, .065)
+
+
+from foundry.weights import radial_falloff, smooth_weight_maps, soft_window
+
+
+def test_weight_falloffs_are_continuous_at_region_boundaries() -> None:
+    assert soft_window(-.38, -.20, .70, .18) == 0.0
+    assert soft_window(-.20, -.20, .70, .18) == 1.0
+    assert soft_window(.70, -.20, .70, .18) == 1.0
+    assert soft_window(.88, -.20, .70, .18) == 0.0
+    assert radial_falloff(.12, .12, .32) == 1.0
+    assert radial_falloff(.32, .12, .32) == 0.0
+
+
+def test_weight_graph_smoothing_preserves_each_vertex_group_total() -> None:
+    weights = [{"A": 1.0}, {"B": 1.0}, {"A": .25, "B": .75}]
+    adjacency = [{1, 2}, {0, 2}, {0, 1}]
+    result = smooth_weight_maps(
+        weights, adjacency, ("A", "B"), factor=.5, repeat=4
+    )
+    assert all(abs(sum(row.values()) - 1.0) < 1e-8 for row in result)
+    assert abs(result[0]["A"] - result[1]["A"]) < abs(weights[0]["A"] - weights[1]["A"])
