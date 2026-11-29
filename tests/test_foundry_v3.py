@@ -207,3 +207,12 @@ def test_foundry_pose_battery_fails_if_any_joint_cross_section_is_unmeasured() -
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
     assert "value is not None and value >= .70" in source
     assert "for value in cross_section_ratios.values()" in source
+
+
+def test_foundry_pose_battery_includes_rest_a_pose_t_pose_and_full_wrist_ankle_ranges() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    for case in (
+        'add("rest_a_pose")', 'add("t_pose"', 'right_wrist_extend_60',
+        'left_ankle_extend_40', 'right_ankle_extend_40',
+    ):
+        assert case in source

@@ -78,6 +78,8 @@ def _pose_cases():
     cases = []
     def add(name, **bones):
         cases.append({"name": name, "bones": bones})
+    add("rest_a_pose")
+    add("t_pose", LeftUpperArm=(0, 0, 90), RightUpperArm=(0, 0, -90))
     add("left_arm_raise_90", LeftUpperArm=(0, 0, 90))
     add("left_arm_raise_150", LeftUpperArm=(0, 0, 150))
     add("right_arm_raise_90", RightUpperArm=(0, 0, -90))
@@ -89,6 +91,7 @@ def _pose_cases():
     add("left_wrist_flex_60", LeftHand=(60, 0, 0))
     add("left_wrist_extend_60", LeftHand=(-60, 0, 0))
     add("right_wrist_flex_60", RightHand=(-60, 0, 0))
+    add("right_wrist_extend_60", RightHand=(60, 0, 0))
     add("left_wrist_ulnar_30", LeftHand=(0, 30, 0))
     add("right_wrist_ulnar_30", RightHand=(0, -30, 0))
     add("left_forearm_twist_60", LeftLowerArmTwist=(0, 0, 60))
@@ -109,6 +112,8 @@ def _pose_cases():
     add("right_knee_flex_120", RightLowerLeg=(-120, 0, 0))
     add("left_ankle_flex_40", LeftFoot=(40, 0, 0))
     add("right_ankle_flex_40", RightFoot=(-40, 0, 0))
+    add("left_ankle_extend_40", LeftFoot=(-40, 0, 0))
+    add("right_ankle_extend_40", RightFoot=(40, 0, 0))
     add("left_toe_flex_40", LeftToes=(40, 0, 0))
     add("right_toe_flex_40", RightToes=(-40, 0, 0))
     for side, sign in (("Left", 1), ("Right", -1)):
