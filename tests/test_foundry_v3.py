@@ -398,11 +398,11 @@ def test_foundry_foot_weights_are_reassigned_to_foot_and_toes() -> None:
 
 def test_foundry_joint_masks_use_continuous_falloff() -> None:
     body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
-    assert "soft_window(shoulder_t, -.20, .70, .18)" in body
-    assert "radial_falloff(shoulder_distance, .12, .32)" in body
-    assert "soft_window(elbow_t, -.12, .75, .15)" in body
+    assert "soft_window(shoulder_t, -.20, .70, .25)" in body
+    assert "radial_falloff(shoulder_distance, .10, .40)" in body
+    assert "soft_window(elbow_t, -.12, .75, .25)" in body
     assert "soft_window(hip_t, -.18, .32, .12)" in body
-    assert "soft_window(knee_t, -.15, .20, .12)" in body
+    assert "soft_window(knee_t, -.15, .20, .22)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
     assert body.index(
         "# Strict leg ownership is a semantic invariant"
@@ -441,7 +441,7 @@ def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
     ).read_text(encoding="utf-8")
     assert "for vertex in body.data.vertices:" in body
     assert "palm_band_factor = front_factor * height_factor" in body
-    assert "front_factor = 1.0 - _smoothstep" in body
+    assert "front_factor = 1.0 - _smoothstep(((-point.y) - .22) / .10)" in body
     assert "height_factor = _smoothstep((point.z - .70) / .08)" in body
     assert "max(0.0, .80 - current_hand) * palm_band_factor" in body
 
@@ -453,14 +453,15 @@ def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
 def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
     assert "Final segment projection after topology smoothing" in body
-    assert "upper_end_falloff = _smoothstep((upper_t - 1.0) / .25)" in body
-    assert "lower_end_falloff = _smoothstep((lower_t - 1.15) / .25)" in body
-    assert "soft_window(upper_t, 0.0, 1.0, .28)" in body
-    assert "soft_window(lower_t, 0.0, 1.15, .28)" in body
+    assert "upper_end_falloff = _smoothstep((upper_t - 1.0) / .35)" in body
+    assert "lower_end_falloff = _smoothstep((lower_t - 1.15) / .35)" in body
+    assert "soft_window(upper_t, 0.0, 1.0, .35)" in body
+    assert "soft_window(lower_t, 0.0, 1.15, .35)" in body
+    assert "neck_cap = total_weight * neck_lateral * neck_vertical" in body
     assert "shoulder_zone = (" in body and "wrist_zone = (" in body
     assert "head_lateral_factor = 1.0 - _smoothstep" in body
-    assert "max(0.0, min(1.0, hip_t + .45))" in body
-    assert "max(0.0, min(1.0, (knee_t + .25) / .55))" in body
+    assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body
+    assert ".35 + .30 * _smoothstep((knee_t + .15) / .55)" in body
     assert body.index("Final segment projection after topology smoothing") < body.index(
         "mirrored_pairs = 0"
     )
