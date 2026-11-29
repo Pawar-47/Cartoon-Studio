@@ -40,35 +40,35 @@
   "mirrored_vertex_pairs": 1388,
   "vertices_without_mirror": 33,
   "mirror_vertex_coverage_ratio": 0.964559,
-  "mirror_weight_max_error": 3.58e-06,
+  "mirror_weight_max_error": 4.8e-07,
   "bone_weight_coverage": {
     "Hips": {
-      "weighted_vertices": 119,
-      "total_weight": 72.46742
+      "weighted_vertices": 123,
+      "total_weight": 76.59484
     },
     "Spine": {
       "weighted_vertices": 163,
-      "total_weight": 17.50062
+      "total_weight": 17.50105
     },
     "Chest": {
-      "weighted_vertices": 217,
-      "total_weight": 69.14943
+      "weighted_vertices": 145,
+      "total_weight": 33.16003
     },
     "Neck": {
-      "weighted_vertices": 74,
-      "total_weight": 30.63358
+      "weighted_vertices": 35,
+      "total_weight": 21.34318
     },
     "Head": {
       "weighted_vertices": 1009,
-      "total_weight": 983.49845
+      "total_weight": 1008.98976
     },
     "LeftShoulder": {
-      "weighted_vertices": 70,
-      "total_weight": 21.85219
+      "weighted_vertices": 86,
+      "total_weight": 35.32886
     },
     "LeftUpperArm": {
       "weighted_vertices": 143,
-      "total_weight": 56.10808
+      "total_weight": 52.52479
     },
     "LeftLowerArm": {
       "weighted_vertices": 95,
@@ -79,12 +79,12 @@
       "total_weight": 570.71814
     },
     "RightShoulder": {
-      "weighted_vertices": 70,
-      "total_weight": 21.85219
+      "weighted_vertices": 86,
+      "total_weight": 35.32886
     },
     "RightUpperArm": {
       "weighted_vertices": 143,
-      "total_weight": 56.10635
+      "total_weight": 52.52311
     },
     "RightLowerArm": {
       "weighted_vertices": 95,
@@ -95,24 +95,24 @@
       "total_weight": 592.68314
     },
     "LeftUpperLeg": {
-      "weighted_vertices": 94,
-      "total_weight": 26.74309
+      "weighted_vertices": 95,
+      "total_weight": 25.44699
     },
     "LeftLowerLeg": {
-      "weighted_vertices": 110,
-      "total_weight": 40.20251
+      "weighted_vertices": 111,
+      "total_weight": 39.64722
     },
     "LeftFoot": {
       "weighted_vertices": 80,
       "total_weight": 53.2623
     },
     "RightUpperLeg": {
-      "weighted_vertices": 90,
-      "total_weight": 24.92557
+      "weighted_vertices": 91,
+      "total_weight": 23.67449
     },
     "RightLowerLeg": {
-      "weighted_vertices": 110,
-      "total_weight": 40.20251
+      "weighted_vertices": 111,
+      "total_weight": 39.64722
     },
     "RightFoot": {
       "weighted_vertices": 80,
@@ -195,8 +195,8 @@
       "total_weight": 1.84712
     },
     "LeftUpperLegTwist": {
-      "weighted_vertices": 50,
-      "total_weight": 4.78905
+      "weighted_vertices": 51,
+      "total_weight": 4.55437
     },
     "RightIndexProximal": {
       "weighted_vertices": 55,
@@ -267,8 +267,8 @@
       "total_weight": 1.84712
     },
     "RightUpperLegTwist": {
-      "weighted_vertices": 47,
-      "total_weight": 4.78585
+      "weighted_vertices": 48,
+      "total_weight": 4.55117
     }
   },
   "mirror_pair_match_policy": "mutual_nearest_within_0.02_and_matching_digit_identity"
