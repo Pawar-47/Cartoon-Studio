@@ -31,3 +31,8 @@ The feature branch is the intended independent primary development line. Old mai
 ## D-009 — Character correction is additive to the shared Blender factory (2026-11-28)
 
 The body-first correction brief governs character anatomy, rigging, garments, headwear and expressions. It does not narrow Blender's scope. One shared Blender authoring platform continues to generate characters, worlds, buildings, roads, terrain, vegetation, interiors, vehicles, furniture, props and set dressing. Character-specific modules must use reusable shared services rather than fork or replace them. The old primitive character generator remains an explicit prototype fallback; the new Blender path is the default for character generation.
+
+
+## D-010 — Batch-gated Foundry correction implementation (2026-11-29)
+
+Follow the correction brief's six batches in order. Batch 1 includes a user visual review gate; do not start the head/face batch until the owner has seen and accepted the real male and female anatomy. Source-only code and static tests do not constitute completion. The body pose battery and review renders are diagnostics/review evidence, not product features. The correction brief remains additive to the shared Blender generation platform.

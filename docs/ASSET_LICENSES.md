@@ -16,3 +16,8 @@ Existing Quaternius CC0 items, Kenney CC0 catalogue, Godot MIT runtime, Three.js
 
 ## Review gate
 No new model, add-on, animation, texture, dataset, voice or source project is accepted until exact rights and provenance are recorded. Keep THIRD_PARTY_NOTICES.md and SBOM aligned with actual redistributed files.
+
+
+## Foundry v3 source implementation
+
+The current character authoring code uses Blender's built-in Skin/Subdivision, armature, mesh and render APIs. No MPFB/MakeHuman source, GPL character code, third-party character model, texture or animation was copied or bundled in the Foundry v3 implementation batch. This records implementation provenance, not a blanket license grant for Blender or for future referenced assets. Continue to record every added external source individually.

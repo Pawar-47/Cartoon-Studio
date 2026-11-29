@@ -18,3 +18,8 @@ MPFB is not the product foundation. Do not copy or bundle MPFB GPL code.
 
 ## Release gate
 Do not publish a release until Cartoon Studio's own distribution license, all bundled dependency notices, Blender/FFmpeg distribution posture and every included asset's rights have been reviewed.
+
+
+## Foundry v3 source implementation
+
+The Foundry v3 batch currently relies on Blender's built-in Python API and original project-authored procedural logic. No MPFB/MakeHuman code or third-party character asset was copied into the new package. This notice does not change the distribution/licensing obligations for Blender, Godot, FFmpeg, Python packages or existing asset catalogues.

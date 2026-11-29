@@ -31,3 +31,10 @@ Continue on `feature/cartoon-character-foundry` only. Keep `main` untouched and 
 Code added: `scripts/blender/foundry/skeleton_spec.py`, `body_builder.py`, `diagnostics.py`, package entry point and default dispatch from `asset_factory.py`. The former character builder is preserved as explicit `fallback_prototype`. The Blender verifier has a Foundry v3 integrity/import path and retains the legacy checks. A pure-Python test module was added.
 
 Not yet tested: pytest, Blender generation, Blender topology/weights, Godot import, review images. No Actions workflows have been restored. Historical CI #630 is unavailable; do not invent its failure cause. Next action is execute pure-Python tests and resolve issues, then run male/female Blender-to-Godot verification on an approved runner and stop for user visual review.
+
+
+## Resume checkpoint — 2026-11-29
+
+Feature branch head at this checkpoint: `b0004162335a27a7d8c70cd86e044af81fd2217e`. Batch 1 now includes the body graph/armature/weight path, mesh integrity report, pose-battery measurement source, weight integrity measurements and configured male/female review renders (four turnarounds plus hand/foot close-ups). The verifier copies review directories and pose JSON and checks the pose battery. Test additions exist.
+
+Still unverified: Python test execution, Blender generation, actual mesh manifold/island counts, bone-heat success/fallback, pose measurements, GLB export, Godot 4.7.2 import, review images, target hardware budgets and user visual approval. No workflows were recreated and no CI was run. Continue with Batch 1 runtime validation; Batch 2 is gated on owner review.
