@@ -125,6 +125,33 @@ def _pose_cases():
     return cases
 
 
+def _joint_cross_section_radius(body, armature, coordinates, bone_name, tolerance=.025):
+    from mathutils import Vector
+    pose_bone = armature.pose.bones.get(bone_name)
+    if pose_bone is None:
+        return None
+    body_inverse = body.matrix_world.inverted()
+    joint_world = armature.matrix_world @ pose_bone.matrix.translation
+    joint_local = body_inverse @ joint_world
+    axis_world = armature.matrix_world.to_3x3() @ (
+        pose_bone.matrix.to_3x3() @ Vector((0.0, 1.0, 0.0))
+    )
+    axis_local = body_inverse.to_3x3() @ axis_world
+    if axis_local.length < 1e-8:
+        return None
+    axis_local.normalize()
+    radial = []
+    for coordinate in coordinates:
+        offset = coordinate - joint_local
+        axial = offset.dot(axis_local)
+        if abs(axial) <= tolerance:
+            radial.append((offset - axis_local * axial).length)
+    if len(radial) < 6:
+        return None
+    radial.sort()
+    return radial[min(len(radial) - 1, int((len(radial) - 1) * .90))]
+
+
 def run_pose_battery(body, armature, stretch_limit=1.8):
     """Measure deformation of the current body-only rig; garment metrics wait for Batch 3."""
     import bpy
@@ -138,9 +165,22 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
     except (AttributeError, RuntimeError, TypeError):
         rest_volume = None
     results = []
+    joint_bones = (
+        "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand",
+        "LeftLowerLeg", "RightLowerLeg",
+    )
     original_mode = armature.data.pose_position
     armature.data.pose_position = "POSE"
     try:
+        for pose_bone in armature.pose.bones:
+            pose_bone.rotation_mode = "XYZ"
+            pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+        bpy.context.view_layer.update()
+        rest_coordinates_evaluated, _rest_edges, _rest_surface, _rest_volume = _evaluated_surface(body)
+        rest_joint_radii = {
+            name: _joint_cross_section_radius(body, armature, rest_coordinates_evaluated, name)
+            for name in joint_bones
+        }
         for case in _pose_cases():
             for pose_bone in armature.pose.bones:
                 pose_bone.rotation_mode = "XYZ"
@@ -162,6 +202,17 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
                 min_ratio = min(min_ratio, ratio)
                 stretch.append(max(ratio, 1.0 / max(ratio, 1e-9)))
             max_stretch = max(stretch, default=1.0)
+            cross_section_ratios = {}
+            for bone_name in joint_bones:
+                rest_radius = rest_joint_radii.get(bone_name)
+                current_radius = _joint_cross_section_radius(body, armature, coordinates, bone_name)
+                cross_section_ratios[bone_name] = (
+                    round(current_radius / rest_radius, 5)
+                    if current_radius is not None and rest_radius and rest_radius > 1e-8
+                    else None
+                )
+            measured_cross_sections = [value for value in cross_section_ratios.values() if value is not None]
+            min_cross_section_retention = min(measured_cross_sections) if measured_cross_sections else None
             volume_ratio = (
                 volume / rest_volume
                 if volume is not None and rest_volume and rest_volume > 1e-12
@@ -174,6 +225,9 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
                 "surface_area_ratio": round(area / rest_area, 5) if rest_area else None,
                 "volume_ratio": round(volume_ratio, 5) if volume_ratio is not None else None,
                 "passed_edge_stretch": max_stretch <= stretch_limit,
+                "cross_section_retention": cross_section_ratios,
+                "min_cross_section_retention": min_cross_section_retention,
+                "passed_cross_section_retention": min_cross_section_retention is not None and min_cross_section_retention >= .70,
             })
     finally:
         for pose_bone in armature.pose.bones:
@@ -185,11 +239,12 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
         "pose_count": len(results),
         "stretch_limit": stretch_limit,
         "rotation_units": "degrees_in_local_XYZ_euler",
-        "passed": all(row["passed_edge_stretch"] for row in results),
+        "passed": all(row["passed_edge_stretch"] and row["passed_cross_section_retention"] for row in results),
         "poses": results,
         "garment_clearance": "not_applicable_batch_1",
         "seam_separation": "not_applicable_batch_1",
-        "joint_cross_section_retention": "not_measured",
+        "joint_cross_section_retention": "measured_at_elbows_wrists_knees",
+        "cross_section_retention_floor": .70,
         "visual_acceptance": "pending_user_review",
     }
 

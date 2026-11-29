@@ -185,3 +185,12 @@ def test_foundry_left_right_finger_joint_tables_are_mirrored() -> None:
             left = skeleton_spec.JOINTS[side_key]
             right = skeleton_spec.JOINTS[counterpart]
             assert right == (-left[0], left[1], left[2]), side_key
+
+
+def test_foundry_pose_battery_measures_elbow_wrist_and_knee_cross_sections() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "def _joint_cross_section_radius(" in source
+    assert '"LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand"' in source
+    assert '"LeftLowerLeg", "RightLowerLeg"' in source
+    assert '"passed_cross_section_retention"' in source
+    assert ">= .70" in source
