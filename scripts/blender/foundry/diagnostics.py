@@ -174,7 +174,7 @@ def _joint_cross_section_metrics(body, armature, coordinates, bone_name, toleran
         )
     if len(samples) < 6:
         return None
-    centroid = sum(samples, Vector()) / len(samples)
+    centroid = sum(samples, Vector((0.0, 0.0, 0.0))) / len(samples)
     pivot_delta = joint_local - centroid
     pivot_offset = (
         pivot_delta - axis_local * pivot_delta.dot(axis_local)
@@ -201,6 +201,8 @@ def _joint_cross_section_radius(body, armature, coordinates, bone_name, toleranc
 
 def _limb_centerline_metrics(body, armature, coordinates):
     from mathutils import Vector
+
+    from . import skeleton_spec as _skeleton_spec
 
     body_inverse = body.matrix_world.inverted()
     names = (
@@ -235,7 +237,7 @@ def _limb_centerline_metrics(body, armature, coordinates):
             if len(samples) < 6:
                 offsets.append(None)
                 continue
-            centroid = sum(samples, Vector()) / len(samples)
+            centroid = sum(samples, Vector((0.0, 0.0, 0.0))) / len(samples)
             delta = centroid - center
             offsets.append((delta - axis * delta.dot(axis)).length)
         valid = [value for value in offsets if value is not None]

@@ -84,7 +84,7 @@ Added finger-chain weight isolation, smoothstep distance fallback, mirrored weig
 
 ## 2026-11-29 — Batch 1 cross-section measurement added
 
-The pose battery now measures elbow, wrist and knee cross-section radii for every pose and rejects any measured retention below 70% of rest. It records rest radii and per-pose retention. This is implemented in source but not yet executed in Blender; Batch 1 remains open.
+The pose battery measures elbow, wrist and knee cross-section radii for every pose and rejects retention below 70% of rest. It also measures joint-pivot offset from cross-section centroid (maximum 0.25 x radius) and limb centre-line offset from the corresponding bone (maximum 0.02 units). The weight builder distributes upper-arm, forearm and thigh influence into twist bones with a smooth 0-to-1 ramp. These checks are implemented but require a successful current Blender/Godot run; Batch 1 remains open.
 
 
 ## Gate 0 status

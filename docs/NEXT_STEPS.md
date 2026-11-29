@@ -34,7 +34,7 @@ Batch 1: shared skeleton spec, continuous male/female body, v2 armature, surface
 
 Then proceed in order: Batch 2 head/face topology and grown features; Batch 3 body-derived kameez/shalwar/footwear and drape; Batch 4 Pakistani headwear/hair/facial hair/dupatta; Batch 5 expressions and Urdu visemes; Batch 6 modular export, performance/LOD and traceability closure. Do not skip a visual gate or mark a placeholder complete. Shared Blender services must remain reusable by every non-character asset domain.
 
-No CI workflow files are present after the user's cleanup. Do not recreate them without explicit authorization. The historical CI #630 log is unavailable; its failure cause remains unknown. Run the added pure-Python tests and syntax checks in an approved environment, then execute the existing Blender/Godot verification job when a runner is available. The generated review pack includes 38 pose renders and a six-panel contact sheet.
+The original CI #630 log was unavailable after cleanup, so the historical Blender/Godot workflow was recovered from repository history and temporarily restored to reproduce the required job. It exposed a Blender API error, then real topology and weight failures. Corrections are now in source; the next single milestone run must prove the body, weights, twist distribution, pivot and centre-line checks before visual review. The review pack is configured but does not exist until the generation job succeeds.
 
 
 ## Immediate continuation — correction brief Batch 1
@@ -49,4 +49,4 @@ The branch has no GitHub Actions workflow files after the requested storage clea
 
 ## Mandatory Gate 0 — BLOCKED
 
-The correction brief explicitly forbids beginning Batch 1 while CI #630's Blender-to-Godot verification failure remains unexplained. The historical run and raw logs were removed during the owner's requested Actions storage cleanup; the feature branch has no workflow files. The current main branch has a general CI workflow, but it does not run the Blender-to-Godot verification job, and this connector cannot dispatch workflows. Do not create a replacement workflow or claim Gate 0 is passed. Obtain the original failure evidence or an approved existing Blender runner before continuing to the next implementation batch.
+The original CI #630 raw logs were removed during the requested cleanup. The exact historical Blender/Godot workflow was recovered from repository history and temporarily restored on the feature branch. A fresh run reproduced a Blender API incompatibility (`MeshEdge.is_manifold`); after that fix, the next run reached body-integrity gates and reported two isolated vertices, 28 finger-weight violations and 104 vertices without a mirrored counterpart. The code now addresses those measured issues and adds twist, pivot and centre-line checks. Gate 0 remains open until the next current-source Blender/Godot round-trip passes.

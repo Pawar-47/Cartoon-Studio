@@ -220,3 +220,24 @@ def test_foundry_pose_battery_includes_rest_a_pose_t_pose_and_full_wrist_ankle_r
         'left_ankle_extend_40', 'right_ankle_extend_40',
     ):
         assert case in source
+
+
+
+def test_foundry_weights_distribute_twist_bones_and_enforce_finger_chains() -> None:
+    body_builder = (
+        BLENDER_SCRIPTS / "foundry" / "body_builder.py"
+    ).read_text(encoding="utf-8")
+    diagnostics = (
+        BLENDER_SCRIPTS / "foundry" / "diagnostics.py"
+    ).read_text(encoding="utf-8")
+    verifier = (
+        ROOT / "scripts" / "verify_blender_assets.py"
+    ).read_text(encoding="utf-8")
+    assert '("UpperArm", "UpperArmTwist")' in body_builder
+    assert '("LowerArm", "LowerArmTwist")' in body_builder
+    assert '("UpperLeg", "UpperLegTwist")' in body_builder
+    assert "factor = factor * factor * (3.0 - 2.0 * factor)" in body_builder
+    assert "if name not in digit_bones" in body_builder
+    assert "passed_limb_centerline_alignment" in diagnostics
+    assert "passed_joint_pivot_containment" in diagnostics
+    assert "mesh centre-line to bone distance exceeds 0.02" in verifier
