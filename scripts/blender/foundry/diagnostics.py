@@ -146,6 +146,8 @@ def _joint_cross_section_radius(body, armature, coordinates, bone_name, toleranc
         axial = offset.dot(axis_local)
         if abs(axial) <= tolerance:
             radial.append((offset - axis_local * axial).length)
+    if len(radial) < 6 and tolerance < .08:
+        return _joint_cross_section_radius(body, armature, coordinates, bone_name, tolerance * 2.0)
     if len(radial) < 6:
         return None
     radial.sort()
@@ -244,6 +246,10 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
         "garment_clearance": "not_applicable_batch_1",
         "seam_separation": "not_applicable_batch_1",
         "joint_cross_section_retention": "measured_at_elbows_wrists_knees",
+        "rest_joint_cross_section_radii": {
+            name: round(value, 5) if value is not None else None
+            for name, value in rest_joint_radii.items()
+        },
         "cross_section_retention_floor": .70,
         "visual_acceptance": "pending_user_review",
     }
