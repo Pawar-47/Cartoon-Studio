@@ -1777,47 +1777,76 @@ def _create_armature_and_weights(body):
         total = sum(value for _name, value in ranked) or 1.0
         smoothed[index] = {name: value / total for name, value in ranked}
 
-    # A digit must not share a vertex with another digit. Smoothing and the
-    # mirrored-pair averaging both spread one digit's weight into its neighbour
-    # across the web, which the isolation report counts, so the nearest digit
-    # chain is kept last and everything else moves to that hand.
+    # A digit must not share a vertex with another digit. Smoothing spreads one
+    # digit's weight into its neighbour across the web, which the isolation
+    # report counts, so the nearest chain is kept and the rest moves to that
+    # hand. A mirrored pair is resolved together and given mirrored weights,
+    # because resolving the two sides independently made them disagree by 0.03.
+    handled = set()
     for index, vertex in enumerate(body.data.vertices):
-        values = smoothed[index]
-        owned = {}
-        for name, weight in values.items():
-            if weight <= 1e-8:
-                continue
-            for token in digit_tokens:
-                if token in name:
-                    side = "Left" if name.startswith("Left") else "Right"
-                    owned[(side, token)] = owned.get((side, token), 0.0) + weight
-                    break
-        if len(owned) <= 1:
+        if index in handled:
+            continue
+        mirror_index = None
+        _co, candidate, distance = mirror_tree.find(
+            Vector((-vertex.co.x, vertex.co.y, vertex.co.z))
+        )
+        if candidate != index and distance <= .02:
+            mirror_vertex = body.data.vertices[candidate]
+            _back_co, back_index, back_distance = mirror_tree.find(
+                Vector((
+                    -mirror_vertex.co.x, mirror_vertex.co.y, mirror_vertex.co.z,
+                ))
+            )
+            if back_index == index and back_distance <= .02:
+                mirror_index = candidate
+        rows = (index,) if mirror_index is None else (index, mirror_index)
+        carried = {}
+        for row_index in rows:
+            for name, weight in smoothed[row_index].items():
+                if weight <= 1e-8:
+                    continue
+                for token in digit_tokens:
+                    if token in name:
+                        carried[token] = carried.get(token, 0.0) + weight
+                        break
+        if not carried:
+            handled.add(index)
+            if mirror_index is not None:
+                handled.add(mirror_index)
             continue
         keep = min(
-            owned,
-            key=lambda group: min(
+            carried,
+            key=lambda token: min(
                 _segment_distance(vertex.co, start, end)
-                for item_side, item_digit, _name, start, end, _item_index
+                for _side, item_digit, _name, start, end, _item_index
                 in finger_segments
-                if (item_side, item_digit) == group
+                if item_digit == token
             ),
         )
-        moved = 0.0
-        for name in list(values):
-            for token in digit_tokens:
-                if token not in name:
-                    continue
-                side = "Left" if name.startswith("Left") else "Right"
-                if (side, token) != keep:
-                    moved += values.pop(name, 0.0)
-                break
-        if moved > 1e-8:
-            hand_name = keep[0] + "Hand"
-            values[hand_name] = values.get(hand_name, 0.0) + moved
-        ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)[:4]
-        total = sum(value for _name, value in ranked) or 1.0
-        smoothed[index] = {name: value / total for name, value in ranked}
+        for row_index in rows:
+            values = smoothed[row_index]
+            moved = 0.0
+            for name in list(values):
+                for token in digit_tokens:
+                    if token not in name:
+                        continue
+                    if token != keep:
+                        moved += values.pop(name, 0.0)
+                    break
+            if moved > 1e-8:
+                row_side = (
+                    "Left" if body.data.vertices[row_index].co.x < 0 else "Right"
+                )
+                hand_name = row_side + "Hand"
+                values[hand_name] = values.get(hand_name, 0.0) + moved
+        if mirror_index is not None:
+            own = smoothed[index]
+            total = sum(own.values()) or 1.0
+            smoothed[mirror_index] = {
+                mirror_group(name): weight / total for name, weight in own.items()
+            }
+            handled.add(mirror_index)
+        handled.add(index)
 
     # Paired vertices were already averaged, limited to four influences and
     # normalized above. The three passes before this point are topology
