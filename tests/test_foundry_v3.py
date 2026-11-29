@@ -475,7 +475,7 @@ def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     assert "elbow_mask = (" in body
     assert "head_lateral_factor = 1.0 - _smoothstep" in body
     assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body
-    assert .45 + .15 * _smoothstep((knee_t + .15) / .75) in body
+    assert ".45 + .15 * _smoothstep((knee_t + .15) / .75)" in body
     assert body.index("Final segment projection after topology smoothing") < body.index(
         "mirrored_pairs = 0"
     )
