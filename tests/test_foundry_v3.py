@@ -98,3 +98,11 @@ def test_blender_factory_emits_male_female_review_turnarounds_and_pose_report() 
     assert '"pose-battery.json"' in factory
     assert "shutil.copytree(review_source" in verifier
     assert "pose battery missing or failed" in verifier
+
+
+def test_foundry_verifier_enforces_weight_normalization_and_finger_isolation() -> None:
+    source = (ROOT / "scripts" / "verify_blender_assets.py").read_text(encoding="utf-8")
+    assert "vertices_over_four_influences" in source
+    assert "vertices_with_non_normalized_weights" in source
+    assert "finger_isolation_violations" in source
+    assert "max_weight_sum_error" in source
