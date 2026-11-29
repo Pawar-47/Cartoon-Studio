@@ -57,3 +57,8 @@ A later browser job failed for an independent environment reason: it ran on Wind
 ## Latest measured Batch 1 checkpoint
 
 The latest Blender 4.5.17 execution confirms one connected manifold body with no loose vertices, wire edges or zero-area faces. It also confirms 0 zero-weight vertices, 4 maximum influences, normalized weights and 0 finger-isolation violations. Remaining failure: mirrored-weight error 0.08922502 exceeds 0.02; 75 vertices are unmatched by the spatial mirror search. The source correction removes a second weight truncation after mirror averaging and records coverage separately; the 0.02 mirrored-weight threshold remains enforced. The latest full workflow is being aligned so browser acceptance runs in the same Linux job as the pinned Blender/Godot runtimes.
+
+
+## Latest Blender finding
+
+The latest run passed body connectivity and weight integrity, including the four-influence, normalized-weight and finger-isolation checks. It then failed the pose battery because the measurement sampler included unrelated geometry in each slice and the pose cases applied local XYZ rotations that did not produce the intended world-space motions. The centre-line and joint-pivot samplers now use the skeleton's gender-specific radii to isolate the correct limb cross-section; pose cases now apply world-axis rotations through bone-local quaternions. Run one fresh Blender/Godot checkpoint to validate these changes.

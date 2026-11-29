@@ -29,6 +29,7 @@ def _create_skin_graph(gender: str):
     mesh.update()
     body = bpy.data.objects.new("Body | continuous Skin-modifier surface", mesh)
     bpy.context.collection.objects.link(body)
+    body["cartoon_studio_gender"] = gender
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
     bpy.context.view_layer.objects.active = body

@@ -93,66 +93,87 @@ def _evaluated_surface(obj):
 
 def _pose_cases():
     cases = []
+
     def add(name, **bones):
         cases.append({"name": name, "bones": bones})
+
+    # Each rotation is (world_axis, degrees); "bone" means local bone-Y twist.
     add("rest_a_pose")
-    add("t_pose", LeftUpperArm=(0, 0, 90), RightUpperArm=(0, 0, -90))
-    add("left_arm_raise_90", LeftUpperArm=(0, 0, 90))
-    add("left_arm_raise_150", LeftUpperArm=(0, 0, 150))
-    add("right_arm_raise_90", RightUpperArm=(0, 0, -90))
-    add("right_arm_raise_150", RightUpperArm=(0, 0, -150))
-    add("left_arm_forward_90", LeftUpperArm=(90, 0, 0))
-    add("right_arm_forward_90", RightUpperArm=(-90, 0, 0))
-    add("left_elbow_flex_120", LeftLowerArm=(120, 0, 0))
-    add("right_elbow_flex_120", RightLowerArm=(-120, 0, 0))
-    add("left_wrist_flex_60", LeftHand=(60, 0, 0))
-    add("left_wrist_extend_60", LeftHand=(-60, 0, 0))
-    add("right_wrist_flex_60", RightHand=(-60, 0, 0))
-    add("right_wrist_extend_60", RightHand=(60, 0, 0))
-    add("left_wrist_ulnar_30", LeftHand=(0, 30, 0))
-    add("right_wrist_ulnar_30", RightHand=(0, -30, 0))
-    add("left_forearm_twist_60", LeftLowerArmTwist=(0, 0, 60))
-    add("right_forearm_twist_60", RightLowerArmTwist=(0, 0, -60))
-    add("left_thigh_twist_60", LeftUpperLegTwist=(0, 0, 60))
-    add("right_thigh_twist_60", RightUpperLegTwist=(0, 0, -60))
-    add("neck_turn_70", Neck=(0, 0, 70))
-    add("neck_tilt_40", Neck=(40, 0, 0))
-    add("spine_bend_40", Spine=(40, 0, 0))
-    add("spine_twist_30", Spine=(0, 0, 30))
-    add("left_hip_flex_90", LeftUpperLeg=(90, 0, 0))
-    add("right_hip_flex_90", RightUpperLeg=(-90, 0, 0))
-    add("left_hip_extension_20", LeftUpperLeg=(-20, 0, 0))
-    add("right_hip_extension_20", RightUpperLeg=(20, 0, 0))
-    add("left_hip_abduction_40", LeftUpperLeg=(0, 0, 40))
-    add("right_hip_abduction_40", RightUpperLeg=(0, 0, -40))
-    add("left_knee_flex_120", LeftLowerLeg=(120, 0, 0))
-    add("right_knee_flex_120", RightLowerLeg=(-120, 0, 0))
-    add("left_ankle_flex_40", LeftFoot=(40, 0, 0))
-    add("right_ankle_flex_40", RightFoot=(-40, 0, 0))
-    add("left_ankle_extend_40", LeftFoot=(-40, 0, 0))
-    add("right_ankle_extend_40", RightFoot=(40, 0, 0))
-    add("left_toe_flex_40", LeftToes=(40, 0, 0))
-    add("right_toe_flex_40", RightToes=(-40, 0, 0))
+    add(
+        "t_pose",
+        LeftUpperArm=((0, 1, 0), 60),
+        RightUpperArm=((0, 1, 0), -60),
+    )
+    add("left_arm_raise_90", LeftUpperArm=((0, 1, 0), 90))
+    add("left_arm_raise_150", LeftUpperArm=((0, 1, 0), 150))
+    add("right_arm_raise_90", RightUpperArm=((0, 1, 0), -90))
+    add("right_arm_raise_150", RightUpperArm=((0, 1, 0), -150))
+    add("left_arm_forward_90", LeftUpperArm=((1, 0, 0), 90))
+    add("right_arm_forward_90", RightUpperArm=((1, 0, 0), -90))
+    add("left_elbow_flex_120", LeftLowerArm=((0, 1, 0), 120))
+    add("right_elbow_flex_120", RightLowerArm=((0, 1, 0), -120))
+    add("left_wrist_flex_60", LeftHand=((0, 1, 0), 60))
+    add("left_wrist_extend_60", LeftHand=((0, 1, 0), -60))
+    add("right_wrist_flex_60", RightHand=((0, 1, 0), -60))
+    add("right_wrist_extend_60", RightHand=((0, 1, 0), 60))
+    add("left_wrist_ulnar_30", LeftHand=((0, 0, 1), 30))
+    add("right_wrist_ulnar_30", RightHand=((0, 0, 1), -30))
+    add("left_forearm_twist_60", LeftLowerArmTwist=("bone", 60))
+    add("right_forearm_twist_60", RightLowerArmTwist=("bone", -60))
+    add("left_thigh_twist_60", LeftUpperLegTwist=("bone", 60))
+    add("right_thigh_twist_60", RightUpperLegTwist=("bone", -60))
+    add("neck_turn_70", Neck=((0, 0, 1), 70))
+    add("neck_tilt_40", Neck=((1, 0, 0), 40))
+    add("spine_bend_40", Spine=((1, 0, 0), 40))
+    add("spine_twist_30", Spine=((0, 0, 1), 30))
+    add("left_hip_flex_90", LeftUpperLeg=((1, 0, 0), 90))
+    add("right_hip_flex_90", RightUpperLeg=((1, 0, 0), 90))
+    add("left_hip_extension_20", LeftUpperLeg=((1, 0, 0), -20))
+    add("right_hip_extension_20", RightUpperLeg=((1, 0, 0), -20))
+    add("left_hip_abduction_40", LeftUpperLeg=((0, 1, 0), 40))
+    add("right_hip_abduction_40", RightUpperLeg=((0, 1, 0), -40))
+    add("left_knee_flex_120", LeftLowerLeg=((1, 0, 0), 120))
+    add("right_knee_flex_120", RightLowerLeg=((1, 0, 0), 120))
+    add("left_ankle_flex_40", LeftFoot=((1, 0, 0), 40))
+    add("right_ankle_flex_40", RightFoot=((1, 0, 0), 40))
+    add("left_ankle_extend_40", LeftFoot=((1, 0, 0), -40))
+    add("right_ankle_extend_40", RightFoot=((1, 0, 0), -40))
+    add("left_toe_flex_40", LeftToes=((1, 0, 0), 40))
+    add("right_toe_flex_40", RightToes=((1, 0, 0), 40))
     for side, sign in (("Left", 1), ("Right", -1)):
         fist = {}
         spread = {}
-        for digit_index, digit in enumerate(("Thumb", "Index", "Middle", "Ring", "Little")):
-            for segment in ("Proximal", "Intermediate", "Distal"):
-                fist[side + digit + segment] = (70 * sign, 0, 0)
+        for digit_index, digit in enumerate(
+            ("Thumb", "Index", "Middle", "Ring", "Little")
+        ):
+            for segment, degrees in (
+                ("Proximal", 45),
+                ("Intermediate", 55),
+                ("Distal", 45),
+            ):
+                fist[side + digit + segment] = ((0, 1, 0), degrees * sign)
             spread[side + digit + "Proximal"] = (
-                0, 0, (digit_index - 2) * 12 * sign
+                (0, 0, 1), (digit_index - 2) * 12 * sign
             )
         add(side.lower() + "_fist", **fist)
         add(side.lower() + "_finger_spread", **spread)
     return cases
 
-
 def _joint_cross_section_metrics(body, armature, coordinates, bone_name, tolerance=.025):
     from mathutils import Vector
+
+    from . import skeleton_spec as spec
 
     pose_bone = armature.pose.bones.get(bone_name)
     if pose_bone is None:
         return None
+    bone_rows = {
+        name: (head_key, tail_key)
+        for name, head_key, tail_key, _parent, _deform in spec.BONES
+    }
+    head_key, _tail_key = bone_rows[bone_name]
+    gender = body.get("cartoon_studio_gender", "male")
+    radius_limit = max(spec.RADII[head_key][gender]) * 1.55
     body_inverse = body.matrix_world.inverted()
     joint_world = armature.matrix_world @ pose_bone.matrix.translation
     joint_local = body_inverse @ joint_world
@@ -166,11 +187,13 @@ def _joint_cross_section_metrics(body, armature, coordinates, bone_name, toleran
     samples = []
     for coordinate in coordinates:
         offset = coordinate - joint_local
-        if abs(offset.dot(axis_local)) <= tolerance:
+        axial = offset.dot(axis_local)
+        radial = (offset - axis_local * axial).length
+        if abs(axial) <= tolerance and radial <= radius_limit:
             samples.append(coordinate)
     if len(samples) < 6 and tolerance < .08:
         return _joint_cross_section_metrics(
-            body, armature, coordinates, bone_name, tolerance * 2.0
+            body, armature, coordinates, bone_name, tolerance * 1.6
         )
     if len(samples) < 6:
         return None
@@ -189,8 +212,8 @@ def _joint_cross_section_metrics(body, armature, coordinates, bone_name, toleran
         "radius": radius,
         "pivot_offset": pivot_offset,
         "sample_count": len(samples),
+        "radius_limit": radius_limit,
     }
-
 
 def _joint_cross_section_radius(body, armature, coordinates, bone_name, tolerance=.025):
     metrics = _joint_cross_section_metrics(
@@ -202,22 +225,23 @@ def _joint_cross_section_radius(body, armature, coordinates, bone_name, toleranc
 def _limb_centerline_metrics(body, armature, coordinates):
     from mathutils import Vector
 
-    from . import skeleton_spec as _skeleton_spec
+    from . import skeleton_spec as spec
 
     body_inverse = body.matrix_world.inverted()
+    gender = body.get("cartoon_studio_gender", "male")
     names = (
         "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm",
         "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg",
     )
     bone_rows = {
         name: (head_key, tail_key)
-        for name, head_key, tail_key, _parent, _deform in _skeleton_spec.BONES
+        for name, head_key, tail_key, _parent, _deform in spec.BONES
     }
     measurements = {}
     for bone_name in names:
         head_key, tail_key = bone_rows[bone_name]
-        start_world = armature.matrix_world @ Vector(_skeleton_spec.JOINTS[head_key])
-        end_world = armature.matrix_world @ Vector(_skeleton_spec.JOINTS[tail_key])
+        start_world = armature.matrix_world @ Vector(spec.JOINTS[head_key])
+        end_world = armature.matrix_world @ Vector(spec.JOINTS[tail_key])
         start = body_inverse @ start_world
         end = body_inverse @ end_world
         segment = end - start
@@ -225,14 +249,25 @@ def _limb_centerline_metrics(body, armature, coordinates):
             measurements[bone_name] = None
             continue
         axis = segment.normalized()
+        start_radius = max(spec.RADII[head_key][gender])
+        end_radius = max(spec.RADII[tail_key][gender])
         offsets, counts = [], []
-        for fraction in (.25, .5, .75):
+        for fraction in (.30, .50, .70):
             center = start + segment * fraction
-            tolerance = max(.018, min(.035, segment.length * .025))
-            samples = [
-                coordinate for coordinate in coordinates
-                if abs((coordinate - center).dot(axis)) <= tolerance
-            ]
+            expected_radius = start_radius * (1.0 - fraction) + end_radius * fraction
+            inner_radius = expected_radius * .70
+            outer_radius = expected_radius * 1.40
+            tolerance = max(.025, min(.045, segment.length * .04))
+            samples = []
+            for coordinate in coordinates:
+                delta = coordinate - center
+                axial = delta.dot(axis)
+                radial = (delta - axis * axial).length
+                if (
+                    abs(axial) <= tolerance
+                    and inner_radius <= radial <= outer_radius
+                ):
+                    samples.append(coordinate)
             counts.append(len(samples))
             if len(samples) < 6:
                 offsets.append(None)
@@ -248,12 +283,12 @@ def _limb_centerline_metrics(body, armature, coordinates):
         }
     return measurements
 
-
 def run_pose_battery(body, armature, stretch_limit=1.8):
     """Measure deformation of the current body-only rig; garment metrics wait for Batch 3."""
     import math
 
     import bpy
+    from mathutils import Quaternion, Vector
 
     rest_coordinates = [vertex.co.copy() for vertex in body.data.vertices]
     rest_edges = [tuple(edge.vertices) for edge in body.data.edges]
@@ -272,8 +307,8 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
     armature.data.pose_position = "POSE"
     try:
         for pose_bone in armature.pose.bones:
-            pose_bone.rotation_mode = "XYZ"
-            pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+            pose_bone.rotation_mode = "QUATERNION"
+            pose_bone.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
         bpy.context.view_layer.update()
         (
             rest_coordinates_evaluated,
@@ -318,13 +353,31 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
         )
         for case in _pose_cases():
             for pose_bone in armature.pose.bones:
-                pose_bone.rotation_mode = "XYZ"
-                pose_bone.rotation_euler = (0.0, 0.0, 0.0)
-            for bone_name, degrees in case["bones"].items():
+                pose_bone.rotation_mode = "QUATERNION"
+                pose_bone.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+            for bone_name, pose in case["bones"].items():
                 pose_bone = armature.pose.bones.get(bone_name)
                 if pose_bone is None:
                     raise RuntimeError("Pose battery references missing bone: " + bone_name)
-                pose_bone.rotation_euler = tuple(math.radians(value) for value in degrees)
+                axis_spec, degrees = pose
+                if axis_spec == "bone":
+                    local_axis = Vector((0.0, 1.0, 0.0))
+                else:
+                    world_axis = Vector(axis_spec)
+                    armature_axis = (
+                        armature.matrix_world.to_3x3().inverted() @ world_axis
+                    )
+                    local_axis = (
+                        armature.data.bones[bone_name].matrix_local.to_3x3().inverted()
+                        @ armature_axis
+                    )
+                if local_axis.length < 1e-8:
+                    raise RuntimeError("Pose battery has a zero rotation axis: " + bone_name)
+                local_axis.normalize()
+                pose_bone.rotation_mode = "QUATERNION"
+                pose_bone.rotation_quaternion = Quaternion(
+                    local_axis, math.radians(degrees)
+                )
             bpy.context.view_layer.update()
             coordinates, _edges, area, volume = _evaluated_surface(body)
             stretch = []

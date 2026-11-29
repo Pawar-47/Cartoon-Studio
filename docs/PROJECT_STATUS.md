@@ -97,3 +97,8 @@ The Windows browser job then failed because that runner has no Blender executabl
 ## 2026-11-29 — Latest Blender integrity result and mirror correction
 
 The latest Blender 4.5.17 run produced a single manifold body: 1 component, 0 non-manifold edges, 0 wire edges, 0 loose vertices and 0 zero-area faces. Weight checks also passed for zero-weight vertices, four-influence limit, normalization and finger isolation. The remaining gate was mirrored-weight error (0.08922502 against 0.02), with 75 vertices lacking a matched counterpart at the 0.02 spatial tolerance. The remaining discrepancy was traced to a second per-vertex influence truncation after mirror averaging; the next change removes that destructive second truncation and records mirror coverage separately. The brief requires mirrored weights to match at mirrored vertices, not that every surface vertex have a one-to-one counterpart. The strict 0.02 weight-error gate remains.
+
+
+## 2026-11-29 — Pose-battery measurement correction
+
+The latest Blender execution cleared body topology and weight integrity after the mutual-mirror changes, then exposed a flaw in the new measurement code: the cross-section and centre-line samplers included unrelated torso/limb vertices from the same plane, and the pose battery used local XYZ rotations that did not represent the intended world-space poses. The diagnostics now constrain each sample to the expected joint/limb radius from the shared skeleton spec, and pose cases use world-axis quaternions transformed into each bone's local frame. The next run must validate the corrected measurements; no pose or visual gate is claimed yet.

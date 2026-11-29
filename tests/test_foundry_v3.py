@@ -282,3 +282,14 @@ def test_foundry_mirror_diagnostics_require_mutual_nearest_vertex_pairs() -> Non
     assert "reverse_index != vertex.index" in body_builder
     assert "reverse_index != vertex.index" in diagnostics
     assert '"mirror_pair_match_policy": "mutual_nearest_within_0.02"' in diagnostics
+
+
+
+def test_pose_battery_uses_world_axis_quaternions_and_local_limb_samples() -> None:
+    diagnostics = (
+        BLENDER_SCRIPTS / "foundry" / "diagnostics.py"
+    ).read_text(encoding="utf-8")
+    assert 'pose_bone.rotation_mode = "QUATERNION"' in diagnostics
+    assert "armature.data.bones[bone_name].matrix_local" in diagnostics
+    assert "inner_radius <= radial <= outer_radius" in diagnostics
+    assert 'radius_limit = max(spec.RADII[head_key][gender]) * 1.55' in diagnostics
