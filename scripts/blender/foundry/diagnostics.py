@@ -353,7 +353,7 @@ def weight_integrity(obj):
         _co, mirror_index, distance = mirror_tree.find(
             Vector((-vertex.co.x, vertex.co.y, vertex.co.z))
         )
-        if distance > .01:
+        if distance > .02:
             mirror_unmatched += 1
             continue
         if mirror_index <= vertex.index:
