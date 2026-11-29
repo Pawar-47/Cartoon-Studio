@@ -573,8 +573,8 @@ def _create_armature_and_weights(body):
             shoulder_t = _projection_parameter(point, shoulder, elbow)
             shoulder_distance = _segment_distance(point, shoulder, elbow)
             shoulder_mask = (
-                soft_window(shoulder_t, -.20, .70, .18)
-                * radial_falloff(shoulder_distance, .12, .32)
+                soft_window(shoulder_t, -.20, .70, .25)
+                * radial_falloff(shoulder_distance, .10, .40)
             )
             upper_name = side + "UpperArm"
             upper_twist = side + "UpperArmTwist"
@@ -585,7 +585,7 @@ def _create_armature_and_weights(body):
             )
             shoulder_total = sum(values.get(name, 0.0) for name in shoulder_names)
             if shoulder_total > 1e-8 and shoulder_mask > 1e-8:
-                upper_share = _smoothstep((shoulder_t + .05) / .35)
+                upper_share = _smoothstep((shoulder_t + .20) / .60)
                 twist_ratio = min(
                     .25,
                     values.get(upper_twist, 0.0)
@@ -611,8 +611,8 @@ def _create_armature_and_weights(body):
             # axial falloff, preserving the original local influence total.
             elbow_t = _projection_parameter(point, elbow, wrist)
             elbow_mask = (
-                soft_window(elbow_t, -.12, .75, .15)
-                * radial_falloff(_segment_distance(point, elbow, wrist), .08, .18)
+                soft_window(elbow_t, -.12, .75, .25)
+                * radial_falloff(_segment_distance(point, elbow, wrist), .06, .28)
             )
             blend_joint_pair(
                 values,
@@ -653,7 +653,6 @@ def _create_armature_and_weights(body):
             transferred = 0.0
             for group_name in (
                 side + "UpperLeg", side + "UpperLegTwist",
-                side + "LowerLeg", side + "Foot", side + "Toes",
             ):
                 current = values.get(group_name, 0.0)
                 kept = current * side_factor
@@ -676,7 +675,7 @@ def _create_armature_and_weights(body):
         foot_factor = (
             radial_falloff(point.z, .06, .24)
             * radial_falloff(max(0.0, point.y - .02), .02, .18)
-            * radial_falloff(abs(point.x - foot_x), .05, .16)
+            * radial_falloff(abs(point.x - foot_x), .12, .26)
         )
         if foot_factor > 1e-8:
             foot_name = foot_side + "Foot"
@@ -702,7 +701,7 @@ def _create_armature_and_weights(body):
 
     # Topology smoothing is applied with a continuous distance mask. The
     # former x/z/radius inclusion gates created a second set of hard seams.
-    def smooth_weight_transition(group_names, center, radius, passes=4, blend=.5):
+    def smooth_weight_transition(group_names, center, radius, passes=6, blend=.5):
         nonlocal smoothed
         center = Vector(center)
         influence = [
@@ -721,7 +720,7 @@ def _create_armature_and_weights(body):
             "LeftUpperArm", "RightUpperArm",
             "LeftUpperArmTwist", "RightUpperArmTwist",
         ),
-        spec.JOINTS["Neck"], .58, passes=4, blend=.5,
+        spec.JOINTS["Neck"], .58, passes=6, blend=.5,
     )
     for side in ("Left", "Right"):
         smooth_weight_transition(
@@ -729,35 +728,35 @@ def _create_armature_and_weights(body):
                 "Spine", "Chest", "Neck", side + "Shoulder",
                 side + "UpperArm", side + "UpperArmTwist",
             ),
-            spec.JOINTS[side + "Shoulder"], .48, passes=4, blend=.5,
+            spec.JOINTS[side + "Shoulder"], .48, passes=6, blend=.5,
         )
         smooth_weight_transition(
             (
                 side + "UpperArm", side + "UpperArmTwist",
                 side + "LowerArm", side + "LowerArmTwist",
             ),
-            spec.JOINTS[side + "Elbow"], .28, passes=4, blend=.5,
+            spec.JOINTS[side + "Elbow"], .28, passes=6, blend=.5,
         )
         smooth_weight_transition(
             (side + "LowerArm", side + "LowerArmTwist", side + "Hand"),
-            spec.JOINTS[side + "Wrist"], .22, passes=4, blend=.5,
+            spec.JOINTS[side + "Wrist"], .22, passes=6, blend=.5,
         )
         smooth_weight_transition(
             (
                 "Hips", "Spine", side + "UpperLeg", side + "UpperLegTwist",
             ),
-            spec.JOINTS[side + "Hip"], .30, passes=4, blend=.5,
+            spec.JOINTS[side + "Hip"], .30, passes=6, blend=.5,
         )
         smooth_weight_transition(
             (
                 side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg",
             ),
-            spec.JOINTS[side + "Knee"], .25, passes=4, blend=.5,
+            spec.JOINTS[side + "Knee"], .25, passes=6, blend=.5,
         )
         smooth_weight_transition(
             (side + "LowerLeg", side + "Foot", side + "Toes"),
-            spec.JOINTS[side + "Ankle"], .22, passes=4, blend=.5,
+            spec.JOINTS[side + "Ankle"], .22, passes=6, blend=.5,
         )
 
     # Final segment projection after topology smoothing. These masks retain
@@ -766,6 +765,41 @@ def _create_armature_and_weights(body):
     for index, vertex in enumerate(body.data.vertices):
         point = vertex.co
         values = smoothed[index]
+
+        # Reassert the grown head envelope after graph smoothing so Chest and
+        # Shoulder heat cannot leak back onto the head surface during neck turns.
+        total_weight = sum(values.values()) or 1.0
+        head_width = head_half_width(point.z)
+        head_lateral_factor = 1.0 - _smoothstep(
+            (abs(point.x) - head_width * 1.12) / max(head_width * .25, .02)
+        )
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .06)
+        head_factor = head_lateral_factor * head_vertical_factor
+        current_head = values.get("Head", 0.0)
+        desired_head = total_weight * head_factor
+        if desired_head > current_head:
+            deficit = desired_head - current_head
+            other_total = max(total_weight - current_head, 1e-8)
+            for name, current in list(values.items()):
+                if name == "Head":
+                    continue
+                kept = max(0.0, current - deficit * current / other_total)
+                if kept > 1e-8:
+                    values[name] = kept
+                else:
+                    values.pop(name, None)
+            values["Head"] = desired_head
+        elif current_head > desired_head:
+            removed = current_head - desired_head
+            values["Head"] = desired_head
+            neck_share = 1.0 - _smoothstep((point.z - 2.02) / .25)
+            chest_share = _smoothstep((point.z - 1.55) / .45)
+            to_neck = removed * neck_share
+            remainder = removed - to_neck
+            to_chest = remainder * chest_share
+            values["Neck"] = values.get("Neck", 0.0) + to_neck
+            values["Chest"] = values.get("Chest", 0.0) + to_chest
+            values["Spine"] = values.get("Spine", 0.0) + remainder - to_chest
 
         def attenuate_groups(group_names, keep, destinations):
             group_names = tuple(group_names)
@@ -808,25 +842,37 @@ def _create_armature_and_weights(body):
                 *spec.RADII[side + "Wrist"][gender],
             )
 
-            upper_end_falloff = _smoothstep((upper_t - 1.0) / .15)
-            lower_end_falloff = _smoothstep((lower_t - 1.15) / .15)
+            upper_end_falloff = _smoothstep((upper_t - 1.0) / .25)
+            lower_end_falloff = _smoothstep((lower_t - 1.15) / .25)
             upper_mask = (
-                soft_window(upper_t, 0.0, 1.0, .14)
-                * radial_falloff(upper_distance, upper_radius * .75, upper_radius * 1.55)
+                soft_window(upper_t, 0.0, 1.0, .28)
+                * radial_falloff(upper_distance, upper_radius, upper_radius * 2.0)
             )
             lower_mask = (
-                soft_window(lower_t, 0.0, 1.15, .16)
-                * radial_falloff(lower_distance, lower_radius * .75, lower_radius * 1.65)
+                soft_window(lower_t, 0.0, 1.15, .28)
+                * radial_falloff(lower_distance, lower_radius, lower_radius * 2.0)
             )
-            upper_keep = upper_mask * (1.0 - upper_end_falloff)
-            lower_keep = lower_mask * (1.0 - lower_end_falloff)
+            shoulder_zone = (
+                soft_window(upper_t, -.18, .12, .18)
+                * radial_falloff(upper_distance, upper_radius * .8, upper_radius * 1.8)
+            )
+            wrist_zone = (
+                soft_window(lower_t, .85, 1.20, .18)
+                * radial_falloff(lower_distance, lower_radius * .8, lower_radius * 1.8)
+            )
+            upper_keep = max(
+                upper_mask * (1.0 - upper_end_falloff), shoulder_zone
+            )
+            lower_keep = max(
+                lower_mask * (1.0 - lower_end_falloff), wrist_zone
+            )
 
             lower_destination = (
-                lower_mask * _smoothstep((lower_t + .05) / .25)
+                lower_mask * _smoothstep((lower_t + .05) / .35)
             )
             shoulder_destination = (
                 radial_falloff(upper_distance, upper_radius * .75, upper_radius * 1.55)
-                * (1.0 - _smoothstep((upper_t + .05) / .25))
+                * (1.0 - _smoothstep((upper_t + .05) / .40))
             )
             torso_destination = max(
                 0.0, 1.0 - lower_destination - shoulder_destination
@@ -845,7 +891,7 @@ def _create_armature_and_weights(body):
             )
 
             upper_destination = (
-                upper_mask * (1.0 - _smoothstep((lower_t + .05) / .25))
+                upper_mask * (1.0 - _smoothstep((lower_t + .05) / .35))
             )
             hand_destination = lower_end_falloff
             lower_torso_destination = max(
@@ -980,8 +1026,13 @@ def _create_armature_and_weights(body):
     # It includes the thumb-to-little-finger web where graph adjacency alone can
     # miss a boundary vertex because both sides already carry digit weights.
     for index, vertex in enumerate(body.data.vertices):
-        if vertex.co.y <= -.15 or vertex.co.z <= .78:
-            continue
+        point = vertex.co
+        # Fade the palm-to-finger webbing band continuously across both the
+        # front/back and vertical boundaries; the old y/z cut-offs split
+        # adjacent vertices in the fist and finger-spread pose tests.
+        front_factor = 1.0 - _smoothstep(((-point.y) - .15) / .12)
+        height_factor = _smoothstep((point.z - .70) / .08)
+        palm_band_factor = front_factor * height_factor
         values = smoothed[index]
         for side in ("Left", "Right"):
             hand_name = side + "Hand"
@@ -993,7 +1044,10 @@ def _create_armature_and_weights(body):
             ]
             digit_total = sum(values[name] for name in digit_names)
             current_hand = values.get(hand_name, 0.0)
-            transfer = min(digit_total, max(0.0, .80 - current_hand))
+            transfer = min(
+                digit_total,
+                max(0.0, .80 - current_hand) * palm_band_factor,
+            )
             if transfer <= 1e-8 or digit_total <= 1e-8:
                 continue
             retained = (digit_total - transfer) / digit_total
