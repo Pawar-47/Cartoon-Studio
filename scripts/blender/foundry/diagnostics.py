@@ -101,15 +101,41 @@ def _pose_cases():
     add("rest_a_pose")
     add(
         "t_pose",
-        LeftUpperArm=((0, 1, 0), 60),
-        RightUpperArm=((0, 1, 0), -60),
+        LeftShoulder=((0, 1, 0), 10),
+        LeftUpperArm=((0, 1, 0), 50),
+        RightShoulder=((0, 1, 0), -10),
+        RightUpperArm=((0, 1, 0), -50),
     )
-    add("left_arm_raise_90", LeftUpperArm=((0, 1, 0), 90))
-    add("left_arm_raise_150", LeftUpperArm=((0, 1, 0), 150))
-    add("right_arm_raise_90", RightUpperArm=((0, 1, 0), -90))
-    add("right_arm_raise_150", RightUpperArm=((0, 1, 0), -150))
-    add("left_arm_forward_90", LeftUpperArm=((1, 0, 0), 90))
-    add("right_arm_forward_90", RightUpperArm=((1, 0, 0), -90))
+    add(
+        "left_arm_raise_90",
+        LeftShoulder=((0, 1, 0), 20),
+        LeftUpperArm=((0, 1, 0), 70),
+    )
+    add(
+        "left_arm_raise_150",
+        LeftShoulder=((0, 1, 0), 30),
+        LeftUpperArm=((0, 1, 0), 120),
+    )
+    add(
+        "right_arm_raise_90",
+        RightShoulder=((0, 1, 0), -20),
+        RightUpperArm=((0, 1, 0), -70),
+    )
+    add(
+        "right_arm_raise_150",
+        RightShoulder=((0, 1, 0), -30),
+        RightUpperArm=((0, 1, 0), -120),
+    )
+    add(
+        "left_arm_forward_90",
+        LeftShoulder=((1, 0, 0), 15),
+        LeftUpperArm=((1, 0, 0), 75),
+    )
+    add(
+        "right_arm_forward_90",
+        RightShoulder=((1, 0, 0), -15),
+        RightUpperArm=((1, 0, 0), -75),
+    )
     add("left_elbow_flex_120", LeftLowerArm=((0, 1, 0), 120))
     add("right_elbow_flex_120", RightLowerArm=((0, 1, 0), -120))
     add("left_wrist_flex_60", LeftHand=((0, 1, 0), 60))
@@ -121,7 +147,7 @@ def _pose_cases():
     add("left_forearm_twist_60", LeftLowerArmTwist=("bone", 60))
     add("right_forearm_twist_60", RightLowerArmTwist=("bone", -60))
     add("left_thigh_twist_60", LeftUpperLegTwist=("bone", 60))
-    add("right_thigh_twist_60", RightUpperLegTwist=("bone", -60))
+    add("right_thigh_twist_60", RightUpperLegTwist=("bone", 60))
     add("neck_turn_70", Neck=((0, 0, 1), 70))
     add("neck_tilt_40", Neck=((1, 0, 0), 40))
     add("spine_bend_40", Spine=((1, 0, 0), 40))
@@ -257,6 +283,8 @@ def _joint_cross_section_radius(body, armature, coordinates, bone_name, toleranc
 
 
 def _limb_centerline_metrics(body, armature, coordinates):
+    import math
+
     from mathutils import Vector
 
     from . import skeleton_spec as spec
@@ -291,19 +319,33 @@ def _limb_centerline_metrics(body, armature, coordinates):
             expected_radius = start_radius * (1.0 - fraction) + end_radius * fraction
             inner_radius = expected_radius * .70
             outer_radius = expected_radius * 1.40
+            reference = Vector((0.0, 0.0, 1.0))
+            if abs(axis.dot(reference)) > .9:
+                reference = Vector((0.0, 1.0, 0.0))
+            basis_x = axis.cross(reference).normalized()
+            basis_y = axis.cross(basis_x).normalized()
+            samples_by_sector = {}
             tolerance = max(.05, min(.08, segment.length * .12))
-            candidates = []
             for coordinate in coordinates:
                 delta = coordinate - center
                 axial = delta.dot(axis)
-                radial = (delta - axis * axial).length
+                radial_vector = delta - axis * axial
+                radial = radial_vector.length
                 if (
-                    abs(axial) <= tolerance
-                    and expected_radius * .25 <= radial <= expected_radius * 2.0
+                    abs(axial) > tolerance
+                    or radial < expected_radius * .25
+                    or radial > expected_radius * 2.0
                 ):
-                    candidates.append((abs(radial - expected_radius), coordinate))
-            candidates.sort(key=lambda item: item[0])
-            samples = [coordinate for _deviation, coordinate in candidates[:16]]
+                    continue
+                angle = math.atan2(
+                    radial_vector.dot(basis_y), radial_vector.dot(basis_x)
+                )
+                sector = int(((angle + math.pi) / (2.0 * math.pi)) * 8) % 8
+                deviation = abs(radial - expected_radius)
+                previous = samples_by_sector.get(sector)
+                if previous is None or deviation < previous[0]:
+                    samples_by_sector[sector] = (deviation, coordinate)
+            samples = [row[1] for row in samples_by_sector.values()]
             counts.append(len(samples))
             if len(samples) < 6:
                 offsets.append(None)
@@ -413,6 +455,10 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
                         "current_length": round(current, 7),
                         "stretch_ratio": round(stretch_ratio, 5),
                         "vertex_weights": [weights_for(a), weights_for(b)],
+                        "vertex_coordinates": [
+                            [round(value, 6) for value in body.data.vertices[index].co]
+                            for index in (a, b)
+                        ],
                     }
             max_stretch = max(stretch, default=1.0)
             cross_section_ratios = {}
@@ -510,6 +556,7 @@ def weight_integrity(obj):
     """Measure glTF influence limits, normalization and finger-chain isolation."""
     names = {group.index: group.name for group in obj.vertex_groups}
     zero = over_limit = non_normalized = finger_violations = 0
+    cross_side_leg_violations = twist_share_violations = 0
     max_sum_error = 0.0
     max_influences = 0
     digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
@@ -531,6 +578,36 @@ def weight_integrity(obj):
             names[item.group]: item.weight for item in vertex.groups
             if item.group in names and item.weight > 1e-6
         }
+        if vertex.co.x < -.035 and any(
+            name in active for name in (
+                "RightUpperLeg", "RightUpperLegTwist",
+                "RightLowerLeg", "RightFoot", "RightToes",
+            )
+        ):
+            cross_side_leg_violations += 1
+        if vertex.co.x > .035 and any(
+            name in active for name in (
+                "LeftUpperLeg", "LeftUpperLegTwist",
+                "LeftLowerLeg", "LeftFoot", "LeftToes",
+            )
+        ):
+            cross_side_leg_violations += 1
+        for side in ("Left", "Right"):
+            for base_suffix, twist_suffix in (
+                ("UpperArm", "UpperArmTwist"),
+                ("LowerArm", "LowerArmTwist"),
+                ("UpperLeg", "UpperLegTwist"),
+            ):
+                base_weight = active.get(side + base_suffix, 0.0)
+                twist_weight = active.get(side + twist_suffix, 0.0)
+                pair_total = base_weight + twist_weight
+                if pair_total > .02 and twist_weight / pair_total > .3501:
+                    twist_share_violations += 1
+        for item in vertex.groups:
+            if item.group in names and item.weight > 1e-4:
+                group_name = names[item.group]
+                bone_coverage[group_name]["weighted_vertices"] += 1
+                bone_coverage[group_name]["total_weight"] += item.weight
         count = len(active)
         max_influences = max(max_influences, count)
         if not active:
@@ -592,6 +669,8 @@ def weight_integrity(obj):
         "max_weight_sum_error": round(max_sum_error, 8),
         "max_influences": max_influences,
         "finger_isolation_violations": finger_violations,
+        "cross_side_leg_violations": cross_side_leg_violations,
+        "twist_weight_share_violations": twist_share_violations,
         "mirrored_vertex_pairs": mirror_pairs,
         "vertices_without_mirror": mirror_unmatched,
         "mirror_vertex_coverage_ratio": round(

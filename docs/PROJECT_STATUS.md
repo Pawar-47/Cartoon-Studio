@@ -112,3 +112,8 @@ The first run with world-axis quaternion pose cases reached the Blender review r
 ## 2026-11-29 — Pose diagnostics and failure artifact staging
 
 The latest run showed joint-pivot containment now passes (all six measured offsets are within 0.07 radius, below the 0.25 limit). Limb centre-line sampling still misses some cross-sections because the selected ring is too sparse; it now selects the vertices nearest the expected gender-specific radius and expands the axial slice tolerance. The pose battery records the worst stretched edge and its two endpoint weight maps, plus per-bone weight coverage, to identify the remaining deformation cause. The verifier now stages real .blend, GLB, preview and review images before strict gates so failed technical runs can be inspected without pretending visual acceptance passed. Armature deformation now enables preserve-volume mode.
+
+
+## 2026-11-29 — Hand, shoulder and hip deformation corrections
+
+The latest review renders show the hand's four finger roots are too close and merge visually; the knuckle/finger radii are being reduced and the finger spread direction corrected outward. Finger-chain weights now blend progressively into the palm near each knuckle, with lower-arm influence capped at 8%. The pose report also showed upper-arm twist weight leaking too strongly into the elbow and upper-leg weights crossing the pelvis midline. Twist share is capped at 35% with a smooth central-segment ramp, and opposite-side leg influences are removed from each side of the body. Shoulder/clavicle motion is now included in arm-raise poses. The next run must prove the resulting deformation, not just the topology.

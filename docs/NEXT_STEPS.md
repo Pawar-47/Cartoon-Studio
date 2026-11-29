@@ -72,3 +72,8 @@ The latest run exposed a call-site mismatch: the numeric pose battery used the n
 ## Latest technical findings
 
 The pose sampler now correctly isolates elbow/wrist/knee cross-sections: pivot containment passes all six joints, with maximum offset ratio below 0.07 against the 0.25 limit. Limb centre-line samples still need more robust ring selection; the sampler now ranks local vertices by proximity to the skeleton's expected gender-specific radius. The pose battery adds worst-edge endpoint weights and per-bone coverage diagnostics, and the verifier stages actual Blender review files before failing a technical gate. Preserve-volume armature deformation is enabled. The next run should expose the exact weight/joint responsible for remaining edge-stretch failures.
+
+
+## Latest deformation work
+
+Internal inspection of the generated review pack confirmed that the hand/finger roots are visually merged and the current pose battery still exceeds the edge-stretch threshold. Corrections now spread finger roots outward, reduce knuckle/finger radii, progressively blend finger weights into the palm, cap twist share at 35%, isolate left/right leg weights, and include clavicle motion in shoulder-raise tests. The upper-leg centre-line sampler now uses angular-sector-balanced surface samples. The next Blender/Godot run must validate these changes; no visual acceptance request is being made yet.

@@ -321,3 +321,26 @@ def test_pose_battery_reports_worst_edge_and_bone_weight_coverage() -> None:
     assert '"bone_weight_coverage"' in diagnostics
     assert "early_review" in verifier
     assert "early_female_review" in verifier
+
+
+
+def test_foundry_twist_share_leg_side_and_finger_palm_blending() -> None:
+    body_builder = (
+        BLENDER_SCRIPTS / "foundry" / "body_builder.py"
+    ).read_text(encoding="utf-8")
+    diagnostics = (
+        BLENDER_SCRIPTS / "foundry" / "diagnostics.py"
+    ).read_text(encoding="utf-8")
+    skeleton = (
+        BLENDER_SCRIPTS / "foundry" / "skeleton_spec.py"
+    ).read_text(encoding="utf-8")
+    verifier = (
+        ROOT / "scripts" / "verify_blender_assets.py"
+    ).read_text(encoding="utf-8")
+    assert "twist_share = .35 * ramp" in body_builder
+    assert "target_hand_share = .55 * (1.0 - smooth_progress)" in body_builder
+    assert "right_leg_groups" in body_builder and "left_leg_groups" in body_builder
+    assert "spread = (index - 2.5) * 0.012 * -sign" in skeleton
+    assert "cross_side_leg_violations" in diagnostics
+    assert "twist_weight_share_violations" in diagnostics
+    assert '"cross_side_leg_violations", "twist_weight_share_violations"' in verifier

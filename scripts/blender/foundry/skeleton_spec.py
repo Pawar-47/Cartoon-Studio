@@ -74,7 +74,7 @@ def _finger_joints(side: str, sign: float) -> None:
     lengths = (0.145, 0.17, 0.16, 0.125)
     for index, (knuckle, length) in enumerate(zip(knuckles, lengths), start=1):
         x, y, z = JOINTS[knuckle]
-        spread = (index - 2.5) * 0.012 * sign
+        spread = (index - 2.5) * 0.012 * -sign
         JOINTS[f"{side}Finger{index}Intermediate"] = (x + spread, y - length * 0.52, z - 0.008)
         JOINTS[f"{side}Finger{index}Distal"] = (x + spread * 1.25, y - length, z - 0.014)
         JOINTS[f"{side}Finger{index}Tip"] = (x + spread * 1.35, y - length * 1.12, z - 0.018)
@@ -207,10 +207,10 @@ for side in ("Left", "Right"):
         f"{side}Elbow": {"male": (.09,.085), "female": (.08,.075)},
         f"{side}Wrist": {"male": (.065,.06), "female": (.055,.052)},
         f"{side}Palm": {"male": (.115,.075), "female": (.10,.065)},
-        f"{side}Knuckle1": {"male": (.045,.04), "female": (.038,.034)},
-        f"{side}Knuckle2": {"male": (.05,.04), "female": (.042,.034)},
-        f"{side}Knuckle3": {"male": (.05,.04), "female": (.042,.034)},
-        f"{side}Knuckle4": {"male": (.045,.04), "female": (.038,.034)},
+        f"{side}Knuckle1": {"male": (.035,.032), "female": (.030,.028)},
+        f"{side}Knuckle2": {"male": (.038,.032), "female": (.032,.028)},
+        f"{side}Knuckle3": {"male": (.038,.032), "female": (.032,.028)},
+        f"{side}Knuckle4": {"male": (.035,.032), "female": (.030,.028)},
         f"{side}ThumbBase": {"male": (.05,.045), "female": (.043,.04)},
         f"{side}Hip": {"male": (.20,.19), "female": (.22,.20)},
         f"{side}Knee": {"male": (.14,.13), "female": (.135,.125)},
@@ -220,11 +220,11 @@ for side in ("Left", "Right"):
         f"{side}Toe": {"male": (.075,.15), "female": (.068,.14)},
     })
     for finger in range(1, 5):
-        RADII[f"{side}Finger{finger}Intermediate"] = {"male": (.031,.031), "female": (.027,.027)}
-        RADII[f"{side}Finger{finger}Distal"] = {"male": (.025,.025), "female": (.022,.022)}
-        RADII[f"{side}Finger{finger}Tip"] = {"male": (.018,.018), "female": (.016,.016)}
+        RADII[f"{side}Finger{finger}Intermediate"] = {"male": (.024,.024), "female": (.021,.021)}
+        RADII[f"{side}Finger{finger}Distal"] = {"male": (.019,.019), "female": (.017,.017)}
+        RADII[f"{side}Finger{finger}Tip"] = {"male": (.014,.014), "female": (.013,.013)}
     for key, pair in (
-        ("ThumbIntermediate", (.038,.036)), ("ThumbDistal", (.029,.028)), ("ThumbTip", (.02,.02))
+        ("ThumbIntermediate", (.034,.032)), ("ThumbDistal", (.026,.025)), ("ThumbTip", (.018,.018))
     ):
         RADII[f"{side}{key}"] = {"male": pair, "female": (pair[0]*.92,pair[1]*.92)}
 

@@ -174,8 +174,7 @@ def _create_armature_and_weights(body):
             })
         smoothed = next_weights
 
-    # Keep finger vertices on their own articulated chain; nearby digits may
-    # influence the palm but must not leak weights into one another.
+    # Identify finger segments and their proximal-to-distal order.
     finger_segments = []
     for bone_name, head_key, tail_key, _parent, _deform in spec.BONES:
         side = (
@@ -185,18 +184,25 @@ def _create_armature_and_weights(body):
         )
         digit = next(
             (
-                token
-                for token in ("Thumb", "Index", "Middle", "Ring", "Little")
+                token for token in ("Thumb", "Index", "Middle", "Ring", "Little")
                 if token in bone_name
             ),
             None,
         )
         if side and digit:
+            segment_index = (
+                0 if bone_name.endswith("Proximal")
+                else 1 if bone_name.endswith("Intermediate")
+                else 2
+            )
             finger_segments.append((
                 side, digit, bone_name,
                 Vector(spec.JOINTS[head_key]), Vector(spec.JOINTS[tail_key]),
+                segment_index,
             ))
-    # Distribute primary limb rotation into twist bones with a smooth 0..1 ramp.
+
+    # Twist share ramps smoothly through the central limb segment and never
+    # replaces more than 35% of the primary bone's pair weight.
     bone_rows = {
         name: (head_key, tail_key)
         for name, head_key, tail_key, _parent, _deform in spec.BONES
@@ -218,50 +224,116 @@ def _create_armature_and_weights(body):
             if length_squared <= 1e-10:
                 continue
             for vertex_index, vertex in enumerate(body.data.vertices):
-                if _segment_distance(vertex.co, start, end) > .18:
-                    continue
-                factor = max(
-                    0.0,
-                    min(1.0, (vertex.co - start).dot(segment) / length_squared),
-                )
-                factor = factor * factor * (3.0 - 2.0 * factor)
                 weights = smoothed[vertex_index]
-                primary = weights.get(base_name, 0.0)
-                transferred = primary * factor
-                if transferred <= 1e-8:
+                pair_total = weights.get(base_name, 0.0) + weights.get(twist_name, 0.0)
+                if pair_total <= 1e-8:
                     continue
-                weights[base_name] = primary - transferred
-                weights[twist_name] = weights.get(twist_name, 0.0) + transferred
+                if _segment_distance(vertex.co, start, end) > .18:
+                    twist_share = 0.0
+                else:
+                    progress = max(
+                        0.0,
+                        min(1.0, (vertex.co - start).dot(segment) / length_squared),
+                    )
+                    ramp = max(0.0, min(1.0, (progress - .15) / .70))
+                    ramp = ramp * ramp * (3.0 - 2.0 * ramp)
+                    twist_share = .35 * ramp
+                weights[base_name] = pair_total * (1.0 - twist_share)
+                weights[twist_name] = pair_total * twist_share
 
     digit_bones = {
-        name for _side, _digit, name, _start, _end in finger_segments
+        name for _side, _digit, name, _start, _end, _segment_index in finger_segments
     }
     for index, vertex in enumerate(body.data.vertices):
         nearest = min(
-            ((_segment_distance(vertex.co, start, end), side, digit)
-             for side, digit, _name, start, end in finger_segments),
-            default=(1e9, "", ""),
+            (
+                (
+                    _segment_distance(vertex.co, start, end),
+                    side,
+                    digit,
+                    segment_index,
+                    max(
+                        0.0,
+                        min(
+                            1.0,
+                            (vertex.co - start).dot(end - start)
+                            / max((end - start).length_squared, 1e-10),
+                        ),
+                    ),
+                )
+                for side, digit, _name, start, end, segment_index in finger_segments
+            ),
+            default=(1e9, "", "", 0, 0.0),
         )
-        distance, side, digit = nearest
+        distance, side, digit, segment_index, segment_t = nearest
         if distance > .075:
             values = {
-                name: value
-                for name, value in smoothed[index].items()
+                name: value for name, value in smoothed[index].items()
                 if name not in digit_bones
             }
         else:
             allowed = {
-                name for item_side, item_digit, name, _start, _end in finger_segments
+                name
+                for item_side, item_digit, name, _start, _end, _segment_index
+                in finger_segments
                 if item_side == side and item_digit == digit
             } | {side + "Hand", side + "LowerArm"}
             values = {
-                name: value
-                for name, value in smoothed[index].items()
-                if name in allowed
+                name: value for name, value in smoothed[index].items()
+                if name in allowed and value > 1e-8
             }
+            hand_name = side + "Hand"
+            lower_name = side + "LowerArm"
+            digit_values = {
+                name: value for name, value in values.items()
+                if name not in {hand_name, lower_name}
+            }
+            progress = (segment_index + segment_t) / 3.0
+            smooth_progress = progress * progress * (3.0 - 2.0 * progress)
+            target_hand_share = .55 * (1.0 - smooth_progress)
+            hand_share = max(values.get(hand_name, 0.0), target_hand_share)
+            lower_share = min(values.get(lower_name, 0.0), .08)
+            lower_share = min(lower_share, max(0.0, 1.0 - hand_share))
+            digit_total = sum(digit_values.values())
+            available = max(0.0, 1.0 - hand_share - lower_share)
+            if digit_total > 1e-8:
+                values = {
+                    name: value * available / digit_total
+                    for name, value in digit_values.items()
+                }
+                values[hand_name] = hand_share
+                if lower_share > 1e-8:
+                    values[lower_name] = lower_share
+            else:
+                values = {hand_name: 1.0}
         if not values:
             fallback = side + "Hand" if side else "Hips"
             values = {fallback: 1.0}
+        ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)[:4]
+        total = sum(value for _name, value in ranked) or 1.0
+        smoothed[index] = {name: value / total for name, value in ranked}
+
+    # Prevent opposite-side leg groups from leaking across the pelvis midline.
+    left_leg_groups = {
+        "LeftUpperLeg", "LeftUpperLegTwist", "LeftLowerLeg", "LeftFoot", "LeftToes"
+    }
+    right_leg_groups = {
+        "RightUpperLeg", "RightUpperLegTwist", "RightLowerLeg", "RightFoot", "RightToes"
+    }
+    for index, vertex in enumerate(body.data.vertices):
+        values = smoothed[index]
+        if vertex.co.x < -.035:
+            values = {
+                name: value for name, value in values.items()
+                if name not in right_leg_groups
+            }
+        elif vertex.co.x > .035:
+            values = {
+                name: value for name, value in values.items()
+                if name not in left_leg_groups
+            }
+        if not values:
+            values = {"Hips": 1.0}
         ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)[:4]
         total = sum(value for _name, value in ranked) or 1.0
         smoothed[index] = {name: value / total for name, value in ranked}
