@@ -386,12 +386,14 @@ def _create_armature_and_weights(body):
     }
     for index, vertex in enumerate(body.data.vertices):
         values = smoothed[index]
-        # The central pelvis belongs to Hips, not either leg. Fade leg weights
-        # in only as the surface approaches the actual hip sockets.
-        if vertex.co.z > .78 and abs(vertex.co.x) < .12:
-            leg_factor = _smoothstep((abs(vertex.co.x) - .03) / .09)
+        # Leg influences must stay below the pelvis. Bone heat can leak a
+        # same-side thigh group up the torso/shoulder because it is geometrically
+        # close in a narrow mesh; fade those influences out above the hip cap.
+        for side, groups in (("Left", left_leg_groups), ("Right", right_leg_groups)):
+            hip_z = spec.JOINTS[side + "Hip"][2]
+            leg_factor = _smoothstep((hip_z + .12 - vertex.co.z) / .28)
             transferred = 0.0
-            for group in left_leg_groups | right_leg_groups:
+            for group in groups:
                 current = values.get(group, 0.0)
                 kept = current * leg_factor
                 transferred += current - kept

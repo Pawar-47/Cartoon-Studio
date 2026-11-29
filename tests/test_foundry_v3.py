@@ -406,3 +406,14 @@ def test_foundry_joint_pivot_containment_covers_shoulders_hips_and_ankles() -> N
 def test_foundry_finger_spread_rotates_digits_outward() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
     assert "(2 - digit_index) * 12 * sign" in source
+
+
+def test_foundry_leg_influences_fade_out_above_the_hip_cap() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert 'hip_z = spec.JOINTS[side + "Hip"][2]' in source
+    assert "leg_factor = _smoothstep((hip_z + .12 - vertex.co.z) / .28)" in source
+
+
+def test_foundry_joint_pivot_uses_canonical_skeleton_head() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "joint_world = armature.matrix_world @ Vector(spec.JOINTS[head_key])" in source

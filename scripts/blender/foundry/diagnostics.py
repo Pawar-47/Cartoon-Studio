@@ -256,7 +256,7 @@ def _joint_cross_section_metrics(body, armature, coordinates, bone_name, toleran
     gender = body.get("cartoon_studio_gender", "male")
     radius_limit = max(spec.RADII[head_key][gender]) * 1.55
     body_inverse = body.matrix_world.inverted()
-    joint_world = armature.matrix_world @ pose_bone.matrix.translation
+    joint_world = armature.matrix_world @ Vector(spec.JOINTS[head_key])
     joint_local = body_inverse @ joint_world
     axis_world = armature.matrix_world.to_3x3() @ (
         pose_bone.matrix.to_3x3() @ Vector((0.0, 1.0, 0.0))
