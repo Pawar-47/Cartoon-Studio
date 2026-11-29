@@ -842,7 +842,7 @@ def test_foundry_wrist_bridge_selects_distinct_axial_caps() -> None:
 
 def test_foundry_wrist_bridge_reuses_existing_boundary_loops_before_cap_removal() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
-    assert "arm_loop = closest_loop(wrist, .18)" in source
+    assert "arm_loop = closest_loop(wrist, .22, body_component)" in source
     assert "if not arm_loop:" in source
     assert "if not palm_loop:" in source
     assert "arm_faces={arm_diagnostics} palm_faces={palm_diagnostics}" in source

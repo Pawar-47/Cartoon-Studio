@@ -209,18 +209,22 @@ pinch where the forearm meets the elbow. The pose report had measured the pelvis
 flap as a joint-pivot offset of .2562 radius ratios on the hips, above the .25
 containment limit.
 
-Changes in this batch: subdivision raised from one level to two, so the surface
-has resolution between the cage loops instead of reading as joined primitives;
-every joint sphere relaxed through a feather-weighted SMOOTH modifier, once
-before the bilateral symmetrizer and once after the wrist bridge, which takes the
-pelvis flap off both hips instead of only carrying it across the midline; the
-shoulder weight envelope narrowed to the arm surface, because at a .40 radial
-reach it also caught torso vertices .29 from the arm axis and made them 83% upper
-arm; three edge-graph passes added after the joint overrides so the steps those
-masks leave are closed before the four-influence cap; eye sockets deepened, the
-eyeballs seated in them and the eye spheres raised to 48x32 so the iris and
-pupil bands are round; brow, lid and lip displacement raised within the brief's
-.05 amplitude limit.
+Changes in this batch: every joint sphere relaxed through a feather-weighted
+SMOOTH modifier, once before the bilateral symmetrizer and once after the wrist
+bridge, which takes the pelvis flap off both hips instead of only carrying it
+across the midline; the shoulder weight envelope narrowed to the arm surface,
+because at a .40 radial reach it also caught torso vertices .29 from the arm
+axis and made them 83% upper arm; three edge-graph passes added after the joint
+overrides so the steps those masks leave are closed before the four-influence
+cap; eye sockets deepened, the eyeballs seated in them and the eye spheres
+raised to 48x32 so the iris and pupil bands are round; brow, lid and lip
+displacement raised within the brief's .05 amplitude limit.
+
+Two levels of subdivision were tried and rolled back: at two levels the smoother
+shoulder surface reaches above the z=1.98 neck cut, so the cut opens that
+surface too and the head bridge receives more than the single neck loop it
+builds from, which cost the whole generation. Joint smoothness therefore comes
+from the fillet passes, not from extra subdivision.
 
 The hand-island wrist bridge, the six-ring head bridge, the downward neutral
 fingers with the index beside the thumb, and every canonical joint coordinate

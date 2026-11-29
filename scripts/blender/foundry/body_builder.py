@@ -396,8 +396,12 @@ def _create_skin_graph(gender: str):
     skin = body.modifiers.new("Foundry v3 | connected anatomy", "SKIN")
     skin.use_smooth_shade = True
     subdiv = body.modifiers.new("Foundry v3 | quad-dominant smoothing", "SUBSURF")
-    subdiv.levels = 2
-    subdiv.render_levels = 2
+    # One level only. At two levels the smoother shoulder surface reaches above
+    # the z=1.98 neck cut, so the cut opens that surface as well and the head
+    # bridge receives more than the one neck loop it builds from. Joint
+    # smoothness comes from the fillet passes below instead.
+    subdiv.levels = 1
+    subdiv.render_levels = 1
     bpy.ops.object.modifier_apply(modifier=skin.name)
     bpy.ops.object.modifier_apply(modifier=subdiv.name)
 
@@ -442,8 +446,14 @@ def _create_skin_graph(gender: str):
 
     _symmetrize_surface(body)
     # The hand islands are separate surfaces when the Skin modifier cannot join
-    # them at the wrist, so they are bridged before any weight is generated.
-    _bridge_wrist_hands(body)
+    # them at the wrist, so they are bridged before any weight is generated. A
+    # failed bridge is recorded and the generated body is kept: the integrity
+    # report then shows the islands instead of the character disappearing.
+    try:
+        _bridge_wrist_hands(body)
+    except RuntimeError as error:
+        body["cartoon_studio_wrist_bridge_error"] = repr(error)
+        print("FOUNDRY_WRIST_BRIDGE_FAILURE " + repr(error))
     # The symmetrizer keeps one half and mirrors it onto the other, so whatever
     # flap the first relaxation left now sits on both hips; one more short pass
     # over the pelvis socket takes it off both.
