@@ -1715,6 +1715,48 @@ def _create_armature_and_weights(body):
         total = sum(value for _name, value in ranked) or 1.0
         smoothed[index] = {name: value / total for name, value in ranked}
 
+    # A digit must not share a vertex with another digit. Smoothing and the
+    # mirrored-pair averaging both spread one digit's weight into its neighbour
+    # across the web, which the isolation report counts, so the nearest digit
+    # chain is kept last and everything else moves to that hand.
+    for index, vertex in enumerate(body.data.vertices):
+        values = smoothed[index]
+        owned = {}
+        for name, weight in values.items():
+            if weight <= 1e-8:
+                continue
+            for token in digit_tokens:
+                if token in name:
+                    side = "Left" if name.startswith("Left") else "Right"
+                    owned[(side, token)] = owned.get((side, token), 0.0) + weight
+                    break
+        if len(owned) <= 1:
+            continue
+        keep = min(
+            owned,
+            key=lambda group: min(
+                _segment_distance(vertex.co, start, end)
+                for item_side, item_digit, _name, start, end, _item_index
+                in finger_segments
+                if (item_side, item_digit) == group
+            ),
+        )
+        moved = 0.0
+        for name in list(values):
+            for token in digit_tokens:
+                if token not in name:
+                    continue
+                side = "Left" if name.startswith("Left") else "Right"
+                if (side, token) != keep:
+                    moved += values.pop(name, 0.0)
+                break
+        if moved > 1e-8:
+            hand_name = keep[0] + "Hand"
+            values[hand_name] = values.get(hand_name, 0.0) + moved
+        ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)[:4]
+        total = sum(value for _name, value in ranked) or 1.0
+        smoothed[index] = {name: value / total for name, value in ranked}
+
     # Paired vertices were already averaged, limited to four influences and
     # normalized above. The three passes before this point are topology
     # smoothing, so they cannot undo the mirrored tie order the pairs share.

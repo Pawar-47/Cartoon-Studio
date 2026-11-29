@@ -366,3 +366,15 @@ cone covers only a handful of polygons around the pole. The iris and the pupil
 are now 48-sided discs placed just in front of the eyeball's flattened front
 pole, sized from the same 26° and 12° cones, so they are round at any render
 size.
+
+
+
+## 2026-11-29 — Connectivity passes; one digit per vertex
+
+The widened-lane, disc-iris build passes the body connectivity gate: one island,
+zero non-manifold edges, zero wire edges, zero loose vertices, 3,156 faces. It
+then failed the weight gate on 30 cross-digit vertices, because both the weight
+smoothing and the mirrored-pair averaging spread a digit's weight into its
+neighbour across the web. A final pass now keeps only the nearest digit chain on
+each vertex and moves the rest of that weight to the same hand, so no vertex
+belongs to two digits.
