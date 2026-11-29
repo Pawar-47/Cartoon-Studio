@@ -3,11 +3,16 @@ from __future__ import annotations
 
 
 def mesh_integrity(obj) -> dict:
+    """Measure connectivity and topology using Blender's BMesh edge classification."""
+    import bmesh
+
     mesh = obj.data
     adjacency = [[] for _ in mesh.vertices]
     for edge in mesh.edges:
         a, b = edge.vertices
-        adjacency[a].append(b); adjacency[b].append(a)
+        adjacency[a].append(b)
+        adjacency[b].append(a)
+
     seen, islands = set(), []
     for index in range(len(mesh.vertices)):
         if index in seen:
@@ -19,7 +24,8 @@ def mesh_integrity(obj) -> dict:
             component.append(current)
             for neighbour in adjacency[current]:
                 if neighbour not in seen:
-                    seen.add(neighbour); stack.append(neighbour)
+                    seen.add(neighbour)
+                    stack.append(neighbour)
         coords = [mesh.vertices[i].co for i in component]
         islands.append({
             "vertex_count": len(component),
@@ -28,8 +34,15 @@ def mesh_integrity(obj) -> dict:
                 "max": [max(v[axis] for v in coords) for axis in range(3)],
             },
         })
+
     loose = sum(1 for links in adjacency if not links)
-    non_manifold = sum(1 for edge in mesh.edges if not edge.is_manifold)
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(mesh)
+        non_manifold = sum(1 for edge in bm.edges if not edge.is_manifold)
+        wire_edges = sum(1 for edge in bm.edges if edge.is_wire)
+    finally:
+        bm.free()
     zero_area = sum(1 for polygon in mesh.polygons if polygon.area <= 1e-10)
     influences = []
     zero_weight = 0
@@ -46,16 +59,20 @@ def mesh_integrity(obj) -> dict:
         "island_count": len(islands),
         "islands": islands,
         "non_manifold_edges": non_manifold,
+        "wire_edges": wire_edges,
         "loose_vertices": loose,
         "zero_area_faces": zero_area,
         "zero_weight_vertices": zero_weight,
         "max_influences": max(influences, default=0),
         "triangle_count": sum(max(0, len(poly.vertices) - 2) for poly in mesh.polygons),
         "passed_body_connectivity": (
-            len(islands) == 1 and non_manifold == 0 and loose == 0 and zero_area == 0
+            len(islands) == 1
+            and non_manifold == 0
+            and wire_edges == 0
+            and loose == 0
+            and zero_area == 0
         ),
     }
-
 
 def _evaluated_surface(obj):
     import bpy
