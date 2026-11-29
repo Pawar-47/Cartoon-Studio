@@ -195,6 +195,9 @@ def _create_armature_and_weights(body):
                 side, digit, bone_name,
                 Vector(spec.JOINTS[head_key]), Vector(spec.JOINTS[tail_key]),
             ))
+    digit_bones = {
+        name for _side, _digit, name, _start, _end in finger_segments
+    }
     for index, vertex in enumerate(body.data.vertices):
         nearest = min(
             ((_segment_distance(vertex.co, start, end), side, digit)
@@ -202,9 +205,6 @@ def _create_armature_and_weights(body):
             default=(1e9, "", ""),
         )
         distance, side, digit = nearest
-        digit_bones = {
-            name for _side, _digit, name, _start, _end in finger_segments
-        }
         if distance > .075:
             values = {
                 name: value
