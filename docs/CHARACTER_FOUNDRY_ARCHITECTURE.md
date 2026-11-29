@@ -79,3 +79,8 @@ CI #739 passed the pure-Python tests but failed the Blender pose battery (21/42 
 ## 2026-11-29 — CI #740: head and pelvis topology correction
 
 CI #740 fixed the short head-base collapse, but the pose battery still failed 21/42 (worst neck-turn 5.77573; hip flex 4.43405; arm raise 150 3.65397). Endpoint maps exposed a separate design defect: the post-mirror pelvis transfer was moving LowerLeg, Foot and Toes weights into Hips, although the correction brief permits only upper-thigh groups at the crotch. The current head builder also lofted a wide neck-cut loop directly to the narrower first head ring with hand-built faces instead of the required BMesh bridge. This batch changes the pelvis transfer to upper-thigh groups only, bounds Neck in 3D and by the Chest-to-Neck interval, and bridges the neck loop through two interpolated transition rings to the head profile using bmesh.ops.bridge_loops. Acceptance thresholds remain unchanged.
+
+
+## 2026-11-29 — CI #741 follow-up
+
+The BMesh bridge and upper-thigh-only pelvis scope executed in Blender without topology/runtime errors. The pose battery remains red: 21/42 failures; worst arm-raise-150 stretch 7.20593, neck-turn 5.47595, hip-flex 2.74744. The hip failure improved from 4.43405 to 2.74744 after lower-leg/foot/toe groups stopped transferring into Hips. The first head-base collapse is resolved, but the head transition feather was too steep across the new intermediate rings and the shoulder window began exactly at the first measured point, leaving a .04/.61 Shoulder split. The next pass widens the shoulder window, softens Head weighting over the three bridge rings, broadens the pelvis lateral feather, and fixes three Ruff E501 line-length errors. No acceptance threshold changes.

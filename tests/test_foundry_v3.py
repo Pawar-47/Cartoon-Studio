@@ -399,12 +399,12 @@ def test_foundry_foot_weights_are_reassigned_to_foot_and_toes() -> None:
 
 def test_foundry_joint_masks_use_continuous_falloff() -> None:
     body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
-    assert "soft_window(shoulder_t, -.40, .25, .40)" in body
+    assert "soft_window(shoulder_t, -.80, .25, .40)" in body
     assert "radial_falloff(shoulder_distance, .10, .60)" in body
     assert "soft_window(elbow_t, -.12, .75, .25)" in body
     assert "soft_window(hip_t, -.18, .32, .12)" in body
     assert "soft_window(knee_t, -.15, .20, .22)" in body
-    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .06)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .08)" in body
     assert "midline_factor = _smoothstep(abs(vertex.co.x) / .04)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
     assert body.index(
@@ -479,7 +479,7 @@ def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     assert "soft_window(elbow_t, -.20, .20, .25)" in body
     assert "shoulder_keep = (" in body
     assert "destination = " in body
-    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .06)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .08)" in body
     assert "head_factor = head_lateral_factor * head_vertical_factor" in body
     assert "head_lateral_factor = 1.0 - _smoothstep" in body
     assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body
@@ -576,7 +576,7 @@ def test_foundry_leg_weights_leave_the_pelvis_midline_to_the_hips() -> None:
     assert "pelvis_upper_leg_groups = {" in source
     assert "for name in pelvis_upper_leg_groups:" in pelvis
     assert "soft_window(point.z, .78, 1.05, .20)" in pelvis
-    assert "radial_falloff(abs(point.x), .0, .13)" in pelvis
+    assert "radial_falloff(abs(point.x), .0, .24)" in pelvis
     assert "for name in left_leg_groups | right_leg_groups:" not in pelvis
 
 

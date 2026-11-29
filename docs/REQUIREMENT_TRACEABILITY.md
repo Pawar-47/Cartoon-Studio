@@ -349,3 +349,8 @@ CI #739, commit a6877c6ad235137e377566670d21d837d8b9011c, passed pure-Python tes
 ## 2026-11-29 — CI #740 traceability
 
 CI #740, commit 06a41f57a2baf7ec4a5b22f8892d258c64c1ab42, passed Blender geometry generation but failed the pose battery 21/42; centre-line and pivot gates passed. Worst neck-turn stretch 5.77573, hip flex 4.43405, arm-raise-150 3.65397. The pure-Python suite had one stale pelvis-mask assertion. Source review against correction brief Requirement A.3.1.5 found the pelvis midline loop transferred all leg groups (including LowerLeg/Foot/Toes) into Hips, and head_builder manually lofted rings instead of calling bmesh.ops.bridge_loops. This batch corrects both structural mismatches.
+
+
+## 2026-11-29 — CI #741 traceability
+
+CI #741 executed the BMesh head bridge without topology/runtime errors. Pose battery failed 21/42; centre-line and pivot gates passed. Worst: arm raise 150 7.20593; neck turn 5.47595; hip flex 2.74744. Restricting pelvis transfer to UpperLeg/UpperLegTwist improved hip flex from 4.43405 to 2.74744. The pure-Python job reported three Ruff E501 line-length errors only. Endpoint weights show the first head ring now transitions through intermediate rings, but the head factor and shoulder-root window still need smoothing. The next pass adjusts those envelopes and formatting only.

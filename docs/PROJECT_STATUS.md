@@ -198,3 +198,8 @@ The pure-Python suite passes; Blender pose acceptance remains red at 21/42. The 
 ## 2026-11-29 — CI #740 deformation status
 
 The head-base ring is now rigid enough to avoid the previous 24x collapse, but the remaining head/shoulder transition still stretches during arm raise. Hip-flex failure was traced to a correction-brief violation: the midline transfer included lower-leg, foot and toe groups. Neck influence was also using x-only distance and extending below the Chest-to-Neck region. The next batch uses a real BMesh neck/head bridge, upper-thigh-only pelvis transfer and 3D neck envelope. Batch 1 remains open; no visual acceptance is claimed.
+
+
+## 2026-11-29 — CI #741 deformation status
+
+The neck/head BMesh bridge is now running in Blender and no topology/runtime error was raised. Restricting pelvis transfer to upper-thigh groups materially improved hip flex, but the pose battery remains red. The remaining dominant failures are the head/shoulder transition and neck turn; the shoulder window and head transition still change too abruptly between adjacent bridge rings. The next correction widens those two influence feathers and the pelvis lateral feather while retaining the upper-thigh-only transfer. Female generation and owner visual acceptance remain pending.

@@ -65,3 +65,8 @@ Follow the correction brief's six batches in order. Batch 1 includes a user visu
 ## D-014 — Enforce the correction brief's bridge and pelvis group scope (2026-11-29)
 
 **Decision:** Implement the neck/head connection as a BMesh bridge between the resampled neck loop and grown head-profile loops, with interpolated transition rings. Restrict pelvis midline transfer to UpperLeg and UpperLegTwist; never transfer LowerLeg, Foot or Toes to Hips. Bound Neck influence using the 3D cross-section and the canonical Chest-to-Neck vertical span. Keep all pose and topology thresholds unchanged.
+
+
+## D-015 — Tune transition rings from measured CI #741 edges (2026-11-29)
+
+**Decision:** Keep the BMesh bridge and upper-thigh-only pelvis transfer, both validated in Blender. Widen the head influence transition over the interpolated bridge rings, widen the shoulder-root window so it does not start at zero on the measured edge, and soften the pelvis lateral falloff. Fix lint formatting only; do not relax pose thresholds.

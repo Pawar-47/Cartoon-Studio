@@ -207,3 +207,8 @@ Branch: feature/cartoon-character-foundry; main untouched. CI #739 pure-Python t
 ## Resume checkpoint — CI #740
 
 Branch: feature/cartoon-character-foundry; main untouched. CI #740 generated the new head base but still failed 21/42 poses; centre-line and pivot gates passed. The pure-Python suite failed one stale pelvis assertion. The latest code correction implements the correction brief's neck/head bridge with bmesh.ops.bridge_loops and transition rings, restricts pelvis transfer to upper-thigh groups, and uses a 3D Neck radial envelope with a Chest-to-Neck vertical range. Female output and owner visual acceptance remain pending.
+
+
+## Resume checkpoint — CI #741
+
+Branch: feature/cartoon-character-foundry; main untouched. BMesh neck/head bridge executed without topology errors. CI #741 pose battery failed 21/42; worst arm raise 150 7.20593, neck turn 5.47595, hip flex 2.74744. Centre-line and pivot gates pass. Upper-thigh-only pelvis transfer improved hip flex from 4.43405 to 2.74744. Pure-Python job failed only three Ruff E501 lines in radial Neck math. Next pass widens shoulder/head transition feathers and fixes formatting. Female output and owner visual acceptance remain pending.

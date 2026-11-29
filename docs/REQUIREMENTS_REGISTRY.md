@@ -377,3 +377,12 @@ These additions do not close Batch 1 until a real Blender-to-Godot run produces 
 - Pure-Python test: one stale assertion still expected the prior pelvis band; API/fallback behavior tests passed.
 - Correction-brief discrepancy found: pelvis midline was transferring LowerLeg/Foot/Toes to Hips; now restrict it to UpperLeg/UpperLegTwist only.
 - Head builder now follows the required neck-loop bridge construction with interpolated transition rings; female output and owner visual acceptance remain pending.
+
+
+### CI #741 follow-up
+
+- Blender topology/bridge generation: PASS; BMesh bridge loops executed, one connected body remained.
+- Pose battery: FAIL, 21/42; worst 7.20593 (arm raise 150), neck turn 5.47595, hip flex 2.74744. Centre-line and pivot gates pass.
+- Hip flex improved 4.43405 → 2.74744 after restricting pelvis transfer to upper-thigh groups.
+- Pure-Python job: Ruff only, three E501 line-length errors in the new radial Neck expression; fix formatting without changing behavior.
+- Head/shoulder transition and neck/limb pose gates remain open; no visual acceptance.

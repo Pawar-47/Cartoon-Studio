@@ -157,3 +157,11 @@ and all technical gates pass. Do not expand Batch 2 before approval.
 2. Re-run the full 42-pose battery after restricting pelvis midline transfer to UpperLeg and UpperLegTwist only.
 3. Measure neck turn/tilt after applying the 3D radial Neck envelope and Chest-to-Neck vertical bounds.
 4. Continue with male and female proof generation; do not request visual acceptance until all technical gates pass.
+
+
+## 2026-11-29 — Next actions after CI #741
+
+1. Smooth the head influence across the neck-to-head transition rings and keep the first head profile ring connected through the bridge.
+2. Widen the shoulder-root influence window to avoid a hard split across the upper shoulder edge.
+3. Continue restricting pelvis transfer to upper-thigh groups; tune only the lateral feather based on the measured hip edge.
+4. Fix Ruff line lengths, rerun CI once, then inspect the new pose endpoint map before further edits.
