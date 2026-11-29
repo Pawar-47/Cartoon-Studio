@@ -1,12 +1,12 @@
 {
   "object": "Body | continuous Skin-modifier surface",
-  "vertices": 3038,
-  "edges": 6076,
-  "faces": 3040,
+  "vertices": 3022,
+  "edges": 6044,
+  "faces": 3024,
   "island_count": 1,
   "islands": [
     {
-      "vertex_count": 3038,
+      "vertex_count": 3022,
       "bounds": {
         "min": [
           -0.8798739910125732,
@@ -28,7 +28,7 @@
   "zero_area_faces": 0,
   "zero_weight_vertices": 0,
   "max_influences": 4,
-  "triangle_count": 6072,
+  "triangle_count": 6040,
   "passed_body_connectivity": true,
   "vertices_over_four_influences": 0,
   "vertices_with_non_normalized_weights": 0,
@@ -37,38 +37,38 @@
   "cross_side_leg_violations": 0,
   "upper_body_leg_weight_violations": 0,
   "twist_weight_share_violations": 0,
-  "mirrored_vertex_pairs": 1464,
+  "mirrored_vertex_pairs": 1458,
   "vertices_without_mirror": 33,
-  "mirror_vertex_coverage_ratio": 0.963792,
+  "mirror_vertex_coverage_ratio": 0.964924,
   "mirror_weight_max_error": 3e-07,
   "bone_weight_coverage": {
     "Hips": {
       "weighted_vertices": 123,
-      "total_weight": 76.73758
+      "total_weight": 76.73736
     },
     "Spine": {
       "weighted_vertices": 165,
-      "total_weight": 17.64308
+      "total_weight": 17.63894
     },
     "Chest": {
-      "weighted_vertices": 393,
-      "total_weight": 175.72345
+      "weighted_vertices": 314,
+      "total_weight": 94.9885
     },
     "Neck": {
-      "weighted_vertices": 129,
-      "total_weight": 21.10065
+      "weighted_vertices": 41,
+      "total_weight": 6.74075
     },
     "Head": {
-      "weighted_vertices": 1169,
-      "total_weight": 1051.90417
+      "weighted_vertices": 1147,
+      "total_weight": 1076.27781
     },
     "LeftShoulder": {
-      "weighted_vertices": 206,
-      "total_weight": 24.82039
+      "weighted_vertices": 168,
+      "total_weight": 49.36537
     },
     "LeftUpperArm": {
-      "weighted_vertices": 119,
-      "total_weight": 50.34165
+      "weighted_vertices": 181,
+      "total_weight": 53.15981
     },
     "LeftLowerArm": {
       "weighted_vertices": 95,
@@ -79,12 +79,12 @@
       "total_weight": 570.71814
     },
     "RightShoulder": {
-      "weighted_vertices": 210,
-      "total_weight": 24.82577
+      "weighted_vertices": 171,
+      "total_weight": 49.37035
     },
     "RightUpperArm": {
-      "weighted_vertices": 119,
-      "total_weight": 50.34033
+      "weighted_vertices": 181,
+      "total_weight": 53.15819
     },
     "RightLowerArm": {
       "weighted_vertices": 95,
