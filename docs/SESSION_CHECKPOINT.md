@@ -41,3 +41,6 @@ Still unverified: Python test execution, Blender generation, actual mesh manifol
 
 
 Latest Batch 1 source additions: smoothstep fallback; finger-chain isolation; bilateral weight mirroring and actual mirrored-weight error; armature endpoint, hierarchy and bilateral symmetry metrics; 33 rendered pose cases; six-panel contact sheet. Tests are source assertions only and remain unexecuted. No Blender or Godot runtime is available in this session, and no Actions workflows have been recreated.
+
+
+The pose battery now measures elbow/wrist/knee cross-section retention at a 70% minimum against rest-pose radii. No measured results exist until the Blender runtime executes.

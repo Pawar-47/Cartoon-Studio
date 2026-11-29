@@ -322,3 +322,5 @@ No numeric integrity, pose, clearance, stretch or budget results are available y
 
 
 The Batch 1 review generator now includes the 33 pose-case renders and six-panel contact sheet. Weight cleanup applies smoothstep fallback, finger-chain isolation and bilateral mirrored-weight averaging; diagnostics measure actual mirrored vertex-group deltas. Armature diagnostics measure joint endpoint error, hierarchy mismatches and left/right bone symmetry. All remain unverified until Blender executes.
+
+The pose battery now samples elbow, wrist and knee cross-sections in the evaluated posed mesh and gates each measured ratio at 70% of the rest radius. Sampling uses adaptive plane tolerance and records rest radii; actual values remain unavailable until Blender executes.

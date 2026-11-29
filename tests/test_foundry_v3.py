@@ -194,3 +194,10 @@ def test_foundry_pose_battery_measures_elbow_wrist_and_knee_cross_sections() -> 
     assert '"LeftLowerLeg", "RightLowerLeg"' in source
     assert '"passed_cross_section_retention"' in source
     assert ">= .70" in source
+
+
+def test_foundry_pose_battery_enforces_cross_section_retention_floor() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "rest_joint_cross_section_radii" in source
+    assert "passed_cross_section_retention" in source
+    assert ">= .70" in source

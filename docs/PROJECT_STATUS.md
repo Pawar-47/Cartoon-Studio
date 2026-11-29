@@ -80,3 +80,8 @@ Added source implementation for a body pose battery, normalized-weight/finger-is
 ## 2026-11-29 — Batch 1 rig and review-pack extension
 
 Added finger-chain weight isolation, smoothstep distance fallback, mirrored weight averaging, actual mirrored-weight diagnostics, rig endpoint/hierarchy/symmetry diagnostics, all 33 pose-case renders and a six-panel contact sheet. The verifier now gates these measured rig/weight conditions. These are source changes only; no runtime results or generated images exist yet. Batch 1 remains open.
+
+
+## 2026-11-29 — Batch 1 cross-section measurement added
+
+The pose battery now measures elbow, wrist and knee cross-section radii for every pose and rejects any measured retention below 70% of rest. It records rest radii and per-pose retention. This is implemented in source but not yet executed in Blender; Batch 1 remains open.
