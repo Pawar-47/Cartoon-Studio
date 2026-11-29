@@ -89,6 +89,8 @@ def _pose_cases():
     add("left_wrist_flex_60", LeftHand=(60, 0, 0))
     add("left_wrist_extend_60", LeftHand=(-60, 0, 0))
     add("right_wrist_flex_60", RightHand=(-60, 0, 0))
+    add("left_wrist_ulnar_30", LeftHand=(0, 30, 0))
+    add("right_wrist_ulnar_30", RightHand=(0, -30, 0))
     add("left_forearm_twist_60", LeftLowerArmTwist=(0, 0, 60))
     add("right_forearm_twist_60", RightLowerArmTwist=(0, 0, -60))
     add("left_thigh_twist_60", LeftUpperLegTwist=(0, 0, 60))
@@ -99,6 +101,8 @@ def _pose_cases():
     add("spine_twist_30", Spine=(0, 0, 30))
     add("left_hip_flex_90", LeftUpperLeg=(90, 0, 0))
     add("right_hip_flex_90", RightUpperLeg=(-90, 0, 0))
+    add("left_hip_extension_20", LeftUpperLeg=(-20, 0, 0))
+    add("right_hip_extension_20", RightUpperLeg=(20, 0, 0))
     add("left_hip_abduction_40", LeftUpperLeg=(0, 0, 40))
     add("right_hip_abduction_40", RightUpperLeg=(0, 0, -40))
     add("left_knee_flex_120", LeftLowerLeg=(120, 0, 0))
@@ -108,12 +112,16 @@ def _pose_cases():
     add("left_toe_flex_40", LeftToes=(40, 0, 0))
     add("right_toe_flex_40", RightToes=(-40, 0, 0))
     for side, sign in (("Left", 1), ("Right", -1)):
-        for digit in ("Thumb", "Index", "Middle", "Ring", "Little"):
+        fist = {}
+        spread = {}
+        for digit_index, digit in enumerate(("Thumb", "Index", "Middle", "Ring", "Little")):
             for segment in ("Proximal", "Intermediate", "Distal"):
-                add(
-                    side.lower() + "_" + digit.lower() + "_fist",
-                    **{side + digit + segment: (70 * sign, 0, 0)},
-                )
+                fist[side + digit + segment] = (70 * sign, 0, 0)
+            spread[side + digit + "Proximal"] = (
+                0, 0, (digit_index - 2) * 12 * sign
+            )
+        add(side.lower() + "_fist", **fist)
+        add(side.lower() + "_finger_spread", **spread)
     return cases
 
 
@@ -176,6 +184,7 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
     return {
         "pose_count": len(results),
         "stretch_limit": stretch_limit,
+        "rotation_units": "degrees_in_local_XYZ_euler",
         "passed": all(row["passed_edge_stretch"] for row in results),
         "poses": results,
         "garment_clearance": "not_applicable_batch_1",
