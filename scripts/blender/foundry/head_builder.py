@@ -213,7 +213,7 @@ def attach_head(body, gender: str = "male"):
         # That edge is degenerate in the rest pose and reads as a huge stretch
         # ratio once the neck moves, so the cut loop is welded first.
         bmesh.ops.remove_doubles(
-            bm, verts=[vertex for edge in boundary for vertex in edge.verts],
+            bm, verts=list({vertex for edge in boundary for vertex in edge.verts}),
             dist=1e-4,
         )
         boundary = [edge for edge in bm.edges if edge.is_boundary]
