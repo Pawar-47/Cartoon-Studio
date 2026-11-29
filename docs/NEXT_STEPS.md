@@ -34,7 +34,7 @@ Batch 1: shared skeleton spec, continuous male/female body, v2 armature, surface
 
 Then proceed in order: Batch 2 head/face topology and grown features; Batch 3 body-derived kameez/shalwar/footwear and drape; Batch 4 Pakistani headwear/hair/facial hair/dupatta; Batch 5 expressions and Urdu visemes; Batch 6 modular export, performance/LOD and traceability closure. Do not skip a visual gate or mark a placeholder complete. Shared Blender services must remain reusable by every non-character asset domain.
 
-No CI workflow files are present after the user's cleanup. Do not recreate them without explicit authorization. The historical CI #630 log is unavailable; its failure cause remains unknown. Run the added pure-Python tests and syntax checks in an approved environment, then execute the existing Blender/Godot verification job when a runner is available. The generated review pack includes 33 pose renders and a six-panel contact sheet.
+No CI workflow files are present after the user's cleanup. Do not recreate them without explicit authorization. The historical CI #630 log is unavailable; its failure cause remains unknown. Run the added pure-Python tests and syntax checks in an approved environment, then execute the existing Blender/Godot verification job when a runner is available. The generated review pack includes 38 pose renders and a six-panel contact sheet.
 
 
 ## Immediate continuation — correction brief Batch 1

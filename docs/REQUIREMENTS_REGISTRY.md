@@ -334,6 +334,6 @@ These additions do not close Batch 1 until a real Blender-to-Godot run produces 
 
 | CHAR-V3-009 | Smoothstep fallback, finger-chain isolation, bilateral weight mirroring and measured symmetry | `foundry/body_builder.py`, `foundry/diagnostics.py` | Implemented in source; Blender execution pending |
 | CHAR-V3-010 | Armature joint endpoints, parent hierarchy and bilateral bone symmetry | `foundry/diagnostics.py:rig_integrity` | Implemented in source; Blender execution pending |
-| CHAR-V3-011 | 33 pose renders and six-panel contact sheet for male/female anatomy review | `asset_factory.py` | Implemented in source; render artifact pending |
+| CHAR-V3-011 | 38 pose renders and six-panel contact sheet for male/female anatomy review | `asset_factory.py` | Implemented in source; render artifact pending |
 
 | CHAR-V3-012 | Measure elbow/wrist/knee cross-section retention during every body pose; minimum 70% of rest radius | `foundry/diagnostics.py:_joint_cross_section_radius`, `run_pose_battery` | Implemented in source; Blender execution pending |
