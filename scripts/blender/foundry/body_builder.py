@@ -63,6 +63,47 @@ def _redistribute_joint_pair(weights, first, first_twist, second, second_twist, 
         weights.pop(second_twist, None)
 
 
+def _symmetrize_surface(body, tolerance: float = .05) -> int:
+    """Mirror matched surface vertices around X=0 without changing topology."""
+    tree = KDTree(len(body.data.vertices))
+    for vertex in body.data.vertices:
+        tree.insert(vertex.co, vertex.index)
+    tree.balance()
+    processed = set()
+    pairs = 0
+    for vertex in body.data.vertices:
+        if vertex.index in processed or abs(vertex.co.x) < 1e-5:
+            continue
+        target = Vector((-vertex.co.x, vertex.co.y, vertex.co.z))
+        _co, mirror_index, distance = tree.find(target)
+        if mirror_index == vertex.index or distance > tolerance:
+            continue
+        mirror_vertex = body.data.vertices[mirror_index]
+        reverse_target = Vector((
+            -mirror_vertex.co.x, mirror_vertex.co.y, mirror_vertex.co.z
+        ))
+        _reverse_co, reverse_index, reverse_distance = tree.find(reverse_target)
+        if (
+            reverse_index != vertex.index
+            or reverse_distance > tolerance
+            or mirror_index in processed
+        ):
+            continue
+        reflected = Vector((
+            -mirror_vertex.co.x, mirror_vertex.co.y, mirror_vertex.co.z
+        ))
+        midpoint = (vertex.co + reflected) * .5
+        vertex.co = midpoint
+        mirror_vertex.co = Vector((-midpoint.x, midpoint.y, midpoint.z))
+        processed.add(vertex.index)
+        processed.add(mirror_index)
+        pairs += 1
+    body.data.update()
+    body["cartoon_studio_geometry_mirror_pairs"] = pairs
+    body["cartoon_studio_geometry_mirror_tolerance"] = tolerance
+    return pairs
+
+
 def _create_skin_graph(gender: str):
     import bpy
 
@@ -108,6 +149,7 @@ def _create_skin_graph(gender: str):
     finally:
         cleanup_mesh.free()
 
+    _symmetrize_surface(body)
     for polygon in body.data.polygons:
         polygon.use_smooth = True
     return body
@@ -509,39 +551,85 @@ def _create_armature_and_weights(body):
                 )
 
     # Final anatomical envelope pass. Bone heat can paint nearby but unrelated
-    # surfaces (outer chest/neck, pelvis centre column) with limb/head groups.
-    # Re-project those weights onto the actual joint/segment envelopes before
-    # the final four-influence cap; removed influence is transferred, not lost.
+    # surfaces with limb/head groups. Use the exact grown-head profile as the
+    # head mask so the shoulder/neck correction never eats the face.
+    from .head_builder import HEAD_PROFILE
+
+    def head_half_width(z):
+        if z <= HEAD_PROFILE[0][0]:
+            return HEAD_PROFILE[0][1]
+        for lower, upper in zip(HEAD_PROFILE, HEAD_PROFILE[1:]):
+            if z <= upper[0]:
+                amount = (z - lower[0]) / (upper[0] - lower[0])
+                return lower[1] * (1.0 - amount) + upper[1] * amount
+        return HEAD_PROFILE[-1][1]
+
     gender = body.get("cartoon_studio_gender", "male")
     for index, vertex in enumerate(body.data.vertices):
         point = vertex.co
         values = smoothed[index]
 
-        # The grown head starts above the neck cut. Head weights below that cut
-        # are invalid; the lateral shoulder cap is not part of the neck.
+        # The head starts at the grown neck cut. Its vertical and lateral
+        # envelope comes from HEAD_PROFILE; all non-head influences fade into
+        # Head only where an actual head surface exists.
+        head_width = head_half_width(point.z)
+        head_lateral_factor = 1.0 - _smoothstep(
+            (abs(point.x) - head_width * 1.02) / max(head_width * .22, .02)
+        )
+        head_vertical_factor = _smoothstep((point.z - 2.02) / .18)
+        head_factor = head_lateral_factor * head_vertical_factor
         if point.z < 2.02:
             head_weight = values.pop("Head", 0.0)
             if head_weight > 1e-8:
                 values["Neck"] = values.get("Neck", 0.0) + head_weight
+        elif head_factor > 1e-8:
+            transferred_to_head = 0.0
+            for group_name, current in list(values.items()):
+                if group_name == "Head":
+                    continue
+                moved = current * head_factor
+                kept = current - moved
+                transferred_to_head += moved
+                if kept > 1e-8:
+                    values[group_name] = kept
+                else:
+                    values.pop(group_name, None)
+            if transferred_to_head > 1e-8:
+                values["Head"] = values.get("Head", 0.0) + transferred_to_head
+
+        head_current = values.get("Head", 0.0)
+        head_kept = head_current * head_lateral_factor
+        head_removed = head_current - head_kept
+        if head_kept > 1e-8:
+            values["Head"] = head_kept
+        else:
+            values.pop("Head", None)
+        if head_removed > 1e-8:
+            target = (
+                ("LeftShoulder" if point.x < 0 else "RightShoulder")
+                if abs(point.x) > .24 and point.z > 1.55
+                else "Chest" if point.z > 1.55 else "Spine"
+            )
+            values[target] = values.get(target, 0.0) + head_removed
+
         neck_radius = max(spec.RADII["Neck"][gender])
         lateral_neck_factor = 1.0 - _smoothstep(
             (abs(point.x) - neck_radius * 1.25) / (neck_radius * .75)
         )
-        for group_name in ("Neck", "Head"):
-            current = values.get(group_name, 0.0)
-            kept = current * lateral_neck_factor
-            removed = current - kept
-            if kept > 1e-8:
-                values[group_name] = kept
-            else:
-                values.pop(group_name, None)
-            if removed > 1e-8:
-                target = (
-                    ("LeftShoulder" if point.x < 0 else "RightShoulder")
-                    if abs(point.x) > .24 and point.z > 1.55
-                    else "Chest" if point.z > 1.55 else "Spine"
-                )
-                values[target] = values.get(target, 0.0) + removed
+        neck_current = values.get("Neck", 0.0)
+        neck_kept = neck_current * lateral_neck_factor
+        neck_removed = neck_current - neck_kept
+        if neck_kept > 1e-8:
+            values["Neck"] = neck_kept
+        else:
+            values.pop("Neck", None)
+        if neck_removed > 1e-8:
+            target = (
+                ("LeftShoulder" if point.x < 0 else "RightShoulder")
+                if abs(point.x) > .24 and point.z > 1.55
+                else "Chest" if point.z > 1.55 else "Spine"
+            )
+            values[target] = values.get(target, 0.0) + neck_removed
 
         for side in ("Left", "Right"):
             shoulder = Vector(spec.JOINTS[side + "Shoulder"])

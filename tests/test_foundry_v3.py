@@ -343,13 +343,41 @@ def test_foundry_twist_share_leg_side_and_finger_palm_blending() -> None:
         ROOT / "scripts" / "verify_blender_assets.py"
     ).read_text(encoding="utf-8")
     assert "twist_share = .35 * ramp" in body_builder
-    assert "target_hand_share = .12 + .30 * (1.0 - smooth_progress)" in body_builder
+    assert "target_hand_share = .15 + .70 * (1.0 - smooth_progress)" in body_builder
     assert "right_leg_groups" in body_builder and "left_leg_groups" in body_builder
     assert "spread = (index - 2.5) * 0.012 * -sign" in skeleton
     assert "cross_side_leg_violations" in diagnostics
     assert "twist_weight_share_violations" in diagnostics
     assert '"cross_side_leg_violations"' in verifier
     assert '"twist_weight_share_violations"' in verifier
+
+
+
+
+
+def test_foundry_surface_is_symmetrized_before_weight_generation() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "def _symmetrize_surface(body" in body
+    assert "_symmetrize_surface(body)" in body
+    assert "cartoon_studio_geometry_mirror_pairs" in body
+
+
+def test_foundry_head_weight_mask_uses_grown_head_profile() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "from .head_builder import HEAD_PROFILE" in body
+    assert "def head_half_width(z)" in body
+    assert "head_lateral_factor" in body
+    assert "head_vertical_factor" in body
+
+
+
+
+
+def test_joint_pivot_measurement_samples_just_inside_the_joint() -> None:
+    diagnostics = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "pose_bone.matrix.translation" in diagnostics
+    assert "bone_length * .08" in diagnostics
+    assert "coordinate - sample_center" in diagnostics
 
 
 def test_foundry_verifier_rejects_cross_side_leg_and_twist_share_violations() -> None:
