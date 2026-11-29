@@ -1,5 +1,6 @@
 # ruff: noqa
 import argparse, json, math, sys
+from array import array
 from pathlib import Path
 import bpy
 from mathutils import Vector
@@ -1554,10 +1555,74 @@ def main():
             review_files.append("review/" + view_name + ".png")
         camera.matrix_world = original_camera_matrix
         camera.data.lens = original_camera_lens
+        # Render the same pose cases used by the numeric battery so the owner
+        # can inspect deformation rather than relying on scalar diagnostics.
+        from foundry.diagnostics import _pose_cases
+        rig_object = bpy.data.objects.get(details.get("rig", ""))
+        pose_dir = review_dir / "poses"
+        pose_dir.mkdir(parents=True, exist_ok=True)
+        for case in _pose_cases():
+            for pose_bone in rig_object.pose.bones:
+                pose_bone.rotation_mode = "XYZ"
+                pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+            for bone_name, degrees in case["bones"].items():
+                pose_bone = rig_object.pose.bones.get(bone_name)
+                if pose_bone is not None:
+                    pose_bone.rotation_euler = tuple(math.radians(value) for value in degrees)
+            bpy.context.view_layer.update()
+            camera.location = (3.7, -8.5, 3.0)
+            camera.rotation_euler = (Vector((0, 0, 1.48)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+            camera.data.lens = 55
+            scene.render.resolution_x = 480
+            scene.render.resolution_y = 480
+            scene.render.filepath = str(pose_dir / (case["name"] + ".png"))
+            bpy.ops.render.render(write_still=True)
+            review_files.append("review/poses/" + case["name"] + ".png")
+        for pose_bone in rig_object.pose.bones:
+            pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+        bpy.context.view_layer.update()
+        camera.matrix_world = original_camera_matrix
+        camera.data.lens = original_camera_lens
+        scene.render.resolution_x = 900
+        scene.render.resolution_y = 900
+
+        # Build a six-panel contact sheet from the four turnarounds and hand/foot views.
+        contact_width, contact_height, tile_size = 1800, 1200, 600
+        contact_pixels = array("f", [0.0]) * (contact_width * contact_height * 4)
+        for image_index, view_name in enumerate((
+            "turnaround-front", "turnaround-side", "turnaround-back",
+            "turnaround-three-quarter", "hands-closeup", "feet-closeup",
+        )):
+            image = bpy.data.images.load(
+                str(review_dir / (view_name + ".png")), check_existing=False
+            )
+            image.scale(tile_size, tile_size)
+            tile_pixels = array("f", [0.0]) * (tile_size * tile_size * 4)
+            image.pixels.foreach_get(tile_pixels)
+            bpy.data.images.remove(image)
+            tile_x = (image_index % 3) * tile_size
+            tile_y = (image_index // 3) * tile_size
+            row_width = tile_size * 4
+            for row in range(tile_size):
+                destination = ((tile_y + row) * contact_width + tile_x) * 4
+                source = row * row_width
+                contact_pixels[destination:destination + row_width] = tile_pixels[source:source + row_width]
+        contact = bpy.data.images.new(
+            "Foundry v3 | anatomy review contact sheet",
+            width=contact_width, height=contact_height, alpha=False,
+        )
+        contact.pixels.foreach_set(contact_pixels)
+        contact.filepath_raw = str(review_dir / "contact-sheet.png")
+        contact.file_format = "PNG"
+        contact.save()
+        bpy.data.images.remove(contact)
+        review_files.append("review/contact-sheet.png")
         review_index = {
             "asset_id": a.asset_id,
             "generator_version": details.get("generator_version"),
             "views": review_files,
+            "pose_count": len(_pose_cases()),
+            "contact_sheet": "review/contact-sheet.png",
             "visual_acceptance": "pending_user_review",
         }
         (review_dir / "review-pack.json").write_text(

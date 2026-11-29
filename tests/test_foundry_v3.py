@@ -127,3 +127,12 @@ def test_foundry_fallback_uses_smoothstep_and_finger_weights_are_isolated() -> N
     assert "finger_segments = []" in source
     assert "side + \"Hand\"" in source
     assert "side + \"LowerArm\"" in source
+
+
+def test_blender_review_pack_renders_pose_cases_and_contact_sheet() -> None:
+    factory = (BLENDER_SCRIPTS / "asset_factory.py").read_text(encoding="utf-8")
+    assert "from foundry.diagnostics import _pose_cases" in factory
+    assert "for case in _pose_cases():" in factory
+    assert "review/poses/" in factory
+    assert "contact-sheet.png" in factory
+    assert "image.pixels.foreach_get(tile_pixels)" in factory
