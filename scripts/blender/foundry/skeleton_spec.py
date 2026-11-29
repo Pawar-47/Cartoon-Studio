@@ -206,7 +206,7 @@ for side in ("Left", "Right"):
         f"{side}UpperArm": {"male": (.105,.10), "female": (.093,.088)},
         f"{side}Elbow": {"male": (.083,.078), "female": (.074,.07)},
         f"{side}Wrist": {"male": (.055,.052), "female": (.048,.046)},
-        f"{side}Palm": {"male": (.10,.07), "female": (.088,.06)},
+        f"{side}Palm": {"male": (.115,.075), "female": (.10,.065)},
         f"{side}Knuckle1": {"male": (.026,.025), "female": (.023,.022)},
         f"{side}Knuckle2": {"male": (.026,.025), "female": (.023,.022)},
         f"{side}Knuckle3": {"male": (.026,.025), "female": (.023,.022)},

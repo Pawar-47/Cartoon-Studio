@@ -468,3 +468,9 @@ def test_foundry_joint_pivot_sampling_is_sector_balanced() -> None:
     assert "sector = int(((angle + math.pi) / (2.0 * math.pi)) * 8) % 8" in source
     assert '"rest_joint_pivot_offset_vectors":' in source
     assert '"rest_joint_pivot_sample_counts":' in source
+
+
+def test_foundry_palm_radius_preserves_manifold_knuckle_branches() -> None:
+    for side in ("Left", "Right"):
+        assert skeleton_spec.RADII[side + "Palm"]["male"] == (.115, .075)
+        assert skeleton_spec.RADII[side + "Palm"]["female"] == (.10, .065)
