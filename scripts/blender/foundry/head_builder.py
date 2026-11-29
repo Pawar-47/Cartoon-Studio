@@ -186,6 +186,11 @@ def attach_head(body, gender: str = "male"):
     try:
         bm.from_mesh(body.data)
         bm.verts.ensure_lookup_table()
+        # Weld the near-coincident vertices the bilateral symmetrizer leaves on
+        # the mirror seam. A 1e-5 edge through the neck cut later reads as a
+        # 150x stretch ratio in the pose battery while nothing deforms.
+        bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=2e-4)
+        bm.verts.ensure_lookup_table()
         # Cut only the neck tube. The plane is below the shoulder surface, but
         # the smoothed shoulder blend reaches close to it, and anything the cut
         # opened there arrived at the head bridge as a second boundary loop. The

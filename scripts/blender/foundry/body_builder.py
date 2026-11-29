@@ -454,6 +454,21 @@ def _create_skin_graph(gender: str):
     except RuntimeError as error:
         body["cartoon_studio_wrist_bridge_error"] = repr(error)
         print("FOUNDRY_WRIST_BRIDGE_FAILURE " + repr(error))
+    # The symmetrizer and the wrist bridge both leave near-coincident vertices
+    # on the mirror seam. Such an edge is 1e-5 long in the rest pose and then
+    # reads as a 150x stretch ratio in the pose battery although nothing is
+    # actually deforming, so the seam is welded before any weight is generated.
+    merge_mesh = bmesh.new()
+    try:
+        merge_mesh.from_mesh(body.data)
+        bmesh.ops.remove_doubles(
+            merge_mesh, verts=list(merge_mesh.verts), dist=2e-4,
+        )
+        merge_mesh.to_mesh(body.data)
+        body.data.update()
+    finally:
+        merge_mesh.free()
+
     # The symmetrizer keeps one half and mirrors it onto the other, so whatever
     # flap the first relaxation left now sits on both hips; one more short pass
     # over the pelvis socket takes it off both.

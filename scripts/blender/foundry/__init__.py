@@ -36,20 +36,24 @@ def build_character(recipe=None):
         "islands": 2,
         "material_slots": len(eyes.data.materials),
     }]
-    # Garments are body-derived and built last. A garment failure is recorded
-    # and printed; it never hides behind a passing character report.
-    garment_status = {"status": "not_attempted"}
+    # Garments are body-derived and built last. They are held back until the
+    # anatomy is accepted: a kameez over an unaccepted body hides the very
+    # shoulders, hands and hips that review has to judge, and the garment
+    # surface itself is not finished. The builders stay in garments.py and run
+    # as soon as a recipe asks for them.
+    garment_status = {"status": "deferred_until_anatomy_acceptance"}
     garments = []
-    try:
-        from .garments import build_garments
-        garments = build_garments(body, gender, armature)
-        garment_status = {
-            "status": "built",
-            "parts": [garment.name for garment in garments],
-        }
-    except Exception as error:
-        garment_status = {"status": "failed", "error": repr(error)}
-        print("FOUNDRY_GARMENT_FAILURE " + repr(error))
+    if recipe.get("garments"):
+        try:
+            from .garments import build_garments
+            garments = build_garments(body, gender, armature)
+            garment_status = {
+                "status": "built",
+                "parts": [garment.name for garment in garments],
+            }
+        except Exception as error:
+            garment_status = {"status": "failed", "error": repr(error)}
+            print("FOUNDRY_GARMENT_FAILURE " + repr(error))
     return {
         "generator_path": "blender_foundry_v3",
         "generator_version": GENERATOR_VERSION,

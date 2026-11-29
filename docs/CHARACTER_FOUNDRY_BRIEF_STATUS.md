@@ -249,3 +249,32 @@ then grown by pairing the two loops by index, which closes each band with exactl
 one quad per segment instead of searching edges for pairs, and face normals are
 recalculated after the apex fan. Head dimensions, landmarks, the six transition
 rings and the 0.05 feature amplitude limit are unchanged.
+
+
+
+## 2026-11-29 — First rendered pack after the surface correction
+
+The generated pack now exists for the corrected pipeline, and the owner's three
+named faults can be judged on it rather than on source alone.
+
+The body is one connected surface: `integrity.json` reports `island_count` 1 with
+3,312 faces, so the wrist bridge produced a single skin. The pack also reduces
+the anatomy to what the garments allow: the kameez and shalwar built in Batch 3
+cover the shoulders, hands, hips and knees completely, and their own surface is
+not finished. Garments are therefore deferred (`garment_status` =
+`deferred_until_anatomy_acceptance`) until the anatomy is accepted; the builders
+stay in `garments.py` and run when a recipe sets `garments`.
+
+The pose battery reports T-pose 150.63x, arm raise 150 299.24x and elbow flex
+120 68.13x, which reads as catastrophic but is not a deformation measurement:
+the failing edge has a rest length of 1.28e-5 at the neck seam and the two
+endpoints carry nearly the same weights. The bilateral symmetrizer leaves
+near-coincident vertices on the mirror seam, subdivision and the head bridge keep
+one of those 1e-5 edges, and any weight difference across it divides by that
+rest length. The body and the head surface are welded at 2e-4 before weights are
+generated, which removes those degenerate edges; the real deformation numbers
+have to be re-measured after that weld.
+
+The face render also framed one eyeball, not the face: the face cameras sat 1.0
+and 1.35 units from the head with an 85 mm lens, which covers about 0.2 units.
+They now sit 2.05 units away at 75 mm, so the whole head is in frame.
