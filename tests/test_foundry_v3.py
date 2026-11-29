@@ -385,7 +385,11 @@ def test_foundry_joint_weight_cleanup_redistributes_shoulder_hip_elbow_and_knee(
     assert 'side + "UpperLeg"' in source
     assert 'side + "LowerArm"' in source
     assert 'side + "LowerLeg"' in source
-    assert 'if vertex.co.z > .78 and abs(vertex.co.x) < .12' in source
+    assert (
+        'for side, leg_group_names in (("Left", left_leg_groups), ("Right", right_leg_groups))'
+        in source
+    )
+    assert 'leg_factor = _smoothstep((hip_z + .12 - vertex.co.z) / .28)' in source
 
 
 def test_foundry_pose_battery_measures_volume_with_bmesh() -> None:
@@ -419,10 +423,9 @@ def test_foundry_joint_pivot_uses_canonical_skeleton_head() -> None:
     assert "joint_world = armature.matrix_world @ Vector(spec.JOINTS[head_key])" in source
 
 
-
 def test_foundry_leg_weights_leave_the_pelvis_midline_to_the_hips() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
-    assert "for side, side_leg_groups in (" in source
+    assert "for group in leg_group_names:" in source
     assert 'groups[name].add([index], weight, "REPLACE")' in source
     assert "midline = _smoothstep((vertex.co.z - .78) / .20)" in source
 
@@ -441,3 +444,10 @@ def test_ci_publishes_the_generated_review_pack_into_the_repository() -> None:
     ):
         assert name in script
     assert '("character", "male"), ("character-female", "female")' in script
+
+
+def test_foundry_verifier_rejects_upper_body_leg_weight_leakage() -> None:
+    diagnostics = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    verifier = (ROOT / "scripts" / "verify_blender_assets.py").read_text(encoding="utf-8")
+    assert '"upper_body_leg_weight_violations"' in diagnostics
+    assert '"upper_body_leg_weight_violations"' in verifier
