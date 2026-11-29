@@ -47,6 +47,8 @@ The original CI #630 log was unavailable after cleanup, so the historical Blende
 The branch has no GitHub Actions workflow files after the requested storage cleanup. Do not recreate workflows. CI #630 raw logs are unavailable, so its failure cause remains unknown. The new tests and Blender-specific code have not been executed in this session.
 
 
-## Mandatory Gate 0 — BLOCKED
+## Mandatory Gate 0 — reproduced; Batch 1 proof in progress
 
-The original CI #630 raw logs were removed during the requested cleanup. The exact historical Blender/Godot workflow was recovered from repository history and temporarily restored on the feature branch. A fresh run reproduced a Blender API incompatibility (`MeshEdge.is_manifold`); after that fix, the next run reached body-integrity gates and reported two isolated vertices, 28 finger-weight violations and 104 vertices without a mirrored counterpart. The code now addresses those measured issues and adds twist, pivot and centre-line checks. Gate 0 remains open until the next current-source Blender/Godot round-trip passes.
+The original CI #630 raw logs were removed during the requested cleanup. The historical Blender/Godot workflow was recovered from repository history and temporarily restored on the feature branch. Run #678 reproduced the unsupported Blender API use. The next run advanced to body connectivity/weight integrity and exposed the two loose vertices, finger-weight leakage and mirrored-pair threshold issue. Those findings have source fixes, with additional twist, pivot and centre-line measurements now added.
+
+A later browser job failed for an independent environment reason: it ran on Windows without Blender installed. Browser acceptance has been moved into the Linux job that already downloads Blender 4.5.17 and Godot 4.7.2, and will reuse those exact executables. One current-source full run must now prove the body, rig, browser workflow and Blender-to-Godot round-trip. No Batch 2 work starts until Batch 1 has passed and the user has visually accepted the actual Blender review pack.
