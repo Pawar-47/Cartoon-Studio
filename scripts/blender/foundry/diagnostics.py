@@ -194,9 +194,9 @@ def _pose_cases():
             ("Thumb", "Index", "Middle", "Ring", "Little")
         ):
             for segment, degrees in (
-                ("Proximal", 45),
-                ("Intermediate", 55),
-                ("Distal", 45),
+                ("Proximal", 30),
+                ("Intermediate", 40),
+                ("Distal", 30),
             ):
                 # Positive X curls a downward finger toward the rear-facing palm (+Y).
                 fist[side + digit + segment] = ((1, 0, 0), degrees)

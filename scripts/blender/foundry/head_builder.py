@@ -16,14 +16,14 @@ import math
 
 # Chin and crown bound the head height. The body is cut just below the chin so
 # the first grown ring reads as jaw rather than as the top of a cone.
-CHIN_Z = 2.06
-CROWN_Z = 3.09
-NECK_CUT_Z = 2.04
+CHIN_Z = 2.02
+CROWN_Z = 3.05
+NECK_CUT_Z = 1.98
 HEAD_HEIGHT = CROWN_Z - CHIN_Z
 # The neck cut loop is subdivided up to this many segments so the face surface
 # has enough resolution for a nose, lips and eyelids.
 HEAD_SEGMENT_TARGET = 72
-HEAD_BRIDGE_FRACTIONS = (1.0 / 3.0, 2.0 / 3.0, 1.0)
+HEAD_BRIDGE_FRACTIONS = (1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, 4.0 / 6.0, 5.0 / 6.0, 1.0)
 
 # Landmarks as fractions of head height from chin (0) to crown (1); correction
 # brief section 4.1.
@@ -46,20 +46,20 @@ def landmark_z(name: str) -> float:
 # The face is flatter than the skull, so the front depth is consistently
 # smaller than the back depth and the whole head sits forward of the neck.
 HEAD_PROFILE = (
-    (2.08, .175, .130, .175, -.045),
-    (2.14, .215, .150, .205, -.050),
-    (2.21, .255, .175, .225, -.048),
-    (2.29, .295, .205, .240, -.040),
-    (2.37, .322, .235, .252, -.032),
-    (2.45, .342, .262, .262, -.024),
-    (2.54, .355, .268, .285, -.016),
-    (2.64, .360, .270, .300, -.010),
-    (2.74, .352, .264, .300, -.006),
-    (2.84, .335, .250, .295, .0),
-    (2.94, .300, .225, .270, .0),
-    (3.02, .245, .185, .225, .0),
-    (3.06, .160, .125, .155, .0),
-    (3.085, .070, .055, .065, .0),
+    (2.04, .175, .130, .175, -.045),
+    (2.10, .215, .150, .205, -.050),
+    (2.17, .255, .175, .225, -.048),
+    (2.25, .295, .205, .240, -.040),
+    (2.33, .322, .235, .252, -.032),
+    (2.41, .342, .262, .262, -.024),
+    (2.50, .355, .268, .285, -.016),
+    (2.60, .360, .270, .300, -.010),
+    (2.70, .352, .264, .300, -.006),
+    (2.80, .335, .250, .295, .0),
+    (2.90, .300, .225, .270, .0),
+    (2.98, .245, .185, .225, .0),
+    (3.02, .160, .125, .155, .0),
+    (3.045, .070, .055, .065, .0),
 )
 
 EYE_RADIUS = {"male": .050, "female": .048}
