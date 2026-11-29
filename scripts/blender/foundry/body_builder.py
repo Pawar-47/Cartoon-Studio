@@ -1,7 +1,6 @@
 """Blender implementation for the shared body-first character skin."""
 from __future__ import annotations
 
-import math
 from mathutils import Vector
 from mathutils.kdtree import KDTree
 
@@ -162,8 +161,19 @@ def _create_armature_and_weights(body):
     # influence the palm but must not leak weights into one another.
     finger_segments = []
     for bone_name, head_key, tail_key, _parent, _deform in spec.BONES:
-        side = "Left" if bone_name.startswith("Left") else "Right" if bone_name.startswith("Right") else None
-        digit = next((token for token in ("Thumb", "Index", "Middle", "Ring", "Little") if token in bone_name), None)
+        side = (
+            "Left" if bone_name.startswith("Left")
+            else "Right" if bone_name.startswith("Right")
+            else None
+        )
+        digit = next(
+            (
+                token
+                for token in ("Thumb", "Index", "Middle", "Ring", "Little")
+                if token in bone_name
+            ),
+            None,
+        )
         if side and digit:
             finger_segments.append((
                 side, digit, bone_name,
