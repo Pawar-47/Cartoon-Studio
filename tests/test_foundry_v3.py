@@ -398,11 +398,23 @@ def test_foundry_arm_weights_are_limited_to_their_actual_segments() -> None:
     assert "elif lower_t < .88" in body
 
 
-def test_foundry_neck_shoulder_weights_are_smoothed_locally() -> None:
+def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
-    assert "transition_groups =" in body
-    assert "for _pass in range(2)" in body
-    assert "1.90 <= vertex.co.z <= 2.10" in body
+    assert "def smooth_weight_transition(" in body
+    assert '"Head"' in body
+    assert 'spec.JOINTS[side + "Elbow"]' in body
+    assert 'spec.JOINTS[side + "Wrist"]' in body
+    assert 'spec.JOINTS[side + "Hip"]' in body
+    assert 'spec.JOINTS[side + "Knee"]' in body
+    assert 'spec.JOINTS[side + "Ankle"]' in body
+
+
+def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "cross_digit_vertices" in body
+    assert "finger_boundary_vertices" in body
+    assert "transfer_digit_weights_to_hand(index, 1.0)" in body
+    assert "transfer_digit_weights_to_hand(index, .65)" in body
 
 
 def test_foundry_verifier_rejects_cross_side_leg_and_twist_share_violations() -> None:

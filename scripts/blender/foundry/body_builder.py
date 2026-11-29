@@ -394,8 +394,6 @@ def _create_armature_and_weights(body):
                 name: value for name, value in digit_values.items()
                 if value > 1e-8
             }
-            progress = (segment_index + segment_t) / 3.0
-            smooth_progress = progress * progress * (3.0 - 2.0 * progress)
             target_hand_share = (0.55, 0.12, 0.02)[segment_index]
             hand_share = max(values.get(hand_name, 0.0), target_hand_share)
             lower_share = min(values.get(lower_name, 0.0), .08)
@@ -755,48 +753,134 @@ def _create_armature_and_weights(body):
             values = {"Hips": 1.0}
         smoothed[index] = values
 
-    # Smooth only the connected neck/shoulder transition ring. This avoids
-    # discontinuous skinning at the head-to-neck and neck-to-shoulder junction
-    # without blurring the fingers, limbs or face.
-    transition_groups = (
-        "Neck", "Chest", "Spine", "LeftShoulder", "RightShoulder",
-    )
-    adjacency = [[] for _vertex in body.data.vertices]
-    for edge in body.data.edges:
-        a, b = edge.vertices
-        adjacency[a].append(b)
-        adjacency[b].append(a)
-    for _pass in range(2):
-        source = [dict(weights) for weights in smoothed]
-        for index, vertex in enumerate(body.data.vertices):
-            if not (1.90 <= vertex.co.z <= 2.10 and abs(vertex.co.x) <= .32):
+    # Smooth joint transitions over the actual connected mesh graph. The
+    # measured pose battery exposed abrupt weight cliffs at shoulder, elbow,
+    # wrist, hip, knee and ankle edges; preserve each vertex's local influence
+    # total while blending only the anatomically adjacent groups.
+    def smooth_weight_transition(group_names, center, radius, passes=2, blend=.35):
+        group_names = tuple(group_names)
+        center = Vector(center)
+        for _pass in range(passes):
+            source = [dict(weights) for weights in smoothed]
+            for index, vertex in enumerate(body.data.vertices):
+                if (vertex.co - center).length > radius:
+                    continue
+                adjacent = neighbours[index]
+                if not adjacent:
+                    continue
+                own_total = sum(
+                    source[index].get(name, 0.0) for name in group_names
+                )
+                if own_total <= 1e-8:
+                    continue
+                neighbour_average = {
+                    name: sum(source[n].get(name, 0.0) for n in adjacent)
+                    / len(adjacent)
+                    for name in group_names
+                }
+                mixed = {
+                    name: (
+                        (1.0 - blend) * source[index].get(name, 0.0)
+                        + blend * neighbour_average[name]
+                    )
+                    for name in group_names
+                }
+                mixed_total = sum(mixed.values())
+                if mixed_total <= 1e-8:
+                    continue
+                values = dict(source[index])
+                for name in group_names:
+                    value = mixed[name] * own_total / mixed_total
+                    if value > 1e-8:
+                        values[name] = value
+                    else:
+                        values.pop(name, None)
+                smoothed[index] = values
+
+    for side in ("Left", "Right"):
+        smooth_weight_transition(
+            (
+                "Spine", "Chest", "Neck", "Head",
+                side + "Shoulder", side + "UpperArm", side + "UpperArmTwist",
+            ),
+            spec.JOINTS[side + "Shoulder"], .42,
+        )
+        smooth_weight_transition(
+            (
+                side + "UpperArm", side + "UpperArmTwist",
+                side + "LowerArm", side + "LowerArmTwist",
+            ),
+            spec.JOINTS[side + "Elbow"], .25,
+        )
+        smooth_weight_transition(
+            (side + "LowerArm", side + "LowerArmTwist", side + "Hand"),
+            spec.JOINTS[side + "Wrist"], .18,
+        )
+        smooth_weight_transition(
+            ("Hips", "Spine", side + "UpperLeg", side + "UpperLegTwist"),
+            spec.JOINTS[side + "Hip"], .27,
+        )
+        smooth_weight_transition(
+            (
+                side + "UpperLeg", side + "UpperLegTwist",
+                side + "LowerLeg",
+            ),
+            spec.JOINTS[side + "Knee"], .22,
+        )
+        smooth_weight_transition(
+            (side + "LowerLeg", side + "Foot", side + "Toes"),
+            spec.JOINTS[side + "Ankle"], .20,
+        )
+
+    # Finger webbing is shared hand surface. The edge diagnostics found
+    # adjacent vertices assigned to different digit chains, and abrupt
+    # finger-to-palm boundaries. Keep those webbing edges on the Hand group.
+    digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
+
+    def vertex_digits(weights):
+        return {
+            token
+            for name, weight in weights.items()
+            if name in digit_bones and weight > .02
+            for token in digit_tokens
+            if token in name
+        }
+
+    cross_digit_vertices = set()
+    finger_boundary_vertices = set()
+    for index, adjacent in enumerate(neighbours):
+        own_digits = vertex_digits(smoothed[index])
+        if not own_digits:
+            continue
+        for other in adjacent:
+            other_digits = vertex_digits(smoothed[other])
+            if other_digits and other_digits != own_digits:
+                cross_digit_vertices.update((index, other))
+            elif not other_digits:
+                finger_boundary_vertices.add(index)
+
+    def transfer_digit_weights_to_hand(index, fraction):
+        values = smoothed[index]
+        for side in ("Left", "Right"):
+            digit_names = [
+                name for name in digit_bones
+                if name.startswith(side) and values.get(name, 0.0) > 1e-8
+            ]
+            moved = sum(values[name] * fraction for name in digit_names)
+            if moved <= 1e-8:
                 continue
-            neighbours = adjacency[index]
-            if not neighbours:
-                continue
-            own_total = sum(source[index].get(name, 0.0) for name in transition_groups)
-            if own_total <= 1e-8:
-                continue
-            neighbour_average = {
-                name: sum(source[n].get(name, 0.0) for n in neighbours) / len(neighbours)
-                for name in transition_groups
-            }
-            mixed = {
-                name: .65 * source[index].get(name, 0.0)
-                + .35 * neighbour_average[name]
-                for name in transition_groups
-            }
-            mixed_total = sum(mixed.values())
-            if mixed_total <= 1e-8:
-                continue
-            values = dict(source[index])
-            for name in transition_groups:
-                value = mixed[name] * own_total / mixed_total
-                if value > 1e-8:
-                    values[name] = value
+            for name in digit_names:
+                kept = values[name] * (1.0 - fraction)
+                if kept > 1e-8:
+                    values[name] = kept
                 else:
                     values.pop(name, None)
-            smoothed[index] = values
+            values[side + "Hand"] = values.get(side + "Hand", 0.0) + moved
+
+    for index in cross_digit_vertices:
+        transfer_digit_weights_to_hand(index, 1.0)
+    for index in finger_boundary_vertices - cross_digit_vertices:
+        transfer_digit_weights_to_hand(index, .65)
 
     # Reapply the glTF influence cap and normalization after joint redistribution.
     for index, weights in enumerate(smoothed):
