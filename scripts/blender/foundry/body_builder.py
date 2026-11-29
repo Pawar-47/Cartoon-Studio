@@ -349,8 +349,53 @@ def _bridge_wrist_hands(body) -> int:
             palm_loop = closest_loop(palm, .22, hand_component)
             if not arm_loop or not palm_loop or len(arm_loop) != len(palm_loop):
                 raise RuntimeError(f"{side} wrist loop resampling failed")
-            bmesh.ops.bridge_loops(bm, edges=arm_loop + palm_loop)
-            bridge_counts[side] = len(arm_loop)
+            # Join the hand to the forearm by welding the two wrist loops
+            # instead of bridging them with one band of quads. The band read as
+            # a torn strip and as a second bone beside the forearm in the review
+            # pack; a weld leaves only the wrist crease.
+            def ordered_loop_vertices(loop_edges):
+                vertices = []
+                for loop_edge in loop_edges:
+                    for vertex in loop_edge.verts:
+                        if vertex not in vertices:
+                            vertices.append(vertex)
+                centre = sum(
+                    (vertex.co for vertex in vertices), Vector()
+                ) / len(vertices)
+                direction = (palm - wrist).normalized()
+                first = direction.cross(Vector((0.0, 1.0, 0.0)))
+                if first.length < 1e-6:
+                    first = direction.cross(Vector((1.0, 0.0, 0.0)))
+                first.normalize()
+                second = direction.cross(first).normalized()
+                vertices.sort(key=lambda vertex: math.atan2(
+                    (vertex.co - centre).dot(second),
+                    (vertex.co - centre).dot(first),
+                ))
+                return vertices
+
+            arm_vertices = ordered_loop_vertices(arm_loop)
+            palm_vertices = ordered_loop_vertices(palm_loop)
+            if len(arm_vertices) != len(palm_vertices):
+                raise RuntimeError(f"{side} wrist loop pairing failed")
+            # Both loops are in angular order, so the pairing only needs the
+            # rotation offset that puts the nearest palm vertex under each arm
+            # vertex; otherwise the weld would twist the wrist.
+            best_offset = min(
+                range(len(palm_vertices)),
+                key=lambda offset: sum(
+                    (arm_vertices[index].co
+                     - palm_vertices[(index + offset) % len(palm_vertices)].co).length
+                    for index in range(len(arm_vertices))
+                ),
+            )
+            for index, arm_vertex in enumerate(arm_vertices):
+                palm_vertex = palm_vertices[(index + best_offset) % len(palm_vertices)]
+                palm_vertex.co = arm_vertex.co.copy()
+            bmesh.ops.remove_doubles(
+                bm, verts=arm_vertices + palm_vertices, dist=1e-4,
+            )
+            bridge_counts[side] = len(arm_vertices)
             bm.normal_update()
 
         bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))

@@ -823,7 +823,7 @@ def test_foundry_fist_curl_is_limited_to_100_degrees_total() -> None:
 def test_foundry_wrist_hand_surface_uses_bmesh_bridge_loops() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
     assert "def _bridge_wrist_hands(body)" in source
-    assert "bmesh.ops.bridge_loops(bm, edges=arm_loop + palm_loop)" in source
+    assert "palm_vertex.co = arm_vertex.co.copy()" in source
     assert "_bridge_wrist_hands(body)" in source
 
 
@@ -839,7 +839,7 @@ def test_foundry_wrist_bridge_selects_distinct_axial_caps() -> None:
     assert "body_component = max(components, key=len)" in source
     assert "hand_component = closest_component(palm, hand_candidates)" in source
     assert "def cap_patch(component, point, axis)" in source
-    assert "bmesh.ops.bridge_loops(bm, edges=arm_loop + palm_loop)" in source
+    assert "palm_vertex.co = arm_vertex.co.copy()" in source
 
 
 def test_foundry_wrist_bridge_reuses_existing_boundary_loops_before_cap_removal() -> None:
