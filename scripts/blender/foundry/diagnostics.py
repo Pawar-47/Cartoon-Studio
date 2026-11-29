@@ -180,8 +180,10 @@ def _joint_cross_section_radius(body, armature, coordinates, bone_name, toleranc
 
 def run_pose_battery(body, armature, stretch_limit=1.8):
     """Measure deformation of the current body-only rig; garment metrics wait for Batch 3."""
-    import bpy
     import math
+
+    import bpy
+
     rest_coordinates = [vertex.co.copy() for vertex in body.data.vertices]
     rest_edges = [tuple(edge.vertices) for edge in body.data.edges]
     rest_lengths = [(rest_coordinates[a] - rest_coordinates[b]).length for a, b in rest_edges]
@@ -313,8 +315,8 @@ def weight_integrity(obj):
     max_sum_error = 0.0
     max_influences = 0
     digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
-    from mathutils.kdtree import KDTree
     from mathutils import Vector
+    from mathutils.kdtree import KDTree
     mirror_tree = KDTree(len(obj.data.vertices))
     for vertex in obj.data.vertices:
         mirror_tree.insert(vertex.co, vertex.index)
@@ -391,6 +393,7 @@ def weight_integrity(obj):
 def rig_integrity(armature, endpoint_tolerance=1e-4, symmetry_tolerance=.02):
     """Check the generated armature against the same joint table as the body."""
     from mathutils import Vector
+
     from . import skeleton_spec as spec
     missing = []
     hierarchy_errors = []
