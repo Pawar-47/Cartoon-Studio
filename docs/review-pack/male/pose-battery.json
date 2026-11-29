@@ -15,16 +15,16 @@
         0.8
       ],
       "sample_offsets": [
-        0.0021139382208252466,
-        0.0025980644427073393,
-        0.010902724785269793
+        0.002113938220813188,
+        0.002598064442697528,
+        0.010902665891277112
       ],
       "sample_counts": [
         7,
         7,
         8
       ],
-      "max_centerline_offset": 0.010902724785269793
+      "max_centerline_offset": 0.010902665891277112
     },
     "LeftLowerArm": {
       "sample_fractions": [
@@ -33,7 +33,7 @@
         0.8
       ],
       "sample_offsets": [
-        0.007454421610100914,
+        0.007454421610080436,
         0.00768074532262316,
         0.012922733939630239
       ],
@@ -51,16 +51,16 @@
         0.8
       ],
       "sample_offsets": [
-        0.0021139382208252466,
-        0.0025980644427073393,
-        0.010902724785269793
+        0.002113938220813188,
+        0.002598064442697528,
+        0.010902665891277112
       ],
       "sample_counts": [
         7,
         7,
         8
       ],
-      "max_centerline_offset": 0.010902724785269793
+      "max_centerline_offset": 0.010902665891277112
     },
     "RightLowerArm": {
       "sample_fractions": [
@@ -69,7 +69,7 @@
         0.8
       ],
       "sample_offsets": [
-        0.007454421610100914,
+        0.007454421610080436,
         0.00768074532262316,
         0.01292279145709476
       ],
@@ -276,38 +276,41 @@
   "poses": [
     {
       "name": "rest_a_pose",
-      "max_edge_stretch_ratio": 1.0,
+      "max_edge_stretch_ratio": 1.00001,
       "min_edge_length_ratio": 1.0,
       "worst_edge": {
-        "edge_index": 3809,
+        "edge_index": 3726,
         "vertices": [
-          1868,
-          1940
+          495,
+          1868
         ],
-        "rest_length": 0.2262823,
-        "current_length": 0.2262823,
-        "stretch_ratio": 1.0,
+        "rest_length": 0.0124773,
+        "current_length": 0.0124774,
+        "stretch_ratio": 1.00001,
         "vertex_weights": [
           {
-            "LeftShoulder": 0.59313,
-            "Neck": 0.24057,
-            "Chest": 0.14724,
-            "LeftUpperArm": 0.01907
+            "LeftShoulder": 0.61312,
+            "Chest": 0.20303,
+            "LeftUpperArm": 0.17799,
+            "Spine": 0.00586
           },
           {
-            "Head": 1.0
+            "LeftShoulder": 0.49496,
+            "Chest": 0.37889,
+            "LeftUpperArm": 0.12432,
+            "Spine": 0.00183
           }
         ],
         "vertex_coordinates": [
           [
+            -0.398677,
+            0.0,
+            1.972794
+          ],
+          [
             -0.388491,
             0.0,
             1.98
-          ],
-          [
-            -0.175,
-            -0.045006,
-            2.039998
           ]
         ]
       },
@@ -327,62 +330,62 @@
     },
     {
       "name": "t_pose",
-      "max_edge_stretch_ratio": 2.81988,
-      "min_edge_length_ratio": 0.35462,
+      "max_edge_stretch_ratio": 2.86729,
+      "min_edge_length_ratio": 0.34876,
       "worst_edge": {
-        "edge_index": 3727,
+        "edge_index": 1199,
         "vertices": [
-          514,
-          1869
+          1060,
+          45
         ],
-        "rest_length": 0.0124773,
-        "current_length": 0.0044248,
-        "stretch_ratio": 2.81988,
+        "rest_length": 0.0288013,
+        "current_length": 0.0100448,
+        "stretch_ratio": 2.86729,
         "vertex_weights": [
           {
-            "RightShoulder": 0.72317,
-            "Chest": 0.1468,
-            "Neck": 0.07069,
-            "RightUpperArm": 0.05934
+            "LeftHand": 0.98822,
+            "Spine": 0.01004,
+            "LeftLowerArm": 0.0012,
+            "LeftLowerArmTwist": 0.00054
           },
           {
-            "RightShoulder": 0.59313,
-            "Neck": 0.24057,
-            "Chest": 0.14724,
-            "RightUpperArm": 0.01907
+            "LeftHand": 0.92445,
+            "Spine": 0.0374,
+            "LeftLowerArm": 0.02575,
+            "LeftLowerArmTwist": 0.0124
           }
         ],
         "vertex_coordinates": [
           [
-            0.398677,
-            0.0,
-            1.972794
+            -0.644703,
+            -0.051393,
+            0.919565
           ],
           [
-            0.388491,
-            0.0,
-            1.98
+            -0.666859,
+            -0.049062,
+            0.937818
           ]
         ]
       },
-      "surface_area_ratio": 1.01503,
-      "volume_ratio": 1.01896,
+      "surface_area_ratio": 1.01215,
+      "volume_ratio": 1.01059,
       "passed_edge_stretch": false,
       "cross_section_retention": {
-        "LeftLowerArm": 0.97446,
-        "RightLowerArm": 0.97446,
+        "LeftLowerArm": 0.99166,
+        "RightLowerArm": 0.99166,
         "LeftHand": 0.98779,
         "RightHand": 0.98779,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
       },
-      "min_cross_section_retention": 0.97446,
+      "min_cross_section_retention": 0.98779,
       "passed_cross_section_retention": true
     },
     {
       "name": "left_arm_raise_90",
-      "max_edge_stretch_ratio": 3.23761,
-      "min_edge_length_ratio": 0.3164,
+      "max_edge_stretch_ratio": 3.02161,
+      "min_edge_length_ratio": 0.49747,
       "worst_edge": {
         "edge_index": 2027,
         "vertices": [
@@ -390,20 +393,20 @@
           1433
         ],
         "rest_length": 0.0306448,
-        "current_length": 0.0992161,
-        "stretch_ratio": 3.23761,
+        "current_length": 0.0925968,
+        "stretch_ratio": 3.02161,
         "vertex_weights": [
           {
-            "LeftHand": 0.77662,
-            "LeftLowerArm": 0.13642,
-            "LeftLowerArmTwist": 0.06756,
-            "Spine": 0.01939
+            "LeftHand": 0.77844,
+            "LeftLowerArm": 0.13654,
+            "LeftLowerArmTwist": 0.06617,
+            "Spine": 0.01885
           },
           {
-            "LeftHand": 0.87387,
-            "Spine": 0.08181,
-            "LeftLowerArm": 0.02947,
-            "LeftLowerArmTwist": 0.01484
+            "LeftHand": 0.84028,
+            "Spine": 0.07636,
+            "LeftLowerArm": 0.05567,
+            "LeftLowerArmTwist": 0.02769
           }
         ],
         "vertex_coordinates": [
@@ -419,78 +422,78 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.01538,
-      "volume_ratio": 1.01899,
+      "surface_area_ratio": 1.0129,
+      "volume_ratio": 1.01269,
       "passed_edge_stretch": false,
       "cross_section_retention": {
-        "LeftLowerArm": 0.9626,
+        "LeftLowerArm": 0.98811,
         "RightLowerArm": 1.0,
         "LeftHand": 1.0,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
       },
-      "min_cross_section_retention": 0.9626,
+      "min_cross_section_retention": 0.98811,
       "passed_cross_section_retention": true
     },
     {
       "name": "left_arm_raise_150",
-      "max_edge_stretch_ratio": 7.38711,
-      "min_edge_length_ratio": 0.13537,
+      "max_edge_stretch_ratio": 4.16093,
+      "min_edge_length_ratio": 0.27885,
       "worst_edge": {
-        "edge_index": 2381,
+        "edge_index": 2027,
         "vertices": [
-          562,
-          1527
+          522,
+          1433
         ],
-        "rest_length": 0.0430652,
-        "current_length": 0.0058298,
-        "stretch_ratio": 7.38711,
+        "rest_length": 0.0306448,
+        "current_length": 0.1275112,
+        "stretch_ratio": 4.16093,
         "vertex_weights": [
           {
-            "LeftShoulder": 0.63662,
-            "LeftUpperArm": 0.3381,
-            "Chest": 0.02111,
-            "Neck": 0.00417
+            "LeftHand": 0.77844,
+            "LeftLowerArm": 0.13654,
+            "LeftLowerArmTwist": 0.06617,
+            "Spine": 0.01885
           },
           {
-            "LeftShoulder": 0.71135,
-            "LeftUpperArm": 0.20777,
-            "Chest": 0.06423,
-            "Neck": 0.01665
+            "LeftHand": 0.84028,
+            "Spine": 0.07636,
+            "LeftLowerArm": 0.05567,
+            "LeftLowerArmTwist": 0.02769
           }
         ],
         "vertex_coordinates": [
           [
-            -0.489861,
-            -0.0,
-            1.902448
+            -0.657957,
+            0.030636,
+            0.971612
           ],
           [
-            -0.462008,
-            0.0,
-            1.935293
+            -0.660453,
+            0.04265,
+            0.943532
           ]
         ]
       },
-      "surface_area_ratio": 1.034,
-      "volume_ratio": 1.0422,
+      "surface_area_ratio": 1.02939,
+      "volume_ratio": 1.03141,
       "passed_edge_stretch": false,
       "cross_section_retention": {
-        "LeftLowerArm": 0.95585,
+        "LeftLowerArm": 0.98311,
         "RightLowerArm": 1.0,
         "LeftHand": 0.98779,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
       },
-      "min_cross_section_retention": 0.95585,
+      "min_cross_section_retention": 0.98311,
       "passed_cross_section_retention": true
     },
     {
       "name": "right_arm_raise_90",
-      "max_edge_stretch_ratio": 3.23761,
-      "min_edge_length_ratio": 0.3164,
+      "max_edge_stretch_ratio": 3.02161,
+      "min_edge_length_ratio": 0.49747,
       "worst_edge": {
         "edge_index": 2230,
         "vertices": [
@@ -498,20 +501,20 @@
           1488
         ],
         "rest_length": 0.0306448,
-        "current_length": 0.0992161,
-        "stretch_ratio": 3.23761,
+        "current_length": 0.0925968,
+        "stretch_ratio": 3.02161,
         "vertex_weights": [
           {
-            "RightHand": 0.77662,
-            "RightLowerArm": 0.13642,
-            "RightLowerArmTwist": 0.06756,
-            "Spine": 0.01939
+            "RightHand": 0.77844,
+            "RightLowerArm": 0.13654,
+            "RightLowerArmTwist": 0.06617,
+            "Spine": 0.01885
           },
           {
-            "RightHand": 0.87387,
-            "Spine": 0.08181,
-            "RightLowerArm": 0.02947,
-            "RightLowerArmTwist": 0.01484
+            "RightHand": 0.84028,
+            "Spine": 0.07636,
+            "RightLowerArm": 0.05567,
+            "RightLowerArmTwist": 0.02769
           }
         ],
         "vertex_coordinates": [
@@ -527,160 +530,52 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.01538,
-      "volume_ratio": 1.01907,
+      "surface_area_ratio": 1.0129,
+      "volume_ratio": 1.01277,
       "passed_edge_stretch": false,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
-        "RightLowerArm": 0.9626,
+        "RightLowerArm": 0.98811,
         "LeftHand": 1.0,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
       },
-      "min_cross_section_retention": 0.9626,
+      "min_cross_section_retention": 0.98811,
       "passed_cross_section_retention": true
     },
     {
       "name": "right_arm_raise_150",
-      "max_edge_stretch_ratio": 7.3868,
-      "min_edge_length_ratio": 0.13538,
+      "max_edge_stretch_ratio": 4.16095,
+      "min_edge_length_ratio": 0.27885,
       "worst_edge": {
-        "edge_index": 2274,
+        "edge_index": 2230,
         "vertices": [
-          498,
-          1500
-        ],
-        "rest_length": 0.0430652,
-        "current_length": 0.00583,
-        "stretch_ratio": 7.3868,
-        "vertex_weights": [
-          {
-            "RightShoulder": 0.63662,
-            "RightUpperArm": 0.3381,
-            "Chest": 0.02111,
-            "Neck": 0.00417
-          },
-          {
-            "RightShoulder": 0.71135,
-            "RightUpperArm": 0.20777,
-            "Chest": 0.06423,
-            "Neck": 0.01665
-          }
-        ],
-        "vertex_coordinates": [
-          [
-            0.489861,
-            -0.0,
-            1.902448
-          ],
-          [
-            0.462008,
-            0.0,
-            1.935293
-          ]
-        ]
-      },
-      "surface_area_ratio": 1.034,
-      "volume_ratio": 1.04231,
-      "passed_edge_stretch": false,
-      "cross_section_retention": {
-        "LeftLowerArm": 1.0,
-        "RightLowerArm": 0.95585,
-        "LeftHand": 1.0,
-        "RightHand": 0.98779,
-        "LeftLowerLeg": 1.0,
-        "RightLowerLeg": 1.0
-      },
-      "min_cross_section_retention": 0.95585,
-      "passed_cross_section_retention": true
-    },
-    {
-      "name": "left_arm_forward_90",
-      "max_edge_stretch_ratio": 2.71418,
-      "min_edge_length_ratio": 0.38385,
-      "worst_edge": {
-        "edge_index": 2028,
-        "vertices": [
-          528,
-          1433
-        ],
-        "rest_length": 0.0347293,
-        "current_length": 0.0942617,
-        "stretch_ratio": 2.71418,
-        "vertex_weights": [
-          {
-            "LeftHand": 0.97398,
-            "LeftThumbProximal": 0.02201,
-            "Spine": 0.00395,
-            "LeftLowerArm": 6e-05
-          },
-          {
-            "LeftHand": 0.87387,
-            "Spine": 0.08181,
-            "LeftLowerArm": 0.02947,
-            "LeftLowerArmTwist": 0.01484
-          }
-        ],
-        "vertex_coordinates": [
-          [
-            -0.648247,
-            0.034183,
-            0.91214
-          ],
-          [
-            -0.660453,
-            0.04265,
-            0.943532
-          ]
-        ]
-      },
-      "surface_area_ratio": 1.0029,
-      "volume_ratio": 0.99885,
-      "passed_edge_stretch": false,
-      "cross_section_retention": {
-        "LeftLowerArm": 0.96999,
-        "RightLowerArm": 1.0,
-        "LeftHand": 1.0,
-        "RightHand": 1.0,
-        "LeftLowerLeg": 1.0,
-        "RightLowerLeg": 1.0
-      },
-      "min_cross_section_retention": 0.96999,
-      "passed_cross_section_retention": true
-    },
-    {
-      "name": "right_arm_forward_90",
-      "max_edge_stretch_ratio": 3.24977,
-      "min_edge_length_ratio": 0.58399,
-      "worst_edge": {
-        "edge_index": 2232,
-        "vertices": [
-          623,
+          619,
           1488
         ],
-        "rest_length": 0.0347293,
-        "current_length": 0.1128624,
-        "stretch_ratio": 3.24977,
+        "rest_length": 0.0306448,
+        "current_length": 0.1275115,
+        "stretch_ratio": 4.16095,
         "vertex_weights": [
           {
-            "RightHand": 0.97398,
-            "RightThumbProximal": 0.02201,
-            "Spine": 0.00395,
-            "RightLowerArm": 6e-05
+            "RightHand": 0.77844,
+            "RightLowerArm": 0.13654,
+            "RightLowerArmTwist": 0.06617,
+            "Spine": 0.01885
           },
           {
-            "RightHand": 0.87387,
-            "Spine": 0.08181,
-            "RightLowerArm": 0.02947,
-            "RightLowerArmTwist": 0.01484
+            "RightHand": 0.84028,
+            "Spine": 0.07636,
+            "RightLowerArm": 0.05567,
+            "RightLowerArmTwist": 0.02769
           }
         ],
         "vertex_coordinates": [
           [
-            0.648247,
-            0.034183,
-            0.91214
+            0.657957,
+            0.030636,
+            0.971612
           ],
           [
             0.660453,
@@ -689,45 +584,153 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.00397,
-      "volume_ratio": 1.00038,
+      "surface_area_ratio": 1.02939,
+      "volume_ratio": 1.03152,
       "passed_edge_stretch": false,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
-        "RightLowerArm": 0.96998,
+        "RightLowerArm": 0.98311,
+        "LeftHand": 1.0,
+        "RightHand": 0.98779,
+        "LeftLowerLeg": 1.0,
+        "RightLowerLeg": 1.0
+      },
+      "min_cross_section_retention": 0.98311,
+      "passed_cross_section_retention": true
+    },
+    {
+      "name": "left_arm_forward_90",
+      "max_edge_stretch_ratio": 2.15565,
+      "min_edge_length_ratio": 0.50608,
+      "worst_edge": {
+        "edge_index": 2027,
+        "vertices": [
+          522,
+          1433
+        ],
+        "rest_length": 0.0306448,
+        "current_length": 0.0660594,
+        "stretch_ratio": 2.15565,
+        "vertex_weights": [
+          {
+            "LeftHand": 0.77844,
+            "LeftLowerArm": 0.13654,
+            "LeftLowerArmTwist": 0.06617,
+            "Spine": 0.01885
+          },
+          {
+            "LeftHand": 0.84028,
+            "Spine": 0.07636,
+            "LeftLowerArm": 0.05567,
+            "LeftLowerArmTwist": 0.02769
+          }
+        ],
+        "vertex_coordinates": [
+          [
+            -0.657957,
+            0.030636,
+            0.971612
+          ],
+          [
+            -0.660453,
+            0.04265,
+            0.943532
+          ]
+        ]
+      },
+      "surface_area_ratio": 1.00362,
+      "volume_ratio": 0.99918,
+      "passed_edge_stretch": false,
+      "cross_section_retention": {
+        "LeftLowerArm": 0.99125,
+        "RightLowerArm": 1.0,
         "LeftHand": 1.0,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
       },
-      "min_cross_section_retention": 0.96998,
+      "min_cross_section_retention": 0.99125,
+      "passed_cross_section_retention": true
+    },
+    {
+      "name": "right_arm_forward_90",
+      "max_edge_stretch_ratio": 2.80427,
+      "min_edge_length_ratio": 0.50601,
+      "worst_edge": {
+        "edge_index": 2230,
+        "vertices": [
+          619,
+          1488
+        ],
+        "rest_length": 0.0306448,
+        "current_length": 0.0859365,
+        "stretch_ratio": 2.80427,
+        "vertex_weights": [
+          {
+            "RightHand": 0.77844,
+            "RightLowerArm": 0.13654,
+            "RightLowerArmTwist": 0.06617,
+            "Spine": 0.01885
+          },
+          {
+            "RightHand": 0.84028,
+            "Spine": 0.07636,
+            "RightLowerArm": 0.05567,
+            "RightLowerArmTwist": 0.02769
+          }
+        ],
+        "vertex_coordinates": [
+          [
+            0.657957,
+            0.030636,
+            0.971612
+          ],
+          [
+            0.660453,
+            0.04265,
+            0.943532
+          ]
+        ]
+      },
+      "surface_area_ratio": 1.00471,
+      "volume_ratio": 1.0002,
+      "passed_edge_stretch": false,
+      "cross_section_retention": {
+        "LeftLowerArm": 1.0,
+        "RightLowerArm": 0.99125,
+        "LeftHand": 1.0,
+        "RightHand": 1.0,
+        "LeftLowerLeg": 1.0,
+        "RightLowerLeg": 1.0
+      },
+      "min_cross_section_retention": 0.99125,
       "passed_cross_section_retention": true
     },
     {
       "name": "left_elbow_flex_120",
-      "max_edge_stretch_ratio": 3.60389,
-      "min_edge_length_ratio": 0.27748,
+      "max_edge_stretch_ratio": 2.20365,
+      "min_edge_length_ratio": 0.45379,
       "worst_edge": {
-        "edge_index": 1936,
+        "edge_index": 1950,
         "vertices": [
           821,
-          1410
+          1414
         ],
-        "rest_length": 0.0627966,
-        "current_length": 0.0174247,
-        "stretch_ratio": 3.60389,
+        "rest_length": 0.0668344,
+        "current_length": 0.030329,
+        "stretch_ratio": 2.20365,
         "vertex_weights": [
           {
-            "LeftUpperArm": 0.45497,
-            "LeftLowerArm": 0.37049,
-            "LeftUpperArmTwist": 0.15595,
-            "Spine": 0.01859
+            "LeftUpperArm": 0.4311,
+            "LeftLowerArm": 0.41026,
+            "LeftUpperArmTwist": 0.14853,
+            "Spine": 0.01012
           },
           {
-            "LeftLowerArm": 0.74232,
-            "LeftUpperArm": 0.11855,
-            "Spine": 0.10214,
-            "LeftUpperArmTwist": 0.03699
+            "LeftUpperArm": 0.77674,
+            "LeftUpperArmTwist": 0.18925,
+            "LeftLowerArm": 0.03371,
+            "LeftShoulder": 0.0003
           }
         ],
         "vertex_coordinates": [
@@ -737,17 +740,17 @@
             1.332802
           ],
           [
-            -0.753654,
+            -0.721829,
             0.0,
-            1.271138
+            1.396589
           ]
         ]
       },
-      "surface_area_ratio": 1.00158,
-      "volume_ratio": 1.00012,
+      "surface_area_ratio": 1.00212,
+      "volume_ratio": 1.0003,
       "passed_edge_stretch": false,
       "cross_section_retention": {
-        "LeftLowerArm": 1.37057,
+        "LeftLowerArm": 1.39994,
         "RightLowerArm": 1.0,
         "LeftHand": 1.0,
         "RightHand": 1.0,
@@ -759,29 +762,29 @@
     },
     {
       "name": "right_elbow_flex_120",
-      "max_edge_stretch_ratio": 3.60389,
-      "min_edge_length_ratio": 0.27748,
+      "max_edge_stretch_ratio": 2.20365,
+      "min_edge_length_ratio": 0.45379,
       "worst_edge": {
-        "edge_index": 3122,
+        "edge_index": 3104,
         "vertices": [
           1121,
-          1712
+          1708
         ],
-        "rest_length": 0.0627966,
-        "current_length": 0.0174247,
-        "stretch_ratio": 3.60389,
+        "rest_length": 0.0668344,
+        "current_length": 0.030329,
+        "stretch_ratio": 2.20365,
         "vertex_weights": [
           {
-            "RightUpperArm": 0.45497,
-            "RightLowerArm": 0.37049,
-            "RightUpperArmTwist": 0.15595,
-            "Spine": 0.01859
+            "RightUpperArm": 0.4311,
+            "RightLowerArm": 0.41026,
+            "RightUpperArmTwist": 0.14853,
+            "Spine": 0.01012
           },
           {
-            "RightLowerArm": 0.74232,
-            "RightUpperArm": 0.11855,
-            "Spine": 0.10214,
-            "RightUpperArmTwist": 0.03699
+            "RightUpperArm": 0.77674,
+            "RightUpperArmTwist": 0.18925,
+            "RightLowerArm": 0.03371,
+            "RightShoulder": 0.0003
           }
         ],
         "vertex_coordinates": [
@@ -791,18 +794,18 @@
             1.332802
           ],
           [
-            0.753654,
+            0.721829,
             0.0,
-            1.271138
+            1.396589
           ]
         ]
       },
-      "surface_area_ratio": 1.00158,
-      "volume_ratio": 1.00012,
+      "surface_area_ratio": 1.00212,
+      "volume_ratio": 1.0003,
       "passed_edge_stretch": false,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
-        "RightLowerArm": 1.37058,
+        "RightLowerArm": 1.39994,
         "LeftHand": 1.0,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
@@ -813,8 +816,8 @@
     },
     {
       "name": "left_wrist_flex_60",
-      "max_edge_stretch_ratio": 1.40488,
-      "min_edge_length_ratio": 0.71181,
+      "max_edge_stretch_ratio": 1.3958,
+      "min_edge_length_ratio": 0.71644,
       "worst_edge": {
         "edge_index": 1899,
         "vertices": [
@@ -822,18 +825,18 @@
           1401
         ],
         "rest_length": 0.0462326,
-        "current_length": 0.0329087,
-        "stretch_ratio": 1.40488,
+        "current_length": 0.0331228,
+        "stretch_ratio": 1.3958,
         "vertex_weights": [
           {
-            "LeftHand": 0.62456,
-            "LeftLowerArm": 0.25595,
-            "LeftLowerArmTwist": 0.1195
+            "LeftHand": 0.61593,
+            "LeftLowerArm": 0.27248,
+            "LeftLowerArmTwist": 0.1116
           },
           {
-            "LeftLowerArm": 0.49053,
-            "LeftHand": 0.37589,
-            "LeftLowerArmTwist": 0.13358
+            "LeftLowerArm": 0.50176,
+            "LeftHand": 0.37129,
+            "LeftLowerArmTwist": 0.12695
           }
         ],
         "vertex_coordinates": [
@@ -849,13 +852,13 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.0003,
-      "volume_ratio": 0.99826,
+      "surface_area_ratio": 1.00023,
+      "volume_ratio": 0.99821,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
         "RightLowerArm": 1.0,
-        "LeftHand": 1.06808,
+        "LeftHand": 1.06804,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
@@ -865,8 +868,8 @@
     },
     {
       "name": "left_wrist_extend_60",
-      "max_edge_stretch_ratio": 1.66712,
-      "min_edge_length_ratio": 0.59984,
+      "max_edge_stretch_ratio": 1.61276,
+      "min_edge_length_ratio": 0.62005,
       "worst_edge": {
         "edge_index": 1910,
         "vertices": [
@@ -874,18 +877,18 @@
           1404
         ],
         "rest_length": 0.0399672,
-        "current_length": 0.0239738,
-        "stretch_ratio": 1.66712,
+        "current_length": 0.0247819,
+        "stretch_ratio": 1.61276,
         "vertex_weights": [
           {
-            "LeftHand": 0.63975,
-            "LeftLowerArm": 0.24676,
-            "LeftLowerArmTwist": 0.11349
+            "LeftHand": 0.62532,
+            "LeftLowerArm": 0.26901,
+            "LeftLowerArmTwist": 0.10567
           },
           {
-            "LeftLowerArm": 0.49673,
-            "LeftHand": 0.37744,
-            "LeftLowerArmTwist": 0.12583
+            "LeftLowerArm": 0.50154,
+            "LeftHand": 0.37661,
+            "LeftLowerArmTwist": 0.12185
           }
         ],
         "vertex_coordinates": [
@@ -901,13 +904,13 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.00001,
-      "volume_ratio": 1.00432,
+      "surface_area_ratio": 1.00007,
+      "volume_ratio": 1.00438,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
         "RightLowerArm": 1.0,
-        "LeftHand": 1.11981,
+        "LeftHand": 1.11672,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
@@ -917,8 +920,8 @@
     },
     {
       "name": "right_wrist_flex_60",
-      "max_edge_stretch_ratio": 1.40488,
-      "min_edge_length_ratio": 0.71181,
+      "max_edge_stretch_ratio": 1.3958,
+      "min_edge_length_ratio": 0.71644,
       "worst_edge": {
         "edge_index": 3152,
         "vertices": [
@@ -926,18 +929,18 @@
           1720
         ],
         "rest_length": 0.0462326,
-        "current_length": 0.0329087,
-        "stretch_ratio": 1.40488,
+        "current_length": 0.0331228,
+        "stretch_ratio": 1.3958,
         "vertex_weights": [
           {
-            "RightHand": 0.62456,
-            "RightLowerArm": 0.25595,
-            "RightLowerArmTwist": 0.1195
+            "RightHand": 0.61593,
+            "RightLowerArm": 0.27248,
+            "RightLowerArmTwist": 0.1116
           },
           {
-            "RightLowerArm": 0.49053,
-            "RightHand": 0.37589,
-            "RightLowerArmTwist": 0.13358
+            "RightLowerArm": 0.50176,
+            "RightHand": 0.37129,
+            "RightLowerArmTwist": 0.12695
           }
         ],
         "vertex_coordinates": [
@@ -953,14 +956,14 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.0003,
-      "volume_ratio": 0.99827,
+      "surface_area_ratio": 1.00023,
+      "volume_ratio": 0.99821,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
         "RightLowerArm": 1.0,
         "LeftHand": 1.0,
-        "RightHand": 1.06808,
+        "RightHand": 1.06804,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
       },
@@ -969,8 +972,8 @@
     },
     {
       "name": "right_wrist_extend_60",
-      "max_edge_stretch_ratio": 1.66712,
-      "min_edge_length_ratio": 0.59984,
+      "max_edge_stretch_ratio": 1.61276,
+      "min_edge_length_ratio": 0.62005,
       "worst_edge": {
         "edge_index": 3144,
         "vertices": [
@@ -978,18 +981,18 @@
           1718
         ],
         "rest_length": 0.0399672,
-        "current_length": 0.0239738,
-        "stretch_ratio": 1.66712,
+        "current_length": 0.0247819,
+        "stretch_ratio": 1.61276,
         "vertex_weights": [
           {
-            "RightHand": 0.63975,
-            "RightLowerArm": 0.24676,
-            "RightLowerArmTwist": 0.11349
+            "RightHand": 0.62532,
+            "RightLowerArm": 0.26901,
+            "RightLowerArmTwist": 0.10567
           },
           {
-            "RightLowerArm": 0.49673,
-            "RightHand": 0.37744,
-            "RightLowerArmTwist": 0.12583
+            "RightLowerArm": 0.50154,
+            "RightHand": 0.37661,
+            "RightLowerArmTwist": 0.12185
           }
         ],
         "vertex_coordinates": [
@@ -1005,14 +1008,14 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.00001,
-      "volume_ratio": 1.00431,
+      "surface_area_ratio": 1.00007,
+      "volume_ratio": 1.00437,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
         "RightLowerArm": 1.0,
         "LeftHand": 1.0,
-        "RightHand": 1.11981,
+        "RightHand": 1.11672,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
       },
@@ -1021,116 +1024,116 @@
     },
     {
       "name": "left_wrist_ulnar_30",
-      "max_edge_stretch_ratio": 1.09678,
-      "min_edge_length_ratio": 0.91176,
+      "max_edge_stretch_ratio": 1.06678,
+      "min_edge_length_ratio": 0.94214,
       "worst_edge": {
-        "edge_index": 154,
+        "edge_index": 2070,
         "vertices": [
-          255,
-          538
+          532,
+          1445
         ],
-        "rest_length": 0.0559046,
-        "current_length": 0.0509715,
-        "stretch_ratio": 1.09678,
+        "rest_length": 0.020667,
+        "current_length": 0.0220472,
+        "stretch_ratio": 1.06678,
         "vertex_weights": [
           {
-            "LeftHand": 0.97022,
-            "Spine": 0.02327,
-            "LeftLowerArm": 0.00429,
-            "LeftLowerArmTwist": 0.00222
+            "LeftHand": 0.86185,
+            "LeftLowerArm": 0.06906,
+            "Spine": 0.03487,
+            "LeftLowerArmTwist": 0.03421
           },
           {
-            "LeftHand": 0.79138,
-            "LeftLowerArm": 0.12306,
-            "LeftLowerArmTwist": 0.06199,
-            "Spine": 0.02357
+            "LeftHand": 0.91176,
+            "LeftLowerArm": 0.03828,
+            "Spine": 0.0303,
+            "LeftLowerArmTwist": 0.01967
           }
         ],
         "vertex_coordinates": [
           [
-            -0.782288,
-            -0.065838,
-            0.943398
+            -0.765285,
+            0.048997,
+            0.939195
           ],
           [
-            -0.737429,
-            -0.067844,
-            0.976699
+            -0.785759,
+            0.046882,
+            0.937332
           ]
         ]
       },
-      "surface_area_ratio": 0.99996,
+      "surface_area_ratio": 0.99997,
       "volume_ratio": 1.00028,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
         "RightLowerArm": 1.0,
-        "LeftHand": 0.98366,
+        "LeftHand": 0.98336,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
       },
-      "min_cross_section_retention": 0.98366,
+      "min_cross_section_retention": 0.98336,
       "passed_cross_section_retention": true
     },
     {
       "name": "right_wrist_ulnar_30",
-      "max_edge_stretch_ratio": 1.09678,
-      "min_edge_length_ratio": 0.91176,
+      "max_edge_stretch_ratio": 1.06678,
+      "min_edge_length_ratio": 0.94214,
       "worst_edge": {
-        "edge_index": 289,
+        "edge_index": 2163,
         "vertices": [
-          605,
-          344
+          599,
+          1470
         ],
-        "rest_length": 0.0559046,
-        "current_length": 0.0509715,
-        "stretch_ratio": 1.09678,
+        "rest_length": 0.020667,
+        "current_length": 0.0220472,
+        "stretch_ratio": 1.06678,
         "vertex_weights": [
           {
-            "RightHand": 0.79138,
-            "RightLowerArm": 0.12306,
-            "RightLowerArmTwist": 0.06199,
-            "Spine": 0.02357
+            "RightHand": 0.86185,
+            "RightLowerArm": 0.06906,
+            "Spine": 0.03487,
+            "RightLowerArmTwist": 0.03421
           },
           {
-            "RightHand": 0.97022,
-            "Spine": 0.02327,
-            "RightLowerArm": 0.00429,
-            "RightLowerArmTwist": 0.00222
+            "RightHand": 0.91176,
+            "RightLowerArm": 0.03828,
+            "Spine": 0.0303,
+            "RightLowerArmTwist": 0.01967
           }
         ],
         "vertex_coordinates": [
           [
-            0.737429,
-            -0.067844,
-            0.976699
+            0.765285,
+            0.048997,
+            0.939195
           ],
           [
-            0.782288,
-            -0.065838,
-            0.943398
+            0.785759,
+            0.046882,
+            0.937332
           ]
         ]
       },
-      "surface_area_ratio": 0.99996,
+      "surface_area_ratio": 0.99997,
       "volume_ratio": 1.00035,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
         "RightLowerArm": 1.0,
         "LeftHand": 1.0,
-        "RightHand": 0.98366,
+        "RightHand": 0.98336,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
       },
-      "min_cross_section_retention": 0.98366,
+      "min_cross_section_retention": 0.98336,
       "passed_cross_section_retention": true
     },
     {
       "name": "left_forearm_twist_60",
-      "max_edge_stretch_ratio": 1.05911,
-      "min_edge_length_ratio": 0.94419,
+      "max_edge_stretch_ratio": 1.05808,
+      "min_edge_length_ratio": 0.94511,
       "worst_edge": {
         "edge_index": 122,
         "vertices": [
@@ -1138,20 +1141,20 @@
           522
         ],
         "rest_length": 0.0394891,
-        "current_length": 0.037285,
-        "stretch_ratio": 1.05911,
+        "current_length": 0.0373215,
+        "stretch_ratio": 1.05808,
         "vertex_weights": [
           {
-            "LeftHand": 0.9375,
-            "Spine": 0.03392,
-            "LeftThumbProximal": 0.02166,
-            "LeftLowerArm": 0.00693
+            "LeftHand": 0.92433,
+            "Spine": 0.03957,
+            "LeftThumbProximal": 0.02174,
+            "LeftLowerArm": 0.01436
           },
           {
-            "LeftHand": 0.77662,
-            "LeftLowerArm": 0.13642,
-            "LeftLowerArmTwist": 0.06756,
-            "Spine": 0.01939
+            "LeftHand": 0.77844,
+            "LeftLowerArm": 0.13654,
+            "LeftLowerArmTwist": 0.06617,
+            "Spine": 0.01885
           }
         ],
         "vertex_coordinates": [
@@ -1171,20 +1174,20 @@
       "volume_ratio": 1.00002,
       "passed_edge_stretch": true,
       "cross_section_retention": {
-        "LeftLowerArm": 0.99863,
+        "LeftLowerArm": 0.99932,
         "RightLowerArm": 1.0,
-        "LeftHand": 0.98407,
+        "LeftHand": 0.98477,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
       },
-      "min_cross_section_retention": 0.98407,
+      "min_cross_section_retention": 0.98477,
       "passed_cross_section_retention": true
     },
     {
       "name": "right_forearm_twist_60",
-      "max_edge_stretch_ratio": 1.05911,
-      "min_edge_length_ratio": 0.94419,
+      "max_edge_stretch_ratio": 1.05808,
+      "min_edge_length_ratio": 0.94511,
       "worst_edge": {
         "edge_index": 317,
         "vertices": [
@@ -1192,20 +1195,20 @@
           152
         ],
         "rest_length": 0.0394891,
-        "current_length": 0.037285,
-        "stretch_ratio": 1.05911,
+        "current_length": 0.0373215,
+        "stretch_ratio": 1.05808,
         "vertex_weights": [
           {
-            "RightHand": 0.77662,
-            "RightLowerArm": 0.13642,
-            "RightLowerArmTwist": 0.06756,
-            "Spine": 0.01939
+            "RightHand": 0.77844,
+            "RightLowerArm": 0.13654,
+            "RightLowerArmTwist": 0.06617,
+            "Spine": 0.01885
           },
           {
-            "RightHand": 0.9375,
-            "Spine": 0.03392,
-            "RightThumbProximal": 0.02166,
-            "RightLowerArm": 0.00693
+            "RightHand": 0.92433,
+            "Spine": 0.03957,
+            "RightThumbProximal": 0.02174,
+            "RightLowerArm": 0.01436
           }
         ],
         "vertex_coordinates": [
@@ -1222,68 +1225,68 @@
         ]
       },
       "surface_area_ratio": 0.99999,
-      "volume_ratio": 0.99999,
+      "volume_ratio": 0.99998,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
-        "RightLowerArm": 0.99863,
+        "RightLowerArm": 0.99932,
         "LeftHand": 1.0,
-        "RightHand": 0.98407,
+        "RightHand": 0.98477,
         "LeftLowerLeg": 1.0,
         "RightLowerLeg": 1.0
       },
-      "min_cross_section_retention": 0.98407,
+      "min_cross_section_retention": 0.98477,
       "passed_cross_section_retention": true
     },
     {
       "name": "left_thigh_twist_60",
-      "max_edge_stretch_ratio": 1.19494,
-      "min_edge_length_ratio": 0.83686,
+      "max_edge_stretch_ratio": 1.05358,
+      "min_edge_length_ratio": 0.96331,
       "worst_edge": {
-        "edge_index": 817,
+        "edge_index": 819,
         "vertices": [
-          869,
-          281
+          870,
+          426
         ],
-        "rest_length": 0.1123544,
-        "current_length": 0.0940254,
-        "stretch_ratio": 1.19494,
+        "rest_length": 0.0717504,
+        "current_length": 0.0755946,
+        "stretch_ratio": 1.05358,
         "vertex_weights": [
           {
-            "Hips": 0.66357,
-            "LeftUpperLeg": 0.22823,
-            "LeftUpperLegTwist": 0.07019,
-            "LeftLowerLeg": 0.03801
+            "LeftUpperLeg": 0.51697,
+            "Hips": 0.40683,
+            "LeftUpperLegTwist": 0.07127,
+            "Spine": 0.00493
           },
           {
-            "LeftUpperLeg": 0.68833,
-            "LeftUpperLegTwist": 0.20443,
-            "Hips": 0.06511,
-            "LeftLowerLeg": 0.04214
+            "Hips": 0.57141,
+            "LeftUpperLeg": 0.35217,
+            "Spine": 0.06467,
+            "LeftUpperLegTwist": 0.01174
           }
         ],
         "vertex_coordinates": [
           [
-            -0.051666,
-            -0.0,
-            0.687465
+            -0.074277,
+            0.121715,
+            0.782025
           ],
           [
-            -0.088618,
-            0.106008,
-            0.691993
+            -0.096595,
+            0.131959,
+            0.849442
           ]
         ]
       },
-      "surface_area_ratio": 0.99995,
-      "volume_ratio": 1.0001,
+      "surface_area_ratio": 0.99996,
+      "volume_ratio": 1.00014,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
         "RightLowerArm": 1.0,
         "LeftHand": 1.0,
         "RightHand": 1.0,
-        "LeftLowerLeg": 1.00123,
+        "LeftLowerLeg": 1.00005,
         "RightLowerLeg": 1.0
       },
       "min_cross_section_retention": 1.0,
@@ -1291,46 +1294,46 @@
     },
     {
       "name": "right_thigh_twist_60",
-      "max_edge_stretch_ratio": 1.195,
-      "min_edge_length_ratio": 0.83682,
+      "max_edge_stretch_ratio": 1.03005,
+      "min_edge_length_ratio": 0.97806,
       "worst_edge": {
-        "edge_index": 1415,
+        "edge_index": 1416,
         "vertices": [
-          1168,
-          371
+          371,
+          1169
         ],
-        "rest_length": 0.1123544,
-        "current_length": 0.0940203,
-        "stretch_ratio": 1.195,
+        "rest_length": 0.0925102,
+        "current_length": 0.0952902,
+        "stretch_ratio": 1.03005,
         "vertex_weights": [
           {
-            "Hips": 0.66357,
-            "RightUpperLeg": 0.22823,
-            "RightUpperLegTwist": 0.07019,
-            "RightLowerLeg": 0.03801
+            "RightUpperLeg": 0.70528,
+            "RightUpperLegTwist": 0.20926,
+            "Hips": 0.04302,
+            "RightLowerLeg": 0.04244
           },
           {
-            "RightUpperLeg": 0.68844,
-            "RightUpperLegTwist": 0.20447,
-            "Hips": 0.06494,
-            "RightLowerLeg": 0.04215
+            "RightUpperLeg": 0.51487,
+            "Hips": 0.40558,
+            "RightUpperLegTwist": 0.07102,
+            "RightLowerLeg": 0.00853
           }
         ],
         "vertex_coordinates": [
           [
-            0.051666,
-            -0.0,
-            0.687465
-          ],
-          [
             0.088618,
             -0.106008,
             0.691993
+          ],
+          [
+            0.074277,
+            -0.121715,
+            0.782025
           ]
         ]
       },
       "surface_area_ratio": 0.99996,
-      "volume_ratio": 1.00025,
+      "volume_ratio": 1.00026,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
@@ -1338,53 +1341,53 @@
         "LeftHand": 1.0,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
-        "RightLowerLeg": 1.00124
+        "RightLowerLeg": 1.00005
       },
       "min_cross_section_retention": 1.0,
       "passed_cross_section_retention": true
     },
     {
       "name": "neck_turn_70",
-      "max_edge_stretch_ratio": 6.51464,
-      "min_edge_length_ratio": 0.20876,
+      "max_edge_stretch_ratio": 7.24353,
+      "min_edge_length_ratio": 0.13805,
       "worst_edge": {
-        "edge_index": 3726,
+        "edge_index": 631,
         "vertices": [
-          495,
-          1868
+          1866,
+          776
         ],
-        "rest_length": 0.0124773,
-        "current_length": 0.0812854,
-        "stretch_ratio": 6.51464,
+        "rest_length": 0.0299226,
+        "current_length": 0.0041309,
+        "stretch_ratio": 7.24353,
         "vertex_weights": [
           {
-            "LeftShoulder": 0.72317,
-            "Chest": 0.1468,
-            "Neck": 0.07069,
-            "LeftUpperArm": 0.05934
+            "Neck": 0.72756,
+            "Chest": 0.09291,
+            "RightShoulder": 0.09007,
+            "LeftShoulder": 0.08945
           },
           {
-            "LeftShoulder": 0.59313,
-            "Neck": 0.24057,
-            "Chest": 0.14724,
-            "LeftUpperArm": 0.01907
+            "Neck": 0.87075,
+            "LeftShoulder": 0.05641,
+            "Chest": 0.03853,
+            "RightShoulder": 0.03431
           }
         ],
         "vertex_coordinates": [
           [
-            -0.398677,
-            0.0,
-            1.972794
+            -0.0,
+            -0.148705,
+            1.98
           ],
           [
-            -0.388491,
-            0.0,
+            -0.029713,
+            -0.14517,
             1.98
           ]
         ]
       },
-      "surface_area_ratio": 1.01089,
-      "volume_ratio": 0.99689,
+      "surface_area_ratio": 1.00505,
+      "volume_ratio": 0.99607,
       "passed_edge_stretch": false,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
@@ -1399,46 +1402,43 @@
     },
     {
       "name": "neck_tilt_40",
-      "max_edge_stretch_ratio": 2.10884,
-      "min_edge_length_ratio": 0.63875,
+      "max_edge_stretch_ratio": 1.97811,
+      "min_edge_length_ratio": 0.63493,
       "worst_edge": {
-        "edge_index": 3726,
+        "edge_index": 3789,
         "vertices": [
-          495,
-          1868
+          519,
+          1930
         ],
-        "rest_length": 0.0124773,
-        "current_length": 0.0263127,
-        "stretch_ratio": 2.10884,
+        "rest_length": 0.1342423,
+        "current_length": 0.2655465,
+        "stretch_ratio": 1.97811,
         "vertex_weights": [
           {
-            "LeftShoulder": 0.72317,
-            "Chest": 0.1468,
-            "Neck": 0.07069,
-            "LeftUpperArm": 0.05934
+            "Chest": 0.69245,
+            "LeftShoulder": 0.2275,
+            "Neck": 0.07214,
+            "LeftUpperArm": 0.00792
           },
           {
-            "LeftShoulder": 0.59313,
-            "Neck": 0.24057,
-            "Chest": 0.14724,
-            "LeftUpperArm": 0.01907
+            "Head": 1.0
           }
         ],
         "vertex_coordinates": [
           [
-            -0.398677,
-            0.0,
-            1.972794
+            -0.237704,
+            0.120418,
+            1.98
           ],
           [
-            -0.388491,
-            0.0,
-            1.98
+            -0.154881,
+            0.033461,
+            2.04
           ]
         ]
       },
-      "surface_area_ratio": 1.00463,
-      "volume_ratio": 0.99722,
+      "surface_area_ratio": 1.00379,
+      "volume_ratio": 0.99582,
       "passed_edge_stretch": false,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
@@ -1466,9 +1466,9 @@
         "stretch_ratio": 1.64087,
         "vertex_weights": [
           {
-            "Hips": 0.63545,
+            "Hips": 0.63304,
             "Spine": 0.36448,
-            "LeftUpperLeg": 7e-05,
+            "LeftUpperLeg": 0.00248,
             "LeftUpperLegTwist": 0.0
           },
           {
@@ -1490,7 +1490,7 @@
         ]
       },
       "surface_area_ratio": 1.00048,
-      "volume_ratio": 0.99747,
+      "volume_ratio": 0.99748,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 0.91864,
@@ -1505,8 +1505,8 @@
     },
     {
       "name": "spine_twist_30",
-      "max_edge_stretch_ratio": 1.53811,
-      "min_edge_length_ratio": 0.88315,
+      "max_edge_stretch_ratio": 1.53747,
+      "min_edge_length_ratio": 0.88316,
       "worst_edge": {
         "edge_index": 2359,
         "vertices": [
@@ -1514,20 +1514,20 @@
           1521
         ],
         "rest_length": 0.0562558,
-        "current_length": 0.0865274,
-        "stretch_ratio": 1.53811,
+        "current_length": 0.0864915,
+        "stretch_ratio": 1.53747,
         "vertex_weights": [
           {
-            "Hips": 0.43209,
-            "Spine": 0.39736,
+            "Hips": 0.44578,
+            "Spine": 0.39698,
             "Chest": 0.10347,
-            "LeftUpperLeg": 0.06708
+            "LeftUpperLeg": 0.05377
           },
           {
-            "Hips": 0.68273,
-            "LeftUpperLeg": 0.20639,
-            "Spine": 0.09822,
-            "Chest": 0.01266
+            "Hips": 0.72006,
+            "LeftUpperLeg": 0.16916,
+            "Spine": 0.09812,
+            "Chest": 0.01267
           }
         ],
         "vertex_coordinates": [
@@ -1544,7 +1544,7 @@
         ]
       },
       "surface_area_ratio": 1.00009,
-      "volume_ratio": 0.99853,
+      "volume_ratio": 0.99852,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 0.91864,
@@ -1559,53 +1559,52 @@
     },
     {
       "name": "left_hip_flex_90",
-      "max_edge_stretch_ratio": 3.03315,
-      "min_edge_length_ratio": 0.35312,
+      "max_edge_stretch_ratio": 2.57881,
+      "min_edge_length_ratio": 0.38778,
       "worst_edge": {
-        "edge_index": 817,
+        "edge_index": 1884,
         "vertices": [
-          869,
-          281
+          474,
+          1397
         ],
-        "rest_length": 0.1123544,
-        "current_length": 0.3407872,
-        "stretch_ratio": 3.03315,
+        "rest_length": 0.0294201,
+        "current_length": 0.0114084,
+        "stretch_ratio": 2.57881,
         "vertex_weights": [
           {
-            "Hips": 0.66357,
-            "LeftUpperLeg": 0.22823,
-            "LeftUpperLegTwist": 0.07019,
-            "LeftLowerLeg": 0.03801
+            "Hips": 0.78414,
+            "Spine": 0.1329,
+            "LeftUpperLeg": 0.08291,
+            "LeftUpperLegTwist": 5e-05
           },
           {
-            "LeftUpperLeg": 0.68833,
-            "LeftUpperLegTwist": 0.20443,
-            "Hips": 0.06511,
-            "LeftLowerLeg": 0.04214
+            "Hips": 0.80374,
+            "Spine": 0.10673,
+            "RightUpperLeg": 0.08953
           }
         ],
         "vertex_coordinates": [
           [
-            -0.051666,
-            -0.0,
-            0.687465
+            -0.00286,
+            -0.189198,
+            0.882106
           ],
           [
-            -0.088618,
-            0.106008,
-            0.691993
+            0.002324,
+            -0.187324,
+            0.853207
           ]
         ]
       },
-      "surface_area_ratio": 1.00536,
-      "volume_ratio": 0.99703,
+      "surface_area_ratio": 1.00425,
+      "volume_ratio": 0.996,
       "passed_edge_stretch": false,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
         "RightLowerArm": 1.0,
         "LeftHand": 1.0,
         "RightHand": 1.0,
-        "LeftLowerLeg": 1.05924,
+        "LeftLowerLeg": 1.00365,
         "RightLowerLeg": 1.0
       },
       "min_cross_section_retention": 1.0,
@@ -1613,224 +1612,8 @@
     },
     {
       "name": "right_hip_flex_90",
-      "max_edge_stretch_ratio": 8.3199,
-      "min_edge_length_ratio": 0.12019,
-      "worst_edge": {
-        "edge_index": 3238,
-        "vertices": [
-          477,
-          1741
-        ],
-        "rest_length": 0.1368068,
-        "current_length": 0.0164433,
-        "stretch_ratio": 8.3199,
-        "vertex_weights": [
-          {
-            "Hips": 0.61492,
-            "RightUpperLeg": 0.27324,
-            "Spine": 0.10353,
-            "RightUpperLegTwist": 0.00831
-          },
-          {
-            "RightUpperLeg": 0.65022,
-            "Hips": 0.26114,
-            "RightUpperLegTwist": 0.07491,
-            "Spine": 0.01373
-          }
-        ],
-        "vertex_coordinates": [
-          [
-            0.182952,
-            0.195548,
-            0.95382
-          ],
-          [
-            0.182744,
-            0.164928,
-            0.820484
-          ]
-        ]
-      },
-      "surface_area_ratio": 1.00478,
-      "volume_ratio": 0.99834,
-      "passed_edge_stretch": false,
-      "cross_section_retention": {
-        "LeftLowerArm": 1.0,
-        "RightLowerArm": 1.0,
-        "LeftHand": 1.0,
-        "RightHand": 1.0,
-        "LeftLowerLeg": 1.0,
-        "RightLowerLeg": 1.06632
-      },
-      "min_cross_section_retention": 1.0,
-      "passed_cross_section_retention": true
-    },
-    {
-      "name": "left_hip_extension_20",
-      "max_edge_stretch_ratio": 1.77217,
-      "min_edge_length_ratio": 0.56428,
-      "worst_edge": {
-        "edge_index": 817,
-        "vertices": [
-          869,
-          281
-        ],
-        "rest_length": 0.1123544,
-        "current_length": 0.0633993,
-        "stretch_ratio": 1.77217,
-        "vertex_weights": [
-          {
-            "Hips": 0.66357,
-            "LeftUpperLeg": 0.22823,
-            "LeftUpperLegTwist": 0.07019,
-            "LeftLowerLeg": 0.03801
-          },
-          {
-            "LeftUpperLeg": 0.68833,
-            "LeftUpperLegTwist": 0.20443,
-            "Hips": 0.06511,
-            "LeftLowerLeg": 0.04214
-          }
-        ],
-        "vertex_coordinates": [
-          [
-            -0.051666,
-            -0.0,
-            0.687465
-          ],
-          [
-            -0.088618,
-            0.106008,
-            0.691993
-          ]
-        ]
-      },
-      "surface_area_ratio": 1.00014,
-      "volume_ratio": 0.99981,
-      "passed_edge_stretch": true,
-      "cross_section_retention": {
-        "LeftLowerArm": 1.0,
-        "RightLowerArm": 1.0,
-        "LeftHand": 1.0,
-        "RightHand": 1.0,
-        "LeftLowerLeg": 1.0607,
-        "RightLowerLeg": 1.0
-      },
-      "min_cross_section_retention": 1.0,
-      "passed_cross_section_retention": true
-    },
-    {
-      "name": "right_hip_extension_20",
-      "max_edge_stretch_ratio": 1.77217,
-      "min_edge_length_ratio": 0.56428,
-      "worst_edge": {
-        "edge_index": 1414,
-        "vertices": [
-          370,
-          1168
-        ],
-        "rest_length": 0.1123544,
-        "current_length": 0.0633993,
-        "stretch_ratio": 1.77217,
-        "vertex_weights": [
-          {
-            "RightUpperLeg": 0.68833,
-            "RightUpperLegTwist": 0.20443,
-            "Hips": 0.06511,
-            "RightLowerLeg": 0.04214
-          },
-          {
-            "Hips": 0.66357,
-            "RightUpperLeg": 0.22823,
-            "RightUpperLegTwist": 0.07019,
-            "RightLowerLeg": 0.03801
-          }
-        ],
-        "vertex_coordinates": [
-          [
-            0.088618,
-            0.106008,
-            0.691993
-          ],
-          [
-            0.051666,
-            -0.0,
-            0.687465
-          ]
-        ]
-      },
-      "surface_area_ratio": 0.99998,
-      "volume_ratio": 0.99981,
-      "passed_edge_stretch": true,
-      "cross_section_retention": {
-        "LeftLowerArm": 1.0,
-        "RightLowerArm": 1.0,
-        "LeftHand": 1.0,
-        "RightHand": 1.0,
-        "LeftLowerLeg": 1.0,
-        "RightLowerLeg": 1.0607
-      },
-      "min_cross_section_retention": 1.0,
-      "passed_cross_section_retention": true
-    },
-    {
-      "name": "left_hip_abduction_40",
-      "max_edge_stretch_ratio": 1.66233,
-      "min_edge_length_ratio": 0.68706,
-      "worst_edge": {
-        "edge_index": 2570,
-        "vertices": [
-          869,
-          1574
-        ],
-        "rest_length": 0.0922256,
-        "current_length": 0.1533097,
-        "stretch_ratio": 1.66233,
-        "vertex_weights": [
-          {
-            "Hips": 0.66357,
-            "LeftUpperLeg": 0.22823,
-            "LeftUpperLegTwist": 0.07019,
-            "LeftLowerLeg": 0.03801
-          },
-          {
-            "LeftUpperLeg": 0.3721,
-            "Hips": 0.3098,
-            "LeftLowerLeg": 0.16907,
-            "LeftUpperLegTwist": 0.14903
-          }
-        ],
-        "vertex_coordinates": [
-          [
-            -0.051666,
-            -0.0,
-            0.687465
-          ],
-          [
-            -0.067225,
-            0.0,
-            0.596561
-          ]
-        ]
-      },
-      "surface_area_ratio": 1.00462,
-      "volume_ratio": 1.00728,
-      "passed_edge_stretch": true,
-      "cross_section_retention": {
-        "LeftLowerArm": 1.0,
-        "RightLowerArm": 1.0,
-        "LeftHand": 1.0,
-        "RightHand": 1.0,
-        "LeftLowerLeg": 1.06717,
-        "RightLowerLeg": 1.0
-      },
-      "min_cross_section_retention": 1.0,
-      "passed_cross_section_retention": true
-    },
-    {
-      "name": "right_hip_abduction_40",
-      "max_edge_stretch_ratio": 3.62868,
-      "min_edge_length_ratio": 0.75801,
+      "max_edge_stretch_ratio": 3.40479,
+      "min_edge_length_ratio": 0.33857,
       "worst_edge": {
         "edge_index": 2245,
         "vertices": [
@@ -1838,18 +1621,18 @@
           1492
         ],
         "rest_length": 0.0141416,
-        "current_length": 0.0513155,
-        "stretch_ratio": 3.62868,
+        "current_length": 0.0481492,
+        "stretch_ratio": 3.40479,
         "vertex_weights": [
           {
-            "Hips": 0.97761,
-            "Spine": 0.02239
+            "Hips": 0.97651,
+            "Spine": 0.02349
           },
           {
-            "Hips": 0.64633,
-            "RightUpperLeg": 0.30876,
-            "Spine": 0.04328,
-            "RightUpperLegTwist": 0.00163
+            "Hips": 0.67051,
+            "RightUpperLeg": 0.28199,
+            "Spine": 0.04387,
+            "RightUpperLegTwist": 0.00362
           }
         ],
         "vertex_coordinates": [
@@ -1865,8 +1648,8 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.01059,
-      "volume_ratio": 1.01851,
+      "surface_area_ratio": 1.00503,
+      "volume_ratio": 0.99806,
       "passed_edge_stretch": false,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
@@ -1874,15 +1657,227 @@
         "LeftHand": 1.0,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
-        "RightLowerLeg": 1.02647
+        "RightLowerLeg": 1.06003
+      },
+      "min_cross_section_retention": 1.0,
+      "passed_cross_section_retention": true
+    },
+    {
+      "name": "left_hip_extension_20",
+      "max_edge_stretch_ratio": 1.3039,
+      "min_edge_length_ratio": 0.76693,
+      "worst_edge": {
+        "edge_index": 2564,
+        "vertices": [
+          875,
+          1573
+        ],
+        "rest_length": 0.1180655,
+        "current_length": 0.0905478,
+        "stretch_ratio": 1.3039,
+        "vertex_weights": [
+          {
+            "LeftUpperLeg": 0.73498,
+            "LeftUpperLegTwist": 0.19508,
+            "LeftLowerLeg": 0.04091,
+            "Hips": 0.02903
+          },
+          {
+            "Hips": 0.50808,
+            "LeftUpperLeg": 0.42313,
+            "LeftUpperLegTwist": 0.05916,
+            "Spine": 0.00963
+          }
+        ],
+        "vertex_coordinates": [
+          [
+            -0.187154,
+            -0.14576,
+            0.704068
+          ],
+          [
+            -0.182744,
+            -0.164928,
+            0.820484
+          ]
+        ]
+      },
+      "surface_area_ratio": 1.00015,
+      "volume_ratio": 0.9999,
+      "passed_edge_stretch": true,
+      "cross_section_retention": {
+        "LeftLowerArm": 1.0,
+        "RightLowerArm": 1.0,
+        "LeftHand": 1.0,
+        "RightHand": 1.0,
+        "LeftLowerLeg": 1.05975,
+        "RightLowerLeg": 1.0
+      },
+      "min_cross_section_retention": 1.0,
+      "passed_cross_section_retention": true
+    },
+    {
+      "name": "right_hip_extension_20",
+      "max_edge_stretch_ratio": 1.32811,
+      "min_edge_length_ratio": 0.75295,
+      "worst_edge": {
+        "edge_index": 1417,
+        "vertices": [
+          1169,
+          433
+        ],
+        "rest_length": 0.1231349,
+        "current_length": 0.0927147,
+        "stretch_ratio": 1.32811,
+        "vertex_weights": [
+          {
+            "RightUpperLeg": 0.51487,
+            "Hips": 0.40558,
+            "RightUpperLegTwist": 0.07102,
+            "RightLowerLeg": 0.00853
+          },
+          {
+            "Hips": 0.9806,
+            "Spine": 0.0194
+          }
+        ],
+        "vertex_coordinates": [
+          [
+            0.074277,
+            -0.121715,
+            0.782025
+          ],
+          [
+            0.0,
+            -0.2,
+            0.841326
+          ]
+        ]
+      },
+      "surface_area_ratio": 1.00012,
+      "volume_ratio": 0.99966,
+      "passed_edge_stretch": true,
+      "cross_section_retention": {
+        "LeftLowerArm": 1.0,
+        "RightLowerArm": 1.0,
+        "LeftHand": 1.0,
+        "RightHand": 1.0,
+        "LeftLowerLeg": 1.0,
+        "RightLowerLeg": 1.05975
+      },
+      "min_cross_section_retention": 1.0,
+      "passed_cross_section_retention": true
+    },
+    {
+      "name": "left_hip_abduction_40",
+      "max_edge_stretch_ratio": 1.52672,
+      "min_edge_length_ratio": 0.70171,
+      "worst_edge": {
+        "edge_index": 2552,
+        "vertices": [
+          869,
+          1570
+        ],
+        "rest_length": 0.0830081,
+        "current_length": 0.1267301,
+        "stretch_ratio": 1.52672,
+        "vertex_weights": [
+          {
+            "LeftUpperLeg": 0.68932,
+            "LeftUpperLegTwist": 0.2112,
+            "Hips": 0.05342,
+            "LeftLowerLeg": 0.04606
+          },
+          {
+            "LeftUpperLeg": 0.56178,
+            "Hips": 0.34735,
+            "LeftUpperLegTwist": 0.08236,
+            "LeftLowerLeg": 0.00851
+          }
+        ],
+        "vertex_coordinates": [
+          [
+            -0.051666,
+            -0.0,
+            0.687465
+          ],
+          [
+            -0.035704,
+            -0.0,
+            0.768924
+          ]
+        ]
+      },
+      "surface_area_ratio": 1.00262,
+      "volume_ratio": 1.00449,
+      "passed_edge_stretch": true,
+      "cross_section_retention": {
+        "LeftLowerArm": 1.0,
+        "RightLowerArm": 1.0,
+        "LeftHand": 1.0,
+        "RightHand": 1.0,
+        "LeftLowerLeg": 1.00197,
+        "RightLowerLeg": 1.0
+      },
+      "min_cross_section_retention": 1.0,
+      "passed_cross_section_retention": true
+    },
+    {
+      "name": "right_hip_abduction_40",
+      "max_edge_stretch_ratio": 3.37971,
+      "min_edge_length_ratio": 0.71105,
+      "worst_edge": {
+        "edge_index": 2245,
+        "vertices": [
+          479,
+          1492
+        ],
+        "rest_length": 0.0141416,
+        "current_length": 0.0477946,
+        "stretch_ratio": 3.37971,
+        "vertex_weights": [
+          {
+            "Hips": 0.97651,
+            "Spine": 0.02349
+          },
+          {
+            "Hips": 0.67051,
+            "RightUpperLeg": 0.28199,
+            "Spine": 0.04387,
+            "RightUpperLegTwist": 0.00362
+          }
+        ],
+        "vertex_coordinates": [
+          [
+            0.0,
+            0.0,
+            0.841326
+          ],
+          [
+            0.013707,
+            0.0,
+            0.844806
+          ]
+        ]
+      },
+      "surface_area_ratio": 1.00801,
+      "volume_ratio": 1.01305,
+      "passed_edge_stretch": false,
+      "cross_section_retention": {
+        "LeftLowerArm": 1.0,
+        "RightLowerArm": 1.0,
+        "LeftHand": 1.0,
+        "RightHand": 1.0,
+        "LeftLowerLeg": 1.0,
+        "RightLowerLeg": 1.00197
       },
       "min_cross_section_retention": 1.0,
       "passed_cross_section_retention": true
     },
     {
       "name": "left_knee_flex_120",
-      "max_edge_stretch_ratio": 3.59147,
-      "min_edge_length_ratio": 0.27844,
+      "max_edge_stretch_ratio": 2.03631,
+      "min_edge_length_ratio": 0.49108,
       "worst_edge": {
         "edge_index": 2590,
         "vertices": [
@@ -1890,19 +1885,19 @@
           1579
         ],
         "rest_length": 0.0876276,
-        "current_length": 0.0243988,
-        "stretch_ratio": 3.59147,
+        "current_length": 0.0430326,
+        "stretch_ratio": 2.03631,
         "vertex_weights": [
           {
-            "LeftLowerLeg": 0.4372,
-            "LeftUpperLeg": 0.4174,
-            "LeftUpperLegTwist": 0.14424,
+            "LeftUpperLeg": 0.44987,
+            "LeftLowerLeg": 0.39838,
+            "LeftUpperLegTwist": 0.15059,
             "Hips": 0.00116
           },
           {
-            "LeftLowerLeg": 0.81572,
-            "LeftUpperLeg": 0.13893,
-            "LeftUpperLegTwist": 0.04521,
+            "LeftLowerLeg": 0.56633,
+            "LeftUpperLeg": 0.33264,
+            "LeftUpperLegTwist": 0.10089,
             "Hips": 0.00014
           }
         ],
@@ -1919,24 +1914,24 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.00035,
-      "volume_ratio": 0.99844,
+      "surface_area_ratio": 1.00241,
+      "volume_ratio": 0.99893,
       "passed_edge_stretch": false,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
         "RightLowerArm": 1.0,
         "LeftHand": 1.0,
         "RightHand": 1.0,
-        "LeftLowerLeg": 0.96654,
+        "LeftLowerLeg": 1.08286,
         "RightLowerLeg": 1.0
       },
-      "min_cross_section_retention": 0.96654,
+      "min_cross_section_retention": 1.0,
       "passed_cross_section_retention": true
     },
     {
       "name": "right_knee_flex_120",
-      "max_edge_stretch_ratio": 3.59147,
-      "min_edge_length_ratio": 0.27844,
+      "max_edge_stretch_ratio": 2.03631,
+      "min_edge_length_ratio": 0.49108,
       "worst_edge": {
         "edge_index": 3270,
         "vertices": [
@@ -1944,19 +1939,19 @@
           1749
         ],
         "rest_length": 0.0876276,
-        "current_length": 0.0243988,
-        "stretch_ratio": 3.59147,
+        "current_length": 0.0430326,
+        "stretch_ratio": 2.03631,
         "vertex_weights": [
           {
-            "RightLowerLeg": 0.4372,
-            "RightUpperLeg": 0.4174,
-            "RightUpperLegTwist": 0.14424,
+            "RightUpperLeg": 0.44987,
+            "RightLowerLeg": 0.39838,
+            "RightUpperLegTwist": 0.15059,
             "Hips": 0.00116
           },
           {
-            "RightLowerLeg": 0.81572,
-            "RightUpperLeg": 0.13893,
-            "RightUpperLegTwist": 0.04521,
+            "RightLowerLeg": 0.56633,
+            "RightUpperLeg": 0.33264,
+            "RightUpperLegTwist": 0.10089,
             "Hips": 0.00014
           }
         ],
@@ -1973,8 +1968,8 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.00033,
-      "volume_ratio": 0.99842,
+      "surface_area_ratio": 1.0024,
+      "volume_ratio": 0.99889,
       "passed_edge_stretch": false,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
@@ -1982,15 +1977,15 @@
         "LeftHand": 1.0,
         "RightHand": 1.0,
         "LeftLowerLeg": 1.0,
-        "RightLowerLeg": 0.96654
+        "RightLowerLeg": 1.08286
       },
-      "min_cross_section_retention": 0.96654,
+      "min_cross_section_retention": 1.0,
       "passed_cross_section_retention": true
     },
     {
       "name": "left_ankle_flex_40",
-      "max_edge_stretch_ratio": 1.45717,
-      "min_edge_length_ratio": 0.68626,
+      "max_edge_stretch_ratio": 1.45716,
+      "min_edge_length_ratio": 0.68627,
       "worst_edge": {
         "edge_index": 2620,
         "vertices": [
@@ -1998,8 +1993,8 @@
           1587
         ],
         "rest_length": 0.0379792,
-        "current_length": 0.0260637,
-        "stretch_ratio": 1.45717,
+        "current_length": 0.0260639,
+        "stretch_ratio": 1.45716,
         "vertex_weights": [
           {
             "LeftFoot": 0.63461,
@@ -2008,7 +2003,7 @@
             "LeftToes": 0.0
           },
           {
-            "LeftLowerLeg": 0.58272,
+            "LeftLowerLeg": 0.58271,
             "LeftFoot": 0.41647,
             "LeftUpperLeg": 0.00082
           }
@@ -2027,7 +2022,7 @@
         ]
       },
       "surface_area_ratio": 0.99985,
-      "volume_ratio": 0.99994,
+      "volume_ratio": 0.99995,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
@@ -2042,8 +2037,8 @@
     },
     {
       "name": "right_ankle_flex_40",
-      "max_edge_stretch_ratio": 1.45717,
-      "min_edge_length_ratio": 0.68626,
+      "max_edge_stretch_ratio": 1.45716,
+      "min_edge_length_ratio": 0.68627,
       "worst_edge": {
         "edge_index": 3300,
         "vertices": [
@@ -2051,8 +2046,8 @@
           1757
         ],
         "rest_length": 0.0379792,
-        "current_length": 0.0260637,
-        "stretch_ratio": 1.45717,
+        "current_length": 0.0260639,
+        "stretch_ratio": 1.45716,
         "vertex_weights": [
           {
             "RightFoot": 0.63461,
@@ -2061,7 +2056,7 @@
             "RightToes": 0.0
           },
           {
-            "RightLowerLeg": 0.58272,
+            "RightLowerLeg": 0.58271,
             "RightFoot": 0.41647,
             "RightUpperLeg": 0.00082
           }
@@ -2080,7 +2075,7 @@
         ]
       },
       "surface_area_ratio": 0.99985,
-      "volume_ratio": 0.99994,
+      "volume_ratio": 0.99995,
       "passed_edge_stretch": true,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
@@ -2095,8 +2090,8 @@
     },
     {
       "name": "left_ankle_extend_40",
-      "max_edge_stretch_ratio": 1.33925,
-      "min_edge_length_ratio": 0.83767,
+      "max_edge_stretch_ratio": 1.33924,
+      "min_edge_length_ratio": 0.83768,
       "worst_edge": {
         "edge_index": 2620,
         "vertices": [
@@ -2104,8 +2099,8 @@
           1587
         ],
         "rest_length": 0.0379792,
-        "current_length": 0.0508637,
-        "stretch_ratio": 1.33925,
+        "current_length": 0.0508634,
+        "stretch_ratio": 1.33924,
         "vertex_weights": [
           {
             "LeftFoot": 0.63461,
@@ -2114,7 +2109,7 @@
             "LeftToes": 0.0
           },
           {
-            "LeftLowerLeg": 0.58272,
+            "LeftLowerLeg": 0.58271,
             "LeftFoot": 0.41647,
             "LeftUpperLeg": 0.00082
           }
@@ -2148,8 +2143,8 @@
     },
     {
       "name": "right_ankle_extend_40",
-      "max_edge_stretch_ratio": 1.33925,
-      "min_edge_length_ratio": 0.83767,
+      "max_edge_stretch_ratio": 1.33924,
+      "min_edge_length_ratio": 0.83768,
       "worst_edge": {
         "edge_index": 3300,
         "vertices": [
@@ -2157,8 +2152,8 @@
           1757
         ],
         "rest_length": 0.0379792,
-        "current_length": 0.0508637,
-        "stretch_ratio": 1.33925,
+        "current_length": 0.0508634,
+        "stretch_ratio": 1.33924,
         "vertex_weights": [
           {
             "RightFoot": 0.63461,
@@ -2167,7 +2162,7 @@
             "RightToes": 0.0
           },
           {
-            "RightLowerLeg": 0.58272,
+            "RightLowerLeg": 0.58271,
             "RightFoot": 0.41647,
             "RightUpperLeg": 0.00082
           }
@@ -2299,43 +2294,44 @@
     },
     {
       "name": "left_fist",
-      "max_edge_stretch_ratio": 4.38323,
-      "min_edge_length_ratio": 0.81793,
+      "max_edge_stretch_ratio": 2.23417,
+      "min_edge_length_ratio": 0.82235,
       "worst_edge": {
-        "edge_index": 2810,
+        "edge_index": 1223,
         "vertices": [
-          981,
-          1634
+          1072,
+          322
         ],
-        "rest_length": 0.012142,
-        "current_length": 0.0532211,
-        "stretch_ratio": 4.38323,
+        "rest_length": 0.0172059,
+        "current_length": 0.0384408,
+        "stretch_ratio": 2.23417,
         "vertex_weights": [
           {
-            "LeftHand": 0.62434,
-            "LeftMiddleDistal": 0.35812,
-            "LeftMiddleIntermediate": 0.01754
+            "LeftHand": 0.956,
+            "LeftThumbIntermediate": 0.03271,
+            "LeftThumbDistal": 0.01129
           },
           {
-            "LeftMiddleDistal": 0.5128,
-            "LeftHand": 0.4872
+            "LeftHand": 0.8,
+            "LeftThumbDistal": 0.10479,
+            "LeftThumbIntermediate": 0.09521
           }
         ],
         "vertex_coordinates": [
           [
-            -0.787372,
-            -0.189916,
-            0.838942
+            -0.60945,
+            -0.050504,
+            0.813355
           ],
           [
-            -0.787676,
-            -0.202035,
-            0.839615
+            -0.601362,
+            -0.062442,
+            0.803968
           ]
         ]
       },
-      "surface_area_ratio": 1.0036,
-      "volume_ratio": 1.00037,
+      "surface_area_ratio": 1.00164,
+      "volume_ratio": 1.00019,
       "passed_edge_stretch": false,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
@@ -2351,7 +2347,7 @@
     {
       "name": "left_finger_spread",
       "max_edge_stretch_ratio": 1.25251,
-      "min_edge_length_ratio": 0.89849,
+      "min_edge_length_ratio": 0.94451,
       "worst_edge": {
         "edge_index": 1229,
         "vertices": [
@@ -2384,7 +2380,7 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.00006,
+      "surface_area_ratio": 1.00004,
       "volume_ratio": 1.00001,
       "passed_edge_stretch": true,
       "cross_section_retention": {
@@ -2400,43 +2396,44 @@
     },
     {
       "name": "right_fist",
-      "max_edge_stretch_ratio": 4.38323,
-      "min_edge_length_ratio": 0.81793,
+      "max_edge_stretch_ratio": 2.23417,
+      "min_edge_length_ratio": 0.82235,
       "worst_edge": {
-        "edge_index": 3482,
+        "edge_index": 1824,
         "vertices": [
-          1280,
-          1802
+          414,
+          1373
         ],
-        "rest_length": 0.012142,
-        "current_length": 0.0532211,
-        "stretch_ratio": 4.38323,
+        "rest_length": 0.0172059,
+        "current_length": 0.0384408,
+        "stretch_ratio": 2.23417,
         "vertex_weights": [
           {
-            "RightHand": 0.62434,
-            "RightMiddleDistal": 0.35812,
-            "RightMiddleIntermediate": 0.01754
+            "RightHand": 0.8,
+            "RightThumbDistal": 0.10479,
+            "RightThumbIntermediate": 0.09521
           },
           {
-            "RightMiddleDistal": 0.5128,
-            "RightHand": 0.4872
+            "RightHand": 0.956,
+            "RightThumbIntermediate": 0.03271,
+            "RightThumbDistal": 0.01129
           }
         ],
         "vertex_coordinates": [
           [
-            0.787372,
-            -0.189916,
-            0.838942
+            0.601362,
+            -0.062442,
+            0.803968
           ],
           [
-            0.787676,
-            -0.202035,
-            0.839615
+            0.60945,
+            -0.050504,
+            0.813355
           ]
         ]
       },
-      "surface_area_ratio": 1.0036,
-      "volume_ratio": 1.00038,
+      "surface_area_ratio": 1.00164,
+      "volume_ratio": 1.0002,
       "passed_edge_stretch": false,
       "cross_section_retention": {
         "LeftLowerArm": 1.0,
@@ -2452,7 +2449,7 @@
     {
       "name": "right_finger_spread",
       "max_edge_stretch_ratio": 1.25251,
-      "min_edge_length_ratio": 0.89849,
+      "min_edge_length_ratio": 0.94451,
       "worst_edge": {
         "edge_index": 1834,
         "vertices": [
@@ -2485,7 +2482,7 @@
           ]
         ]
       },
-      "surface_area_ratio": 1.00006,
+      "surface_area_ratio": 1.00004,
       "volume_ratio": 1.00001,
       "passed_edge_stretch": true,
       "cross_section_retention": {
