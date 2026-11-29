@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from mathutils import Vector
-from mathutils.kdtree import KDTree
 
 from . import skeleton_spec as spec
 from .weights import blend_weight_maps, radial_falloff, smooth_weight_maps, soft_window
@@ -64,44 +63,27 @@ def _redistribute_joint_pair(weights, first, first_twist, second, second_twist, 
         weights.pop(second_twist, None)
 
 
-def _symmetrize_surface(body, tolerance: float = .05) -> int:
-    """Mirror matched surface vertices around X=0 without changing topology."""
-    tree = KDTree(len(body.data.vertices))
-    for vertex in body.data.vertices:
-        tree.insert(vertex.co, vertex.index)
-    tree.balance()
-    processed = set()
-    pairs = 0
-    for vertex in body.data.vertices:
-        if vertex.index in processed or abs(vertex.co.x) < 1e-5:
-            continue
-        target = Vector((-vertex.co.x, vertex.co.y, vertex.co.z))
-        _co, mirror_index, distance = tree.find(target)
-        if mirror_index == vertex.index or distance > tolerance:
-            continue
-        mirror_vertex = body.data.vertices[mirror_index]
-        reverse_target = Vector((
-            -mirror_vertex.co.x, mirror_vertex.co.y, mirror_vertex.co.z
-        ))
-        _reverse_co, reverse_index, reverse_distance = tree.find(reverse_target)
-        if (
-            reverse_index != vertex.index
-            or reverse_distance > tolerance
-            or mirror_index in processed
-        ):
-            continue
-        reflected = Vector((
-            -mirror_vertex.co.x, mirror_vertex.co.y, mirror_vertex.co.z
-        ))
-        midpoint = (vertex.co + reflected) * .5
-        vertex.co = midpoint
-        mirror_vertex.co = Vector((-midpoint.x, midpoint.y, midpoint.z))
-        processed.add(vertex.index)
-        processed.add(mirror_index)
-        pairs += 1
-    body.data.update()
+def _symmetrize_surface(body, tolerance: float = 1e-4) -> int:
+    """Enforce exact bilateral surface symmetry, including mesh topology."""
+    import bmesh
+
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(body.data)
+        geometry = list(bm.verts) + list(bm.edges) + list(bm.faces)
+        bmesh.ops.symmetrize(
+            bm, input=geometry, direction="-X", dist=tolerance,
+            use_shapekey=False,
+        )
+        bm.normal_update()
+        pairs = sum(1 for vertex in bm.verts if vertex.co.x < -tolerance)
+        bm.to_mesh(body.data)
+        body.data.update()
+    finally:
+        bm.free()
     body["cartoon_studio_geometry_mirror_pairs"] = pairs
     body["cartoon_studio_geometry_mirror_tolerance"] = tolerance
+    body["cartoon_studio_geometry_symmetry_method"] = "bmesh_topology_negative_x_to_positive_x"
     return pairs
 
 

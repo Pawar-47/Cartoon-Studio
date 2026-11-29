@@ -364,6 +364,8 @@ def test_foundry_surface_is_symmetrized_before_weight_generation() -> None:
     body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
     assert "def _symmetrize_surface(body" in body
     assert "_symmetrize_surface(body)" in body
+    assert "bmesh.ops.symmetrize(" in body
+    assert 'direction="-X"' in body
     assert "cartoon_studio_geometry_mirror_pairs" in body
 
 
@@ -512,8 +514,9 @@ def test_foundry_hand_knuckle_radii_and_spacing_avoid_branch_overlap() -> None:
 
 def test_foundry_fist_pose_uses_finger_flexion_axis() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
-    assert 'fist[side + digit + segment] = ((1, 0, 0), -degrees)' in source
+    assert 'fist[side + digit + segment] = ((1, 0, 0), degrees)' in source
     assert 'spread[side + digit + "Proximal"]' in source
+    assert '(0, 1, 0), (digit_index - 2) * 8 * sign' in source
 
 
 def test_foundry_integrity_report_records_non_manifold_edge_evidence() -> None:
@@ -764,3 +767,25 @@ def test_foundry_body_skin_graph_remains_a_connected_tree() -> None:
         stack.extend(adjacency[current] - seen)
     assert seen == nodes
     assert len(skeleton_spec.BODY_SKIN_EDGES) == len(nodes) - 1
+
+
+def test_foundry_neutral_fingers_extend_downward_with_index_next_to_thumb() -> None:
+    for side, sign in (("Left", -1), ("Right", 1)):
+        thumb_x = skeleton_spec.JOINTS[f"{side}ThumbBase"][0]
+        index = skeleton_spec.JOINTS[f"{side}Knuckle1"]
+        little = skeleton_spec.JOINTS[f"{side}Knuckle4"]
+        tip = skeleton_spec.JOINTS[f"{side}Finger1Tip"]
+        assert abs(index[0] - thumb_x) < .02
+        assert (little[0] - index[0]) * sign > .12
+        assert tip[2] < index[2] - .15
+        assert abs(tip[1] - index[1]) < .01
+
+
+def test_foundry_hand_knuckle_chain_remains_the_brief_required_row() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "skeleton_spec.py").read_text(encoding="utf-8")
+    for side in ("Left", "Right"):
+        assert f'(f"{side}Palm", f"{side}Knuckle1")' in source
+        assert f'(f"{side}Knuckle1", f"{side}Knuckle2")' in source
+        assert f'(f"{side}Knuckle2", f"{side}Knuckle3")' in source
+        assert f'(f"{side}Knuckle3", f"{side}Knuckle4")' in source
+

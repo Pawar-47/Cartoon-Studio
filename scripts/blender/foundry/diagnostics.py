@@ -198,9 +198,11 @@ def _pose_cases():
                 ("Intermediate", 55),
                 ("Distal", 45),
             ):
-                fist[side + digit + segment] = ((1, 0, 0), -degrees)
+                # Positive X curls a downward finger toward the rear-facing palm (+Y).
+                fist[side + digit + segment] = ((1, 0, 0), degrees)
+            # Downward fingers fan in X when rotated around world Y.
             spread[side + digit + "Proximal"] = (
-                (0, 0, 1), (2 - digit_index) * 8 * sign
+                (0, 1, 0), (digit_index - 2) * 8 * sign
             )
         add(side.lower() + "_fist", **fist)
         add(side.lower() + "_finger_spread", **spread)
