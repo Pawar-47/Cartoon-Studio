@@ -55,3 +55,173 @@ def mesh_integrity(obj) -> dict:
             len(islands) == 1 and non_manifold == 0 and loose == 0 and zero_area == 0
         ),
     }
+
+
+def _evaluated_surface(obj):
+    import bpy
+    evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = evaluated.to_mesh()
+    try:
+        coordinates = [vertex.co.copy() for vertex in mesh.vertices]
+        edges = [tuple(edge.vertices) for edge in mesh.edges]
+        area = sum(polygon.area for polygon in mesh.polygons)
+        try:
+            volume = abs(float(mesh.calc_volume(signed=True)))
+        except (AttributeError, RuntimeError, TypeError):
+            volume = None
+        return coordinates, edges, area, volume
+    finally:
+        evaluated.to_mesh_clear()
+
+
+def _pose_cases():
+    cases = []
+    def add(name, **bones):
+        cases.append({"name": name, "bones": bones})
+    add("left_arm_raise_90", LeftUpperArm=(0, 0, 90))
+    add("left_arm_raise_150", LeftUpperArm=(0, 0, 150))
+    add("right_arm_raise_90", RightUpperArm=(0, 0, -90))
+    add("right_arm_raise_150", RightUpperArm=(0, 0, -150))
+    add("left_arm_forward_90", LeftUpperArm=(90, 0, 0))
+    add("right_arm_forward_90", RightUpperArm=(-90, 0, 0))
+    add("left_elbow_flex_120", LeftLowerArm=(120, 0, 0))
+    add("right_elbow_flex_120", RightLowerArm=(-120, 0, 0))
+    add("left_wrist_flex_60", LeftHand=(60, 0, 0))
+    add("left_wrist_extend_60", LeftHand=(-60, 0, 0))
+    add("right_wrist_flex_60", RightHand=(-60, 0, 0))
+    add("left_forearm_twist_60", LeftLowerArmTwist=(0, 0, 60))
+    add("right_forearm_twist_60", RightLowerArmTwist=(0, 0, -60))
+    add("left_thigh_twist_60", LeftUpperLegTwist=(0, 0, 60))
+    add("right_thigh_twist_60", RightUpperLegTwist=(0, 0, -60))
+    add("neck_turn_70", Neck=(0, 0, 70))
+    add("neck_tilt_40", Neck=(40, 0, 0))
+    add("spine_bend_40", Spine=(40, 0, 0))
+    add("spine_twist_30", Spine=(0, 0, 30))
+    add("left_hip_flex_90", LeftUpperLeg=(90, 0, 0))
+    add("right_hip_flex_90", RightUpperLeg=(-90, 0, 0))
+    add("left_hip_abduction_40", LeftUpperLeg=(0, 0, 40))
+    add("right_hip_abduction_40", RightUpperLeg=(0, 0, -40))
+    add("left_knee_flex_120", LeftLowerLeg=(120, 0, 0))
+    add("right_knee_flex_120", RightLowerLeg=(-120, 0, 0))
+    add("left_ankle_flex_40", LeftFoot=(40, 0, 0))
+    add("right_ankle_flex_40", RightFoot=(-40, 0, 0))
+    add("left_toe_flex_40", LeftToes=(40, 0, 0))
+    add("right_toe_flex_40", RightToes=(-40, 0, 0))
+    for side, sign in (("Left", 1), ("Right", -1)):
+        for digit in ("Thumb", "Index", "Middle", "Ring", "Little"):
+            for segment in ("Proximal", "Intermediate", "Distal"):
+                add(
+                    side.lower() + "_" + digit.lower() + "_fist",
+                    **{side + digit + segment: (70 * sign, 0, 0)},
+                )
+    return cases
+
+
+def run_pose_battery(body, armature, stretch_limit=1.8):
+    """Measure deformation of the current body-only rig; garment metrics wait for Batch 3."""
+    import bpy
+    import math
+    rest_coordinates = [vertex.co.copy() for vertex in body.data.vertices]
+    rest_edges = [tuple(edge.vertices) for edge in body.data.edges]
+    rest_lengths = [(rest_coordinates[a] - rest_coordinates[b]).length for a, b in rest_edges]
+    rest_area = sum(polygon.area for polygon in body.data.polygons)
+    try:
+        rest_volume = abs(float(body.data.calc_volume(signed=True)))
+    except (AttributeError, RuntimeError, TypeError):
+        rest_volume = None
+    results = []
+    original_mode = armature.data.pose_position
+    armature.data.pose_position = "POSE"
+    try:
+        for case in _pose_cases():
+            for pose_bone in armature.pose.bones:
+                pose_bone.rotation_mode = "XYZ"
+                pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+            for bone_name, degrees in case["bones"].items():
+                pose_bone = armature.pose.bones.get(bone_name)
+                if pose_bone is None:
+                    raise RuntimeError("Pose battery references missing bone: " + bone_name)
+                pose_bone.rotation_euler = tuple(math.radians(value) for value in degrees)
+            bpy.context.view_layer.update()
+            coordinates, _edges, area, volume = _evaluated_surface(body)
+            stretch = []
+            min_ratio = 1.0
+            for (a, b), rest_length in zip(rest_edges, rest_lengths):
+                if rest_length <= 1e-9:
+                    continue
+                current = (coordinates[a] - coordinates[b]).length
+                ratio = current / rest_length
+                min_ratio = min(min_ratio, ratio)
+                stretch.append(max(ratio, 1.0 / max(ratio, 1e-9)))
+            max_stretch = max(stretch, default=1.0)
+            volume_ratio = (
+                volume / rest_volume
+                if volume is not None and rest_volume and rest_volume > 1e-12
+                else None
+            )
+            results.append({
+                "name": case["name"],
+                "max_edge_stretch_ratio": round(max_stretch, 5),
+                "min_edge_length_ratio": round(min_ratio, 5),
+                "surface_area_ratio": round(area / rest_area, 5) if rest_area else None,
+                "volume_ratio": round(volume_ratio, 5) if volume_ratio is not None else None,
+                "passed_edge_stretch": max_stretch <= stretch_limit,
+            })
+    finally:
+        for pose_bone in armature.pose.bones:
+            pose_bone.rotation_mode = "XYZ"
+            pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+        armature.data.pose_position = original_mode
+        bpy.context.view_layer.update()
+    return {
+        "pose_count": len(results),
+        "stretch_limit": stretch_limit,
+        "passed": all(row["passed_edge_stretch"] for row in results),
+        "poses": results,
+        "garment_clearance": "not_applicable_batch_1",
+        "seam_separation": "not_applicable_batch_1",
+        "joint_cross_section_retention": "not_measured",
+        "visual_acceptance": "pending_user_review",
+    }
+
+
+def weight_integrity(obj):
+    """Measure glTF influence limits, normalization and finger-chain isolation."""
+    names = {group.index: group.name for group in obj.vertex_groups}
+    zero = over_limit = non_normalized = finger_violations = 0
+    max_sum_error = 0.0
+    max_influences = 0
+    digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
+    for vertex in obj.data.vertices:
+        active = {
+            names[item.group]: item.weight for item in vertex.groups
+            if item.group in names and item.weight > 1e-6
+        }
+        count = len(active)
+        max_influences = max(max_influences, count)
+        if not active:
+            zero += 1
+            continue
+        if count > 4:
+            over_limit += 1
+        error = abs(sum(active.values()) - 1.0)
+        max_sum_error = max(max_sum_error, error)
+        if error > 1e-4:
+            non_normalized += 1
+        active_digits = [
+            (("Left" if name.startswith("Left") else "Right"),
+             next((token for token in digit_tokens if token in name), None))
+            for name in active
+            if name.startswith(("Left", "Right"))
+            and any(token in name for token in digit_tokens)
+        ]
+        if len(set(active_digits)) > 1:
+            finger_violations += 1
+    return {
+        "zero_weight_vertices": zero,
+        "vertices_over_four_influences": over_limit,
+        "vertices_with_non_normalized_weights": non_normalized,
+        "max_weight_sum_error": round(max_sum_error, 8),
+        "max_influences": max_influences,
+        "finger_isolation_violations": finger_violations,
+    }

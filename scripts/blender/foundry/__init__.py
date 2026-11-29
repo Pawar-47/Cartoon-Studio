@@ -1,7 +1,7 @@
 """Shared Blender character foundry package, version 3."""
 from __future__ import annotations
 
-from .diagnostics import mesh_integrity
+from .diagnostics import mesh_integrity, run_pose_battery, weight_integrity
 from .skeleton_spec import GENERATOR_VERSION, RIG_PROFILE_ID, skeleton_payload
 
 
@@ -25,6 +25,8 @@ def build_character(recipe=None):
     except Exception:
         raise
     integrity = mesh_integrity(body)
+    integrity.update(weight_integrity(body))
+    pose_report = run_pose_battery(body, armature)
     return {
         "generator_path": "blender_foundry_v3",
         "generator_version": GENERATOR_VERSION,
@@ -38,13 +40,14 @@ def build_character(recipe=None):
         "body_builder": "Blender Skin modifier graph + subdivision",
         "weight_source": body.get("cartoon_studio_weight_source", "unknown"),
         "body_integrity": integrity,
+        "pose_battery": pose_report,
         "skeleton_spec": skeleton_payload(gender),
-        "status": "batch_1_anatomy_foundation_pending_visual_acceptance",
+        "status": "batch_1_pose_battery_generated_visual_acceptance_pending",
         "not_yet_implemented": [
             "quad-loop head and grown facial features",
             "body-derived garments and drape",
             "production hair and headwear",
             "full expression and Urdu viseme system",
-            "pose-battery and modular kit review pack",
+            "modular kit review pack",
         ],
     }

@@ -70,3 +70,18 @@ def test_foundry_face_control_bones_do_not_receive_body_skin_weights() -> None:
     assert deform["LeftEye"] is False
     assert deform["RightEye"] is False
     assert deform["Jaw"] is False
+
+
+def test_foundry_diagnostics_include_full_body_pose_battery_and_weight_metrics() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    for required in (
+        "def run_pose_battery(", "left_arm_raise_150", "left_elbow_flex_120",
+        "left_knee_flex_120", "finger_isolation_violations", "max_weight_sum_error",
+    ):
+        assert required in source
+
+
+def test_foundry_build_exports_pose_battery_in_manifest_details() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "__init__.py").read_text(encoding="utf-8")
+    assert "pose_report = run_pose_battery(body, armature)" in source
+    assert '"pose_battery": pose_report' in source
