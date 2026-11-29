@@ -147,8 +147,9 @@ def _pose_cases():
     return cases
 
 
-def _joint_cross_section_radius(body, armature, coordinates, bone_name, tolerance=.025):
+def _joint_cross_section_metrics(body, armature, coordinates, bone_name, tolerance=.025):
     from mathutils import Vector
+
     pose_bone = armature.pose.bones.get(bone_name)
     if pose_bone is None:
         return None
@@ -162,20 +163,88 @@ def _joint_cross_section_radius(body, armature, coordinates, bone_name, toleranc
     if axis_local.length < 1e-8:
         return None
     axis_local.normalize()
-    radial = []
+    samples = []
     for coordinate in coordinates:
         offset = coordinate - joint_local
-        axial = offset.dot(axis_local)
-        if abs(axial) <= tolerance:
-            radial.append((offset - axis_local * axial).length)
-    if len(radial) < 6 and tolerance < .08:
-        return _joint_cross_section_radius(
+        if abs(offset.dot(axis_local)) <= tolerance:
+            samples.append(coordinate)
+    if len(samples) < 6 and tolerance < .08:
+        return _joint_cross_section_metrics(
             body, armature, coordinates, bone_name, tolerance * 2.0
         )
-    if len(radial) < 6:
+    if len(samples) < 6:
         return None
+    centroid = sum(samples, Vector()) / len(samples)
+    pivot_delta = joint_local - centroid
+    pivot_offset = (
+        pivot_delta - axis_local * pivot_delta.dot(axis_local)
+    ).length
+    radial = []
+    for coordinate in samples:
+        offset = coordinate - centroid
+        radial.append((offset - axis_local * offset.dot(axis_local)).length)
     radial.sort()
-    return radial[min(len(radial) - 1, int((len(radial) - 1) * .90))]
+    radius = radial[min(len(radial) - 1, int((len(radial) - 1) * .90))]
+    return {
+        "radius": radius,
+        "pivot_offset": pivot_offset,
+        "sample_count": len(samples),
+    }
+
+
+def _joint_cross_section_radius(body, armature, coordinates, bone_name, tolerance=.025):
+    metrics = _joint_cross_section_metrics(
+        body, armature, coordinates, bone_name, tolerance
+    )
+    return metrics["radius"] if metrics else None
+
+
+def _limb_centerline_metrics(body, armature, coordinates):
+    from mathutils import Vector
+
+    body_inverse = body.matrix_world.inverted()
+    names = (
+        "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm",
+        "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg",
+    )
+    bone_rows = {
+        name: (head_key, tail_key)
+        for name, head_key, tail_key, _parent, _deform in _skeleton_spec.BONES
+    }
+    measurements = {}
+    for bone_name in names:
+        head_key, tail_key = bone_rows[bone_name]
+        start_world = armature.matrix_world @ Vector(_skeleton_spec.JOINTS[head_key])
+        end_world = armature.matrix_world @ Vector(_skeleton_spec.JOINTS[tail_key])
+        start = body_inverse @ start_world
+        end = body_inverse @ end_world
+        segment = end - start
+        if segment.length < 1e-8:
+            measurements[bone_name] = None
+            continue
+        axis = segment.normalized()
+        offsets, counts = [], []
+        for fraction in (.25, .5, .75):
+            center = start + segment * fraction
+            tolerance = max(.018, min(.035, segment.length * .025))
+            samples = [
+                coordinate for coordinate in coordinates
+                if abs((coordinate - center).dot(axis)) <= tolerance
+            ]
+            counts.append(len(samples))
+            if len(samples) < 6:
+                offsets.append(None)
+                continue
+            centroid = sum(samples, Vector()) / len(samples)
+            delta = centroid - center
+            offsets.append((delta - axis * delta.dot(axis)).length)
+        valid = [value for value in offsets if value is not None]
+        measurements[bone_name] = {
+            "sample_offsets": offsets,
+            "sample_counts": counts,
+            "max_centerline_offset": max(valid) if len(valid) == 3 else None,
+        }
+    return measurements
 
 
 def run_pose_battery(body, armature, stretch_limit=1.8):
@@ -210,10 +279,41 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
             _rest_surface,
             _rest_volume,
         ) = _evaluated_surface(body)
-        rest_joint_radii = {
-            name: _joint_cross_section_radius(body, armature, rest_coordinates_evaluated, name)
+        rest_joint_metrics = {
+            name: _joint_cross_section_metrics(
+                body, armature, rest_coordinates_evaluated, name
+            )
             for name in joint_bones
         }
+        rest_joint_radii = {
+            name: row["radius"] if row else None
+            for name, row in rest_joint_metrics.items()
+        }
+        rest_pivot_offsets = {
+            name: row["pivot_offset"] if row else None
+            for name, row in rest_joint_metrics.items()
+        }
+        pivot_offset_ratios = {
+            name: (
+                offset / rest_joint_radii[name]
+                if offset is not None and rest_joint_radii.get(name)
+                else None
+            )
+            for name, offset in rest_pivot_offsets.items()
+        }
+        centerline_metrics = _limb_centerline_metrics(
+            body, armature, rest_coordinates_evaluated
+        )
+        centerline_passed = all(
+            row is not None
+            and row["max_centerline_offset"] is not None
+            and row["max_centerline_offset"] <= .02
+            for row in centerline_metrics.values()
+        )
+        pivot_containment_passed = all(
+            value is not None and value <= .25
+            for value in pivot_offset_ratios.values()
+        )
         for case in _pose_cases():
             for pose_bone in armature.pose.bones:
                 pose_bone.rotation_mode = "XYZ"
@@ -283,10 +383,27 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
         "pose_count": len(results),
         "stretch_limit": stretch_limit,
         "rotation_units": "degrees_in_local_XYZ_euler",
-        "passed": all(
-            row["passed_edge_stretch"] and row["passed_cross_section_retention"]
-            for row in results
+        "passed": (
+            all(
+                row["passed_edge_stretch"] and row["passed_cross_section_retention"]
+                for row in results
+            )
+            and centerline_passed
+            and pivot_containment_passed
         ),
+        "passed_limb_centerline_alignment": centerline_passed,
+        "limb_centerline_tolerance": .02,
+        "limb_centerline_metrics": centerline_metrics,
+        "passed_joint_pivot_containment": pivot_containment_passed,
+        "joint_pivot_containment_ratio_limit": .25,
+        "rest_joint_pivot_offsets": {
+            name: round(value, 6) if value is not None else None
+            for name, value in rest_pivot_offsets.items()
+        },
+        "rest_joint_pivot_offset_radius_ratios": {
+            name: round(value, 5) if value is not None else None
+            for name, value in pivot_offset_ratios.items()
+        },
         "poses": results,
         "garment_clearance": "not_applicable_batch_1",
         "seam_separation": "not_applicable_batch_1",

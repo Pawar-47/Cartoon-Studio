@@ -87,6 +87,16 @@ def verify_foundry_v3(gltf: dict, inspection: dict, manifest: dict, label: str) 
         raise RuntimeError(
             f"{label}: Foundry v3 pose battery missing or failed: " + json.dumps(pose)
         )
+    if not pose.get("passed_limb_centerline_alignment"):
+        raise RuntimeError(
+            f"{label}: mesh centre-line to bone distance exceeds 0.02: "
+            + json.dumps(pose.get("limb_centerline_metrics", {}))
+        )
+    if not pose.get("passed_joint_pivot_containment"):
+        raise RuntimeError(
+            f"{label}: joint pivot exceeds the 0.25-radius cross-section limit: "
+            + json.dumps(pose.get("rest_joint_pivot_offset_radius_ratios", {}))
+        )
     if inspection.get("skeleton_count", 0) != 1:
         raise RuntimeError(f"{label}: Godot did not import exactly one Foundry v3 skeleton")
     imported_bones = {

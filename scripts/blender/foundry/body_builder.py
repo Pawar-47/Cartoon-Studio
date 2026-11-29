@@ -195,6 +195,43 @@ def _create_armature_and_weights(body):
                 side, digit, bone_name,
                 Vector(spec.JOINTS[head_key]), Vector(spec.JOINTS[tail_key]),
             ))
+    # Distribute primary limb rotation into twist bones with a smooth 0..1 ramp.
+    bone_rows = {
+        name: (head_key, tail_key)
+        for name, head_key, tail_key, _parent, _deform in spec.BONES
+    }
+    twist_pairs = (
+        ("UpperArm", "UpperArmTwist"),
+        ("LowerArm", "LowerArmTwist"),
+        ("UpperLeg", "UpperLegTwist"),
+    )
+    for side in ("Left", "Right"):
+        for base_suffix, twist_suffix in twist_pairs:
+            base_name = side + base_suffix
+            twist_name = side + twist_suffix
+            head_key, tail_key = bone_rows[base_name]
+            start = Vector(spec.JOINTS[head_key])
+            end = Vector(spec.JOINTS[tail_key])
+            segment = end - start
+            length_squared = segment.length_squared
+            if length_squared <= 1e-10:
+                continue
+            for vertex_index, vertex in enumerate(body.data.vertices):
+                if _segment_distance(vertex.co, start, end) > .18:
+                    continue
+                factor = max(
+                    0.0,
+                    min(1.0, (vertex.co - start).dot(segment) / length_squared),
+                )
+                factor = factor * factor * (3.0 - 2.0 * factor)
+                weights = smoothed[vertex_index]
+                primary = weights.get(base_name, 0.0)
+                transferred = primary * factor
+                if transferred <= 1e-8:
+                    continue
+                weights[base_name] = primary - transferred
+                weights[twist_name] = weights.get(twist_name, 0.0) + transferred
+
     digit_bones = {
         name for _side, _digit, name, _start, _end in finger_segments
     }
