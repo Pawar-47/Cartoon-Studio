@@ -159,6 +159,40 @@ def _pose_cases():
         add(side.lower() + "_finger_spread", **spread)
     return cases
 
+def apply_pose_case(armature, case):
+    """Apply a pose case's world-axis rotations through each bone's local frame."""
+    import math
+
+    from mathutils import Quaternion, Vector
+
+    for pose_bone in armature.pose.bones:
+        pose_bone.rotation_mode = "QUATERNION"
+        pose_bone.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+    for bone_name, pose in case["bones"].items():
+        pose_bone = armature.pose.bones.get(bone_name)
+        if pose_bone is None:
+            raise RuntimeError("Pose battery references missing bone: " + bone_name)
+        axis_spec, degrees = pose
+        if axis_spec == "bone":
+            local_axis = Vector((0.0, 1.0, 0.0))
+        else:
+            world_axis = Vector(axis_spec)
+            armature_axis = (
+                armature.matrix_world.to_3x3().inverted() @ world_axis
+            )
+            local_axis = (
+                armature.data.bones[bone_name].matrix_local.to_3x3().inverted()
+                @ armature_axis
+            )
+        if local_axis.length < 1e-8:
+            raise RuntimeError("Pose battery has a zero rotation axis: " + bone_name)
+        local_axis.normalize()
+        pose_bone.rotation_mode = "QUATERNION"
+        pose_bone.rotation_quaternion = Quaternion(
+            local_axis, math.radians(degrees)
+        )
+
+
 def _joint_cross_section_metrics(body, armature, coordinates, bone_name, tolerance=.025):
     from mathutils import Vector
 
@@ -285,10 +319,7 @@ def _limb_centerline_metrics(body, armature, coordinates):
 
 def run_pose_battery(body, armature, stretch_limit=1.8):
     """Measure deformation of the current body-only rig; garment metrics wait for Batch 3."""
-    import math
-
     import bpy
-    from mathutils import Quaternion, Vector
 
     rest_coordinates = [vertex.co.copy() for vertex in body.data.vertices]
     rest_edges = [tuple(edge.vertices) for edge in body.data.edges]
@@ -352,32 +383,7 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
             for value in pivot_offset_ratios.values()
         )
         for case in _pose_cases():
-            for pose_bone in armature.pose.bones:
-                pose_bone.rotation_mode = "QUATERNION"
-                pose_bone.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
-            for bone_name, pose in case["bones"].items():
-                pose_bone = armature.pose.bones.get(bone_name)
-                if pose_bone is None:
-                    raise RuntimeError("Pose battery references missing bone: " + bone_name)
-                axis_spec, degrees = pose
-                if axis_spec == "bone":
-                    local_axis = Vector((0.0, 1.0, 0.0))
-                else:
-                    world_axis = Vector(axis_spec)
-                    armature_axis = (
-                        armature.matrix_world.to_3x3().inverted() @ world_axis
-                    )
-                    local_axis = (
-                        armature.data.bones[bone_name].matrix_local.to_3x3().inverted()
-                        @ armature_axis
-                    )
-                if local_axis.length < 1e-8:
-                    raise RuntimeError("Pose battery has a zero rotation axis: " + bone_name)
-                local_axis.normalize()
-                pose_bone.rotation_mode = "QUATERNION"
-                pose_bone.rotation_quaternion = Quaternion(
-                    local_axis, math.radians(degrees)
-                )
+            apply_pose_case(armature, case)
             bpy.context.view_layer.update()
             coordinates, _edges, area, volume = _evaluated_surface(body)
             stretch = []

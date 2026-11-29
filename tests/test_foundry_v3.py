@@ -293,3 +293,17 @@ def test_pose_battery_uses_world_axis_quaternions_and_local_limb_samples() -> No
     assert "armature.data.bones[bone_name].matrix_local" in diagnostics
     assert "inner_radius <= radial <= outer_radius" in diagnostics
     assert 'radius_limit = max(spec.RADII[head_key][gender]) * 1.55' in diagnostics
+
+
+
+def test_review_pack_uses_the_same_world_axis_pose_applier_as_numeric_battery() -> None:
+    diagnostics = (
+        BLENDER_SCRIPTS / "foundry" / "diagnostics.py"
+    ).read_text(encoding="utf-8")
+    factory = (
+        BLENDER_SCRIPTS / "asset_factory.py"
+    ).read_text(encoding="utf-8")
+    assert "def apply_pose_case(armature, case)" in diagnostics
+    assert "apply_pose_case(armature, case)" in diagnostics
+    assert "apply_pose_case(rig_object, case)" in factory
+    assert "rotation_euler = tuple(math.radians(value) for value in degrees)" not in factory

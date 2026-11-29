@@ -62,3 +62,8 @@ The latest Blender 4.5.17 execution confirms one connected manifold body with no
 ## Latest Blender finding
 
 The latest run passed body connectivity and weight integrity, including the four-influence, normalized-weight and finger-isolation checks. It then failed the pose battery because the measurement sampler included unrelated geometry in each slice and the pose cases applied local XYZ rotations that did not produce the intended world-space motions. The centre-line and joint-pivot samplers now use the skeleton's gender-specific radii to isolate the correct limb cross-section; pose cases now apply world-axis rotations through bone-local quaternions. Run one fresh Blender/Godot checkpoint to validate these changes.
+
+
+## Pose renderer compatibility correction
+
+The latest run exposed a call-site mismatch: the numeric pose battery used the new world-axis quaternion format, but the Blender review renderer still interpreted pose values as XYZ Euler triples. A shared `apply_pose_case` helper now drives both the numeric measurements and the rendered pose images. The next full Blender run will test the shared implementation.

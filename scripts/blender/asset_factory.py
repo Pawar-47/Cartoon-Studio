@@ -1557,18 +1557,12 @@ def main():
         camera.data.lens = original_camera_lens
         # Render the same pose cases used by the numeric battery so the owner
         # can inspect deformation rather than relying on scalar diagnostics.
-        from foundry.diagnostics import _pose_cases
+        from foundry.diagnostics import _pose_cases, apply_pose_case
         rig_object = bpy.data.objects.get(details.get("rig", ""))
         pose_dir = review_dir / "poses"
         pose_dir.mkdir(parents=True, exist_ok=True)
         for case in _pose_cases():
-            for pose_bone in rig_object.pose.bones:
-                pose_bone.rotation_mode = "XYZ"
-                pose_bone.rotation_euler = (0.0, 0.0, 0.0)
-            for bone_name, degrees in case["bones"].items():
-                pose_bone = rig_object.pose.bones.get(bone_name)
-                if pose_bone is not None:
-                    pose_bone.rotation_euler = tuple(math.radians(value) for value in degrees)
+            apply_pose_case(rig_object, case)
             bpy.context.view_layer.update()
             camera.location = (3.7, -8.5, 3.0)
             camera.rotation_euler = (Vector((0, 0, 1.48)) - camera.location).to_track_quat("-Z", "Y").to_euler()
@@ -1579,7 +1573,8 @@ def main():
             bpy.ops.render.render(write_still=True)
             review_files.append("review/poses/" + case["name"] + ".png")
         for pose_bone in rig_object.pose.bones:
-            pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+            pose_bone.rotation_mode = "QUATERNION"
+            pose_bone.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
         bpy.context.view_layer.update()
         camera.matrix_world = original_camera_matrix
         camera.data.lens = original_camera_lens

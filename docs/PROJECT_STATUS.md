@@ -102,3 +102,8 @@ The latest Blender 4.5.17 run produced a single manifold body: 1 component, 0 no
 ## 2026-11-29 — Pose-battery measurement correction
 
 The latest Blender execution cleared body topology and weight integrity after the mutual-mirror changes, then exposed a flaw in the new measurement code: the cross-section and centre-line samplers included unrelated torso/limb vertices from the same plane, and the pose battery used local XYZ rotations that did not represent the intended world-space poses. The diagnostics now constrain each sample to the expected joint/limb radius from the shared skeleton spec, and pose cases use world-axis quaternions transformed into each bone's local frame. The next run must validate the corrected measurements; no pose or visual gate is claimed yet.
+
+
+## 2026-11-29 — Shared pose applier
+
+The first run with world-axis quaternion pose cases reached the Blender review renderer but failed because the renderer still expected the old Euler tuple format. The numeric pose battery and the Blender review pack now share one `apply_pose_case` function, so the exact same world-axis quaternion transforms are used for measurements and rendered previews. The latest Blender attempt did not yet reach the corrected pose battery; a fresh run is required.
