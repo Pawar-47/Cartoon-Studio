@@ -76,6 +76,13 @@ def _symmetrize_surface(body, tolerance: float = 1e-4) -> int:
             bm, input=geometry, direction="-X", dist=tolerance,
             use_shapekey=False,
         )
+        bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=tolerance)
+        wire_edges = [edge for edge in bm.edges if not edge.link_faces]
+        if wire_edges:
+            bmesh.ops.delete(bm, geom=wire_edges, context="EDGES")
+        loose_verts = [vertex for vertex in bm.verts if not vertex.link_edges]
+        if loose_verts:
+            bmesh.ops.delete(bm, geom=loose_verts, context="VERTS")
         bm.normal_update()
         pairs = sum(1 for vertex in bm.verts if vertex.co.x < -tolerance)
         bm.to_mesh(body.data)
@@ -131,6 +138,215 @@ def _relax_joint_surface(body, centres, radius, iterations=6, factor=.5):
     body.vertex_groups.remove(group)
     body.data.update()
     return relaxed
+
+
+def _bridge_wrist_hands(body) -> int:
+    """Bridge detached Skin-modifier palm islands to their forearm wrist loops."""
+    import math
+
+    import bmesh
+    from mathutils import Vector
+
+    bm = bmesh.new()
+    bridge_counts = {"Left": 0, "Right": 0}
+    try:
+        bm.from_mesh(body.data)
+        bm.normal_update()
+
+        def connected_components():
+            unseen = set(bm.verts)
+            found = []
+            while unseen:
+                component = set()
+                stack = [unseen.pop()]
+                while stack:
+                    vertex = stack.pop()
+                    component.add(vertex)
+                    for edge in vertex.link_edges:
+                        other = edge.other_vert(vertex)
+                        if other in unseen:
+                            unseen.remove(other)
+                            stack.append(other)
+                found.append(component)
+            return found
+
+        def component_centre(component):
+            return sum((vertex.co for vertex in component), Vector()) / len(component)
+
+        def closest_component(point, components):
+            return min(components, key=lambda component: (component_centre(component) - point).length)
+
+        def boundary_loops_near(point, radius, component):
+            remaining = {
+                edge for edge in bm.edges
+                if edge.is_boundary
+                and edge.verts[0] in component
+                and edge.verts[1] in component
+                and ((edge.verts[0].co + edge.verts[1].co) * 0.5 - point).length <= radius
+            }
+            loops = []
+            while remaining:
+                seed = next(iter(remaining))
+                loop = set()
+                stack = [seed]
+                while stack:
+                    edge = stack.pop()
+                    if edge not in remaining:
+                        continue
+                    remaining.remove(edge)
+                    loop.add(edge)
+                    for vertex in edge.verts:
+                        stack.extend(
+                            linked for linked in vertex.link_edges
+                            if linked in remaining and linked.is_boundary
+                        )
+                vertices = {vertex for edge in loop for vertex in edge.verts}
+                if loop and all(
+                    sum(1 for edge in vertex.link_edges if edge in loop) == 2
+                    for vertex in vertices
+                ):
+                    loops.append(list(loop))
+            return loops
+
+        def closest_loop(point, radius, component):
+            loops = boundary_loops_near(point, radius, component)
+            if not loops:
+                return None
+
+            def loop_distance(loop):
+                vertices = {vertex for edge in loop for vertex in edge.verts}
+                centre = sum((vertex.co for vertex in vertices), Vector()) / len(vertices)
+                return (centre - point).length
+
+            return min(loops, key=loop_distance)
+
+        def cap_patch(component, point, axis):
+            faces = [
+                face for face in bm.faces
+                if all(vertex in component for vertex in face.verts)
+            ]
+            ranked = sorted(
+                faces,
+                key=lambda face: (
+                    (face.calc_center_median() - point).length
+                    + (1.0 - abs(face.normal.dot(axis))) * .08
+                ),
+            )
+            if not ranked:
+                return [], []
+            seed = ranked[0]
+            seed_centre = seed.calc_center_median()
+            seed_dot = abs(seed.normal.dot(axis))
+            seed_distance = (seed_centre - point).length
+            diagnostics = [
+                {
+                    "centre": [round(value, 5) for value in face.calc_center_median()],
+                    "normal_dot": round(face.normal.dot(axis), 5),
+                    "distance": round((face.calc_center_median() - point).length, 5),
+                }
+                for face in ranked[:6]
+            ]
+            if seed_distance > .20 or seed_dot < .15:
+                return [], diagnostics
+            patch = []
+            threshold = max(.20, seed_dot - .25)
+            for face in faces:
+                centre = face.calc_center_median()
+                if (
+                    (centre - seed_centre).length <= .055
+                    and (centre - point).length <= .20
+                    and abs(face.normal.dot(axis)) >= threshold
+                ):
+                    patch.append(face)
+            return patch or [seed], diagnostics
+
+        for side in ("Left", "Right"):
+            wrist = Vector(spec.JOINTS[side + "Wrist"])
+            palm = Vector(spec.JOINTS[side + "Palm"])
+            axis = (palm - wrist).normalized()
+            components = connected_components()
+            if len(components) <= 1:
+                continue
+            body_component = max(components, key=len)
+            hand_candidates = [component for component in components if component is not body_component]
+            if not hand_candidates:
+                raise RuntimeError(f"{side} wrist bridge has no separate hand component")
+            hand_component = closest_component(palm, hand_candidates)
+
+            arm_loop = closest_loop(wrist, .22, body_component)
+            palm_loop = closest_loop(palm, .22, hand_component)
+            arm_diagnostics = []
+            palm_diagnostics = []
+            if not arm_loop:
+                arm_caps, arm_diagnostics = cap_patch(body_component, wrist, axis)
+                if arm_caps:
+                    bmesh.ops.delete(bm, geom=arm_caps, context="FACES")
+                    components = connected_components()
+                    body_component = max(components, key=len)
+                    arm_loop = closest_loop(wrist, .22, body_component)
+            if not palm_loop:
+                palm_caps, palm_diagnostics = cap_patch(hand_component, palm, axis)
+                if palm_caps:
+                    bmesh.ops.delete(bm, geom=palm_caps, context="FACES")
+                    components = connected_components()
+                    hand_candidates = [component for component in components if component is not max(components, key=len)]
+                    if hand_candidates:
+                        hand_component = closest_component(palm, hand_candidates)
+                    palm_loop = closest_loop(palm, .22, hand_component)
+
+            if not arm_loop or not palm_loop:
+                raise RuntimeError(
+                    f"{side} wrist boundary selection failed: "
+                    f"arm_loop={len(arm_loop or [])} palm_loop={len(palm_loop or [])}; "
+                    f"arm_faces={arm_diagnostics} palm_faces={palm_diagnostics}"
+                )
+
+            arm_count, palm_count = len(arm_loop), len(palm_loop)
+            target_count = math.lcm(arm_count, palm_count)
+            if target_count > 128:
+                raise RuntimeError(
+                    f"{side} wrist loops require excessive resampling: "
+                    f"{arm_count} vs {palm_count}"
+                )
+            if target_count != arm_count:
+                bmesh.ops.subdivide_edges(
+                    bm, edges=arm_loop, cuts=target_count // arm_count - 1,
+                    use_grid_fill=False,
+                )
+            if target_count != palm_count:
+                bmesh.ops.subdivide_edges(
+                    bm, edges=palm_loop, cuts=target_count // palm_count - 1,
+                    use_grid_fill=False,
+                )
+
+            components = connected_components()
+            body_component = max(components, key=len)
+            hand_candidates = [component for component in components if component is not body_component]
+            hand_component = closest_component(palm, hand_candidates)
+            arm_loop = closest_loop(wrist, .22, body_component)
+            palm_loop = closest_loop(palm, .22, hand_component)
+            if not arm_loop or not palm_loop or len(arm_loop) != len(palm_loop):
+                raise RuntimeError(f"{side} wrist loop resampling failed")
+            bmesh.ops.bridge_loops(bm, edges=arm_loop + palm_loop)
+            bridge_counts[side] = len(arm_loop)
+            bm.normal_update()
+
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        final_components = connected_components()
+        if len(final_components) != 1:
+            sizes = sorted((len(component) for component in final_components), reverse=True)
+            raise RuntimeError(
+                f"Wrist bridge did not produce one body component: "
+                f"components={len(final_components)} sizes={sizes}"
+            )
+        bm.to_mesh(body.data)
+        body.data.update()
+    finally:
+        bm.free()
+    body["cartoon_studio_wrist_bridge_left_vertices"] = bridge_counts["Left"]
+    body["cartoon_studio_wrist_bridge_right_vertices"] = bridge_counts["Right"]
+    body["cartoon_studio_wrist_bridge_method"] = "component_aware_bmesh_bridge_loops"
+    return bridge_counts["Left"] + bridge_counts["Right"]
 
 
 def _create_skin_graph(gender: str):
@@ -203,6 +419,9 @@ def _create_skin_graph(gender: str):
     body["cartoon_studio_relaxed_joint_vertices"] = relaxed
 
     _symmetrize_surface(body)
+    # The hand islands are separate surfaces when the Skin modifier cannot join
+    # them at the wrist, so they are bridged before any weight is generated.
+    _bridge_wrist_hands(body)
     # The symmetrizer keeps one half and mirrors it onto the other, so whatever
     # flap the first relaxation left now sits on both hips; one more short pass
     # over the pelvis socket takes it off both.

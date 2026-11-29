@@ -247,3 +247,23 @@ CI #747 run 46244980993: Blender generated the male review pack; pose battery FA
 ## Resume checkpoint — CI #748 and joint smoothing batch (2026-11-29)
 
 CI #748 run 46245395737: Blender generated the male review pack; pose battery FAIL 25/42. Test job failed only two Ruff E501 lines in bridge-fraction assertions. Worst: shoulder raise150 12.36362x, neck turn3.96067x, neck tilt3.56330x, spine twist3.63767x, hip flex2.61959x, knee2.45820x, wrist2.23802x, elbow2.19609x, fist3.57198x. The six-ring bridge did not materially fix the shoulder seam; measured evidence points to weight differences between adjacent vertices in joint transition bands. Next commit applies stronger localized topology smoothing around Spine, Neck, Shoulder, Elbow, Wrist, Hip and Knee; adds Spine/Chest/Hips centreline smoothing; raises distal Hand share to .18; and wraps Ruff E501 lines. Preserve the body-only Skin graph, six bridge rings, BMesh geometry symmetry, downward fingers, reduced fist curl and KDTree weight mirror. Run one CI and inspect the complete 42-pose report. No threshold changes and no visual acceptance request until male/female and all gates pass.
+
+
+## Resume checkpoint — CI #749 and wrist connectivity repair (2026-11-29)
+
+CI #749 run 46245783497: Python test job PASS; Blender body connectivity FAIL before pose battery. Main body component: 3,038 vertices; disconnected left/right hand components: 138 vertices each (bounds x ±.626–.715, z .681–.944); 3 loose centre-line vertices and 2 wire edges at x=0,y=±.2,z=.841. This is a real hand/wrist topology failure, not a weight-only issue. The correction brief's 3.1.3 specifically permits a hand-written BMesh palm patch bridged to the wrist loop when Skin topology is poor. Next patch removes wrist/palm cap faces, extracts and resamples each loop to a common count, bridges with bmesh.ops.bridge_loops, and verifies one component; symmetry cleanup also merges midline duplicates and deletes wire edges. The joint smoothing batch is retained but has not yet been measured because the pose battery was blocked by connectivity. Next: one CI run; first confirm one component/zero wires, then evaluate pose battery. Keep all thresholds fixed and keep main untouched.
+
+
+## Resume checkpoint — CI #750 (2026-11-29)
+
+CI #750 run 46246301281: test job failed only Ruff I001 import sorting in _bridge_wrist_hands; Blender failed in BMesh cap deletion with ValueError duplicate BMFace because wrist and palm Euclidean search radii overlapped. The cap planes are .12 units apart. Corrected selection now uses axial projection along wrist→palm, wrist at0 and palm at segment length, tolerance .045, radial bound .16; union is converted to a set before deletion. Import order corrected. Next: one CI run; verify cap faces are independently selected, boundary loops found/resampled, BMesh bridge produces one connected component, then proceed to pose battery. No CI overlap; no threshold changes.
+
+
+## Resume checkpoint — CI #751 (2026-11-29)
+
+CI #751 run 46246475512: test job failed earlier due Ruff import ordering (corrected in commit 347d5b7); Blender helper reached cap selection but found arm_caps=0 and palm_caps=51. The wrist and palm Euclidean/axial cap filters were not symmetric: the arm cap may already be a boundary loop or may sit outside the tight axial window; the palm selection included too many sloped faces. Next patch checks for existing boundary loops first, removes only the missing cap side, applies a broader wrist cap search (axial .085, radial .18, normal .35) and stricter palm search (axial .055, radial .13, normal .78), and logs nearest face centers/normals/projections on failure. This is diagnostic and corrective; no threshold changes.
+
+
+## Resume checkpoint — CI #752 (2026-11-29)
+
+CI #752 run 46246710272: test job failed one stale assertion after selector refactor; Blender wrist bridge ran but final component count remained3. The previous closest-loop routine was not component-aware and could select a loop on the hand island as the supposed arm loop. Replaced it with component-aware logic: largest component is body, hand component is nearest Palm, boundary loops are filtered by component membership, missing caps are selected from faces belonging only to that component, loops are resampled to LCM count and bridged. Next: one CI; inspect component sizes and cap/loop diagnostics if it still fails. No pose threshold changes.

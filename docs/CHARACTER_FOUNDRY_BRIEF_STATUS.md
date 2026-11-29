@@ -179,26 +179,50 @@ CI #747 generated the male review pack after restoring KDTree and retaining the 
 CI #748 Blender generated the male pack, but the pose battery remained 25/42; worst shoulder raise150 12.36362x, neck turn3.96067x, neck tilt3.56330x, spine twist3.63767x, hip flex2.61959x, knee2.45820x, wrist2.23802x, elbow2.19609x, fist3.57198x. The six-ring bridge only marginally changed the shoulder edge; the remaining dominant defect is abrupt group ownership across adjacent vertices around actual joint centres. The test job failed only on two Ruff E501 lines in the newly expanded bridge assertions. This patch increases topology-aware smoothing locally around Spine, Neck, Shoulder, Elbow, Wrist, Hip and Knee using the measured joint-centred distance masks, without global smoothing or changing geometry/rig coordinates. It also increases distal finger-to-Hand transition to reduce the measured fist boundary discontinuity. The two long assertions are wrapped. All 1.8 pose thresholds remain unchanged.
 
 
-## 2026-11-29 — Surface correction: joint fillets, bilateral surface, eyes
+## 2026-11-29 — CI #749: actual hand connectivity failure
+
+CI #749 test job passed. Blender runtime failed the body connectivity gate before pose testing: the main body was one component (3,038 vertices), but left and right hand/palm/finger regions were separate 138-vertex components; two wire edges and three loose centre-line vertices also remained after BMesh symmetrization. The hand bounds are at the wrist/palm region (x ±0.63–0.71, z .68–.94), proving these are the hand branches, not detached props. The correction brief explicitly allows replacing poor Skin-modifier palm junction topology with a hand-written BMesh patch bridged to the wrist loop. This patch now removes the Skin cap at each wrist and palm, extracts both boundary loops, resamples to a shared LCM vertex count, and joins them with bmesh.ops.bridge_loops. It also welds symmetry midline duplicates and removes zero-face wire edges/loose vertices. The bridge verifies exactly one connected component before returning. Pose tests did not run in #749 because connectivity failed; the stronger joint-weight smoothing remains unmeasured until connectivity passes.
+
+
+## 2026-11-29 — CI #750 BMesh bridge selection correction
+
+CI #750 test job found only a Ruff import-order violation in the new wrist helper. Blender reached the new BMesh code, confirming the helper is invoked, but cap-face selection used overlapping Euclidean search spheres around wrist and palm (only .12 units apart). The same BMFace could be selected as both an arm cap and palm cap, causing BMesh to reject duplicate geometry in delete(). This patch separates cap selection by projection along the wrist-to-palm axis: wrist plane at axial 0, palm plane at the exact segment length, each with .045 tolerance and a radial .16 limit; the final face list is also set-deduplicated. Import order is corrected. Next CI should now reach loop extraction/resampling/bridge and report any geometric selection mismatch explicitly.
+
+
+## 2026-11-29 — CI #751: wrist cap geometry diagnostics
+
+CI #751 Python tests were still running when inspected. Blender reached the wrist helper but reported arm_caps=0 and palm_caps=51. The original Euclidean selector was too strict on the forearm cap and too broad on the palm side. The helper is revised to reuse an existing wrist/palm boundary loop when present, only remove cap faces for the missing side, use different axial/radial/normal thresholds for wrist and palm, and include nearest-face coordinate/normal diagnostics if no loop is found. This avoids deleting the same cap face twice and will expose the actual Skin-modifier endpoint geometry if selection still fails.
+
+
+## 2026-11-29 — CI #752: component-aware wrist bridge
+
+CI #752 test job failed one stale source assertion after the cap selector was revised. Blender successfully passed the earlier duplicate-face failure but the final component check still found three islands, showing that the nearest-loop search had selected loops without proving they belonged to the main arm component and the hand component. The helper is now component-aware: it computes connected components, selects the largest as the body and the hand component nearest each Palm joint, first reuses a boundary loop from the correct component, otherwise removes a cap patch selected only within that component, then resamples and bridges those two specific loops. The final connected-component sizes are included in any failure. This removes the prior risk of bridging two loops on the same hand island.
+
+
+## 2026-11-29 — Surface correction: joint fillets, subdivision, eyes
 
 Owner review of the published pack reported a fold at the elbow and a wedge of
 surface over one hip. Reading the generated surface found one shared cause: the
-Skin modifier is not bilaterally symmetric and fans its surface at every graph
-branch. The pose report had already measured the asymmetry as a 0.0436 joint-pivot
-offset on one hip against 0.0034 on the other, and the same output fans a flap at
-the pelvis branch and pinches where the forearm narrows.
+Skin modifier fans its surface at every graph branch, so a fat branch leaving a
+fat node builds a thin flap at the pelvis socket and a limb that narrows builds a
+pinch where the forearm meets the elbow. The pose report had measured the pelvis
+flap as a joint-pivot offset of .2562 radius ratios on the hips, above the .25
+containment limit.
 
 Changes in this batch: subdivision raised from one level to two, so the surface
-has real resolution between the cage loops; every joint sphere relaxed through a
-feathered vertex group, before and after the bilateral symmetrizer, with a weld
-pass over the mirror seam; the shoulder weight envelope narrowed to the arm
-surface, because at a .40 radial reach it also caught torso vertices .29 from the
-arm axis and made them 83% upper arm; three edge-graph passes added after the
-joint overrides so the steps those masks leave are closed before the influence
-cap; eye sockets deepened, the eyeballs seated in them and the eye spheres raised
-to 48x32 so the iris and pupil bands are round; brow, lid and lip displacement
-raised within the brief's .05 amplitude limit.
+has resolution between the cage loops instead of reading as joined primitives;
+every joint sphere relaxed through a feather-weighted SMOOTH modifier, once
+before the bilateral symmetrizer and once after the wrist bridge, which takes the
+pelvis flap off both hips instead of only carrying it across the midline; the
+shoulder weight envelope narrowed to the arm surface, because at a .40 radial
+reach it also caught torso vertices .29 from the arm axis and made them 83% upper
+arm; three edge-graph passes added after the joint overrides so the steps those
+masks leave are closed before the four-influence cap; eye sockets deepened, the
+eyeballs seated in them and the eye spheres raised to 48x32 so the iris and
+pupil bands are round; brow, lid and lip displacement raised within the brief's
+.05 amplitude limit.
 
-The downward neutral fingers with the index beside the thumb are kept unchanged
-from the previous batch. No acceptance threshold changed; the measured result of
-this batch is the committed `docs/review-pack/male/pose-battery.json`.
+The hand-island wrist bridge, the six-ring head bridge, the downward neutral
+fingers with the index beside the thumb, and every canonical joint coordinate
+are kept unchanged. No acceptance threshold changed; the measured result of this
+batch is the committed `docs/review-pack/male/pose-battery.json`.
