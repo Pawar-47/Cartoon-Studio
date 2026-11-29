@@ -201,3 +201,9 @@ def test_foundry_pose_battery_enforces_cross_section_retention_floor() -> None:
     assert "rest_joint_cross_section_radii" in source
     assert "passed_cross_section_retention" in source
     assert ">= .70" in source
+
+
+def test_foundry_pose_battery_fails_if_any_joint_cross_section_is_unmeasured() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "value is not None and value >= .70" in source
+    assert "for value in cross_section_ratios.values()" in source

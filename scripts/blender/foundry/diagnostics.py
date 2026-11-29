@@ -229,7 +229,10 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
                 "passed_edge_stretch": max_stretch <= stretch_limit,
                 "cross_section_retention": cross_section_ratios,
                 "min_cross_section_retention": min_cross_section_retention,
-                "passed_cross_section_retention": min_cross_section_retention is not None and min_cross_section_retention >= .70,
+                "passed_cross_section_retention": all(
+                    value is not None and value >= .70
+                    for value in cross_section_ratios.values()
+                ),
             })
     finally:
         for pose_bone in armature.pose.bones:
