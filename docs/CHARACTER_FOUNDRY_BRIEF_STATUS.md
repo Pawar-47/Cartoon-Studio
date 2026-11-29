@@ -308,3 +308,31 @@ shows a real lens, and keeps the neck-cut boundary weld. The face still carries
 no readable brow, nose or lips: the displacement fields are within the brief's
 0.05 amplitude limit but are too shallow to read at the render scale, which is
 the outstanding Batch 2 work.
+
+
+
+## 2026-11-29 — Hand layout and eyeball lens
+
+The latest pack's hand close-up shows the two named faults directly, and both
+are in the skeleton spec, not in the weights:
+
+- the four digits sat on a knuckle row that runs **across** the body
+  (x −0.66 … −0.84), so they sprouted from the palm's outer rim like the teeth
+  of a comb and did not line up with the forearm;
+- the thumb left that same rim and read as a second bone standing beside the
+  forearm, and the wrist bridge added a narrow strip that made the forearm look
+  like two bones as well.
+
+The hand is rebuilt anatomically for an arm hanging at the side with the palm
+facing the thigh: the knuckle row now runs front-to-back (y −0.066 … +0.066) in
+four lanes at x ±0.715, the digits hang down with a slight forward curl, the
+thumb leaves the palm's front-inner corner and points forward, inward and down,
+and the palm's cross-section is wide front-to-back and thin across the body
+(0.075 × 0.115 instead of 0.115 × 0.075). Both wrists are then relaxed at a
+0.17 sphere over ten passes, which collapses the bridge strip into the forearm.
+
+The eyeball is now a **lens** instead of a ball: it is flattened to 0.62 of its
+depth, re-seated at a 0.054 radius with a 0.032 socket, and built at 96 × 64
+segments so the iris and pupil bands are round instead of a blocky square. Both
+eyes are present in the pack's front and three-quarter face renders; a side
+turnaround necessarily shows one.

@@ -62,11 +62,14 @@ HEAD_PROFILE = (
     (3.045, .070, .055, .065, .0),
 )
 
-EYE_RADIUS = {"male": .058, "female": .055}
+EYE_RADIUS = {"male": .054, "female": .052}
+# Front-to-back flattening of the eyeball: it is a lens seated in the socket,
+# not a ball stuck on the face.
+EYE_FLATTEN = .62
 # The eyeball has to show a real lens of sclera, iris and pupil inside the lid
-# opening. Seated too deep the pack showed one small dark dot instead of an eye;
-# placed too far forward it reads as a ball stuck on the head.
-EYE_CENTRE = {"male": (-.145, -.215, 2.615), "female": (-.148, -.213, 2.617)}
+# opening. Seated too deep the pack showed one small dark dot; pushed forward it
+# showed two balls stuck on the face.
+EYE_CENTRE = {"male": (-.145, -.222, 2.615), "female": (-.148, -.220, 2.617)}
 EYE_LOOK = (0.0, -1.0, 0.0)
 # Sclera, iris and pupil bands as angles from the forward gaze direction.
 IRIS_CONE_DEGREES = 26.0
@@ -103,7 +106,7 @@ def feature_fields(gender: str = "male") -> tuple:
     # bulging out of the face.
     for sign in (-1.0, 1.0):
         add((sign * .145, -.268, 2.618), (.088, .078, .052),
-            (0.0, 1.0, 0.0), .026, .024)
+            (0.0, 1.0, 0.0), .032, .030)
         add((sign * .145, -.280, 2.688), (.084, .042, .019),
             (0.0, -1.0, 0.0), .012, .011)
         add((sign * .145, -.278, 2.558), (.077, .042, .015),
@@ -355,11 +358,18 @@ def build_eyes(gender: str = "male", armature=None):
     pieces = []
     for sign in (-1.0, 1.0):
         bpy.ops.mesh.primitive_uv_sphere_add(
-            segments=48, ring_count=32, radius=radius,
+            segments=96, ring_count=64, radius=radius,
             location=(sign * centre_x, centre_y, centre_z),
         )
         piece = bpy.context.object
         piece.name = "Eye | ball " + ("L" if sign < 0 else "R")
+        # An eyeball is a lens, not a ball. Flattened front-to-back it sits in
+        # the socket and shows a round iris; left round it bulges out of the
+        # face as a sphere.
+        piece.scale = (1.0, EYE_FLATTEN, 1.0)
+        bpy.ops.object.transform_apply(
+            location=False, rotation=False, scale=True,
+        )
         for polygon in piece.data.polygons:
             polygon.use_smooth = True
         pieces.append(piece)

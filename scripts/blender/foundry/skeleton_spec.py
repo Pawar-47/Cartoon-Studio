@@ -24,23 +24,26 @@ JOINTS = {
     "LeftUpperArm": (-0.56, 0.0, 1.56),
     "LeftElbow": (-0.68, 0.0, 1.31),
     "LeftWrist": (-0.73, 0.0, 1.03),
-    "LeftPalm": (-0.73, 0.015, 0.91),
-    # Index is adjacent to the thumb; little finger is the outermost digit.
-    "LeftKnuckle1": (-0.66, 0.0, 0.87),
-    "LeftKnuckle2": (-0.72, 0.0, 0.87),
-    "LeftKnuckle3": (-0.78, 0.0, 0.87),
-    "LeftKnuckle4": (-0.84, 0.0, 0.87),
-    "LeftThumbBase": (-0.66, -0.005, 0.91),
+    "LeftPalm": (-0.73, 0.0, 0.90),
+    # The hand hangs at the side with its palm facing the thigh, so the knuckle
+    # row runs front-to-back and the digits hang down. A row across the body put
+    # the four digits on the palm's outer rim, where they read as the teeth of a
+    # comb, and left the thumb standing beside the forearm like a second bone.
+    "LeftKnuckle1": (-0.715, -0.066, 0.836),
+    "LeftKnuckle2": (-0.715, -0.022, 0.840),
+    "LeftKnuckle3": (-0.715, 0.022, 0.840),
+    "LeftKnuckle4": (-0.715, 0.066, 0.836),
+    "LeftThumbBase": (-0.688, -0.078, 0.888),
     "RightShoulder": (0.40, 0.0, 1.80),
     "RightUpperArm": (0.56, 0.0, 1.56),
     "RightElbow": (0.68, 0.0, 1.31),
     "RightWrist": (0.73, 0.0, 1.03),
-    "RightPalm": (0.73, 0.015, 0.91),
-    "RightKnuckle1": (0.66, 0.0, 0.87),
-    "RightKnuckle2": (0.72, 0.0, 0.87),
-    "RightKnuckle3": (0.78, 0.0, 0.87),
-    "RightKnuckle4": (0.84, 0.0, 0.87),
-    "RightThumbBase": (0.66, -0.005, 0.91),
+    "RightPalm": (0.73, 0.0, 0.90),
+    "RightKnuckle1": (0.715, -0.066, 0.836),
+    "RightKnuckle2": (0.715, -0.022, 0.840),
+    "RightKnuckle3": (0.715, 0.022, 0.840),
+    "RightKnuckle4": (0.715, 0.066, 0.836),
+    "RightThumbBase": (0.688, -0.078, 0.888),
     "LeftHip": (-0.19, 0.0, 0.95),
     "LeftKnee": (-0.19, 0.0, 0.50),
     "LeftAnkle": (-0.19, 0.0, 0.10),
@@ -72,25 +75,34 @@ JOINTS = {
 
 def _finger_joints(side: str, sign: float) -> None:
     knuckles = [f"{side}Knuckle{i}" for i in range(1, 5)]
-    # Neutral fingers hang below the palm (-Z), not forward into the camera (-Y).
-    # Knuckle 1 is the index beside the thumb; knuckle 4 is the little finger.
-    lengths = (0.17, 0.19, 0.18, 0.15)
+    # The knuckle row already runs front-to-back, so every digit owns its lane
+    # and no extra sideways spread is needed. The digits hang down (-Z) and curl
+    # slightly forward (-Y), which is a relaxed hand at the side.
+    lengths = (0.145, 0.165, 0.155, 0.125)
     for index, (knuckle, length) in enumerate(zip(knuckles, lengths), start=1):
         x, y, z = JOINTS[knuckle]
-        spread = (index - 2.5) * 0.008 * sign
         JOINTS[f"{side}Finger{index}Intermediate"] = (
-            x + spread, y, z - length * 0.52
+            x, y - 0.004, z - length * 0.50
         )
         JOINTS[f"{side}Finger{index}Distal"] = (
-            x + spread * 1.25, y, z - length
+            x, y - 0.010, z - length * 0.95
         )
         JOINTS[f"{side}Finger{index}Tip"] = (
-            x + spread * 1.35, y, z - length * 1.12
+            x, y - 0.014, z - length * 1.05
         )
     x, y, z = JOINTS[f"{side}ThumbBase"]
-    JOINTS[f"{side}ThumbIntermediate"] = (x + sign * -0.045, y - 0.035, z - 0.045)
-    JOINTS[f"{side}ThumbDistal"] = (x + sign * -0.075, y - 0.060, z - 0.075)
-    JOINTS[f"{side}ThumbTip"] = (x + sign * -0.085, y - 0.075, z - 0.095)
+    # The thumb leaves the front-inner corner of the palm and points forward,
+    # inward and down. Its chain stays in the palm plane so it cannot stand
+    # beside the forearm.
+    JOINTS[f"{side}ThumbIntermediate"] = (
+        x - sign * 0.020, y - 0.028, z - 0.048
+    )
+    JOINTS[f"{side}ThumbDistal"] = (
+        x - sign * 0.034, y - 0.048, z - 0.082
+    )
+    JOINTS[f"{side}ThumbTip"] = (
+        x - sign * 0.040, y - 0.058, z - 0.100
+    )
 
 _finger_joints("Left", -1.0)
 _finger_joints("Right", 1.0)
@@ -215,7 +227,10 @@ for side in ("Left", "Right"):
         f"{side}UpperArm": {"male": (.105,.10), "female": (.093,.088)},
         f"{side}Elbow": {"male": (.083,.078), "female": (.074,.07)},
         f"{side}Wrist": {"male": (.055,.052), "female": (.048,.046)},
-        f"{side}Palm": {"male": (.115,.075), "female": (.10,.065)},
+        # The palm is wide front-to-back and thin across the body, not the
+        # other way round: with the width across X the hand read as a paddle
+        # standing edge-on to the thigh.
+        f"{side}Palm": {"male": (.075,.115), "female": (.065,.10)},
         f"{side}Knuckle1": {"male": (.026,.025), "female": (.023,.022)},
         f"{side}Knuckle2": {"male": (.026,.025), "female": (.023,.022)},
         f"{side}Knuckle3": {"male": (.026,.025), "female": (.023,.022)},
