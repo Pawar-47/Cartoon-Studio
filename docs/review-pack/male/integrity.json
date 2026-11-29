@@ -43,14 +43,14 @@
       "edge_length": 0.003328,
       "linked_face_count": 3,
       "linked_face_areas": [
-        4.205e-05,
         0.00055893,
+        4.205e-05,
         5.374e-05
       ]
     },
     {
       "vertices": [
-        1530,
+        1529,
         486
       ],
       "coordinates": [
@@ -73,7 +73,7 @@
     },
     {
       "vertices": [
-        11,
+        1530,
         425
       ],
       "coordinates": [
@@ -144,7 +144,7 @@
     },
     {
       "vertices": [
-        593,
+        505,
         495
       ],
       "coordinates": [
@@ -167,7 +167,7 @@
     },
     {
       "vertices": [
-        507,
+        515,
         537
       ],
       "coordinates": [
@@ -186,6 +186,75 @@
       "linked_face_count": 1,
       "linked_face_areas": [
         0.01362224
+      ]
+    },
+    {
+      "vertices": [
+        486,
+        1530
+      ],
+      "coordinates": [
+        [
+          -0.709367,
+          0.01551,
+          0.851997
+        ],
+        [
+          -0.706789,
+          0.048624,
+          0.849171
+        ]
+      ],
+      "edge_length": 0.033334,
+      "linked_face_count": 1,
+      "linked_face_areas": [
+        0.00167644
+      ]
+    },
+    {
+      "vertices": [
+        495,
+        507
+      ],
+      "coordinates": [
+        [
+          -0.398677,
+          0.0,
+          1.972794
+        ],
+        [
+          -0.358808,
+          0.06505,
+          1.945678
+        ]
+      ],
+      "edge_length": 0.080971,
+      "linked_face_count": 1,
+      "linked_face_areas": [
+        0.01362224
+      ]
+    },
+    {
+      "vertices": [
+        469,
+        593
+      ],
+      "coordinates": [
+        [
+          0.694765,
+          -0.023281,
+          0.856936
+        ],
+        [
+          0.693092,
+          -0.024751,
+          0.856696
+        ]
+      ],
+      "edge_length": 0.002241,
+      "linked_face_count": 1,
+      "linked_face_areas": [
+        4.25e-05
       ]
     },
     {
@@ -213,25 +282,25 @@
     },
     {
       "vertices": [
-        448,
-        1893
+        636,
+        1889
       ],
       "coordinates": [
         [
-          0.696304,
-          -0.024711,
-          0.859517
+          0.68967,
+          0.005703,
+          0.847429
         ],
         [
-          0.695397,
-          -0.008294,
-          0.855183
+          0.684803,
+          0.020815,
+          0.851943
         ]
       ],
-      "edge_length": 0.017004,
+      "edge_length": 0.016506,
       "linked_face_count": 1,
       "linked_face_areas": [
-        4.205e-05
+        0.00030574
       ]
     },
     {
@@ -305,75 +374,6 @@
     },
     {
       "vertices": [
-        486,
-        11
-      ],
-      "coordinates": [
-        [
-          -0.709367,
-          0.01551,
-          0.851997
-        ],
-        [
-          -0.706789,
-          0.048624,
-          0.849171
-        ]
-      ],
-      "edge_length": 0.033334,
-      "linked_face_count": 1,
-      "linked_face_areas": [
-        0.00167644
-      ]
-    },
-    {
-      "vertices": [
-        424,
-        1530
-      ],
-      "coordinates": [
-        [
-          -0.714522,
-          -0.050719,
-          0.857648
-        ],
-        [
-          -0.711944,
-          -0.017605,
-          0.854823
-        ]
-      ],
-      "edge_length": 0.033334,
-      "linked_face_count": 1,
-      "linked_face_areas": [
-        0.00154812
-      ]
-    },
-    {
-      "vertices": [
-        495,
-        598
-      ],
-      "coordinates": [
-        [
-          -0.398677,
-          0.0,
-          1.972794
-        ],
-        [
-          -0.358808,
-          0.06505,
-          1.945678
-        ]
-      ],
-      "edge_length": 0.080971,
-      "linked_face_count": 1,
-      "linked_face_areas": [
-        0.01362224
-      ]
-    },
-    {
-      "vertices": [
         444,
         1906
       ],
@@ -397,7 +397,7 @@
     },
     {
       "vertices": [
-        515,
+        600,
         549
       ],
       "coordinates": [
@@ -558,48 +558,25 @@
     },
     {
       "vertices": [
-        636,
-        1889
+        424,
+        1529
       ],
       "coordinates": [
         [
-          0.68967,
-          0.005703,
-          0.847429
+          -0.714522,
+          -0.050719,
+          0.857648
         ],
         [
-          0.684803,
-          0.020815,
-          0.851943
+          -0.711944,
+          -0.017605,
+          0.854823
         ]
       ],
-      "edge_length": 0.016506,
+      "edge_length": 0.033334,
       "linked_face_count": 1,
       "linked_face_areas": [
-        0.00030574
-      ]
-    },
-    {
-      "vertices": [
-        428,
-        1892
-      ],
-      "coordinates": [
-        [
-          -0.696304,
-          -0.024711,
-          0.859517
-        ],
-        [
-          -0.695397,
-          -0.008294,
-          0.855183
-        ]
-      ],
-      "edge_length": 0.017004,
-      "linked_face_count": 1,
-      "linked_face_areas": [
-        4.205e-05
+        0.00154812
       ]
     },
     {
@@ -627,6 +604,29 @@
     },
     {
       "vertices": [
+        448,
+        1893
+      ],
+      "coordinates": [
+        [
+          0.696304,
+          -0.024711,
+          0.859517
+        ],
+        [
+          0.695397,
+          -0.008294,
+          0.855183
+        ]
+      ],
+      "edge_length": 0.017004,
+      "linked_face_count": 1,
+      "linked_face_areas": [
+        4.205e-05
+      ]
+    },
+    {
+      "vertices": [
         469,
         1905
       ],
@@ -650,48 +650,48 @@
     },
     {
       "vertices": [
-        469,
-        508
+        549,
+        1888
       ],
       "coordinates": [
         [
-          0.694765,
-          -0.023281,
-          0.856936
+          -0.68967,
+          0.005703,
+          0.847429
         ],
         [
-          0.693092,
-          -0.024751,
-          0.856696
+          -0.684803,
+          0.020815,
+          0.851943
         ]
       ],
-      "edge_length": 0.002241,
+      "edge_length": 0.016506,
       "linked_face_count": 1,
       "linked_face_areas": [
-        4.25e-05
+        0.00030574
       ]
     },
     {
       "vertices": [
-        428,
-        1896
+        240,
+        600
       ],
       "coordinates": [
         [
-          -0.696304,
-          -0.024711,
-          0.859517
+          -0.691418,
+          -0.026222,
+          0.856457
         ],
         [
-          -0.698727,
-          -0.026885,
-          0.861349
+          -0.690544,
+          -0.01026,
+          0.851943
         ]
       ],
-      "edge_length": 0.003735,
+      "edge_length": 0.016612,
       "linked_face_count": 1,
       "linked_face_areas": [
-        0.00019463
+        0.00033154
       ]
     },
     {
@@ -717,48 +717,48 @@
     },
     {
       "vertices": [
-        488,
-        1891
+        516,
+        1551
       ],
       "coordinates": [
         [
-          0.683327,
-          0.035137,
-          0.856813
+          0.709367,
+          0.01551,
+          0.851997
         ],
         [
-          0.68378,
-          0.036875,
-          0.857675
+          0.706789,
+          0.048624,
+          0.849171
         ]
       ],
-      "edge_length": 0.001992,
+      "edge_length": 0.033334,
       "linked_face_count": 1,
       "linked_face_areas": [
-        7.771e-05
+        0.00167644
       ]
     },
     {
       "vertices": [
-        844,
-        1895
+        428,
+        1892
       ],
       "coordinates": [
         [
-          -0.689299,
-          0.048011,
-          0.859668
+          -0.696304,
+          -0.024711,
+          0.859517
         ],
         [
-          -0.686766,
-          0.043312,
-          0.859102
+          -0.695397,
+          -0.008294,
+          0.855183
         ]
       ],
-      "edge_length": 0.005368,
+      "edge_length": 0.017004,
       "linked_face_count": 1,
       "linked_face_areas": [
-        0.00027846
+        4.205e-05
       ]
     }
   ],
@@ -779,59 +779,59 @@
   "mirrored_vertex_pairs": 1607,
   "vertices_without_mirror": 0,
   "mirror_vertex_coverage_ratio": 0.980476,
-  "mirror_weight_max_error": 0.00152899,
+  "mirror_weight_max_error": 0.00153591,
   "bone_weight_coverage": {
     "Hips": {
       "weighted_vertices": 181,
-      "total_weight": 84.63262
+      "total_weight": 84.63261
     },
     "Spine": {
-      "weighted_vertices": 389,
-      "total_weight": 34.86114
+      "weighted_vertices": 383,
+      "total_weight": 34.64373
     },
     "Chest": {
       "weighted_vertices": 631,
-      "total_weight": 86.67409
+      "total_weight": 86.47319
     },
     "Neck": {
       "weighted_vertices": 29,
-      "total_weight": 2.21895
+      "total_weight": 2.22101
     },
     "Head": {
       "weighted_vertices": 1116,
-      "total_weight": 993.0152
+      "total_weight": 993.05931
     },
     "LeftShoulder": {
-      "weighted_vertices": 339,
-      "total_weight": 79.4025
+      "weighted_vertices": 342,
+      "total_weight": 79.38246
     },
     "LeftUpperArm": {
-      "weighted_vertices": 346,
-      "total_weight": 115.67887
+      "weighted_vertices": 344,
+      "total_weight": 115.53276
     },
     "LeftLowerArm": {
-      "weighted_vertices": 176,
-      "total_weight": 26.23508
+      "weighted_vertices": 175,
+      "total_weight": 26.26513
     },
     "LeftHand": {
-      "weighted_vertices": 827,
-      "total_weight": 514.93635
+      "weighted_vertices": 828,
+      "total_weight": 515.24876
     },
     "RightShoulder": {
-      "weighted_vertices": 343,
-      "total_weight": 79.48744
+      "weighted_vertices": 346,
+      "total_weight": 79.4677
     },
     "RightUpperArm": {
-      "weighted_vertices": 346,
-      "total_weight": 115.68004
+      "weighted_vertices": 344,
+      "total_weight": 115.53393
     },
     "RightLowerArm": {
-      "weighted_vertices": 176,
-      "total_weight": 26.23508
+      "weighted_vertices": 175,
+      "total_weight": 26.26513
     },
     "RightHand": {
-      "weighted_vertices": 827,
-      "total_weight": 514.93548
+      "weighted_vertices": 828,
+      "total_weight": 515.24786
     },
     "LeftUpperLeg": {
       "weighted_vertices": 105,
@@ -915,7 +915,7 @@
     },
     "LeftThumbProximal": {
       "weighted_vertices": 51,
-      "total_weight": 0.35653
+      "total_weight": 0.35665
     },
     "LeftThumbIntermediate": {
       "weighted_vertices": 39,
@@ -927,11 +927,11 @@
     },
     "LeftUpperArmTwist": {
       "weighted_vertices": 102,
-      "total_weight": 10.09383
+      "total_weight": 10.09371
     },
     "LeftLowerArmTwist": {
       "weighted_vertices": 66,
-      "total_weight": 1.68895
+      "total_weight": 1.69845
     },
     "LeftUpperLegTwist": {
       "weighted_vertices": 89,
@@ -987,7 +987,7 @@
     },
     "RightThumbProximal": {
       "weighted_vertices": 51,
-      "total_weight": 0.35653
+      "total_weight": 0.35665
     },
     "RightThumbIntermediate": {
       "weighted_vertices": 39,
@@ -999,11 +999,11 @@
     },
     "RightUpperArmTwist": {
       "weighted_vertices": 102,
-      "total_weight": 10.09383
+      "total_weight": 10.09371
     },
     "RightLowerArmTwist": {
       "weighted_vertices": 66,
-      "total_weight": 1.68895
+      "total_weight": 1.69845
     },
     "RightUpperLegTwist": {
       "weighted_vertices": 89,
