@@ -399,11 +399,12 @@ def test_foundry_foot_weights_are_reassigned_to_foot_and_toes() -> None:
 
 def test_foundry_joint_masks_use_continuous_falloff() -> None:
     body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
-    assert "soft_window(shoulder_t, -.20, .70, .25)" in body
-    assert "radial_falloff(shoulder_distance, .10, .40)" in body
-    assert "soft_window(elbow_t, -.12, .75, .25)" in body
-    assert "soft_window(hip_t, -.18, .32, .12)" in body
-    assert "soft_window(knee_t, -.15, .20, .22)" in body
+    assert "soft_window(shoulder_t, -.30, .78, .30)" in body
+    assert "radial_falloff(shoulder_distance, .14, .50)" in body
+    assert "soft_window(elbow_t, -.20, .95, .30)" in body
+    assert "soft_window(hip_t, -.20, 1.00, .22)" in body
+    assert "soft_window(knee_t, -.20, .42, .28)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.90) / .20)" in body
     assert "midline_factor = _smoothstep(abs(vertex.co.x) / .04)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
     assert body.index(
@@ -430,7 +431,7 @@ def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     assert "z_min=" not in body and "z_max=" not in body and "x_limit" not in body
     assert '"LeftShoulder", "RightShoulder"' in body
     assert 'spec.JOINTS["Neck"], .24, passes=2, blend=.18' in body
-    assert 'spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.18' in body
+    assert 'spec.JOINTS[side + "Wrist"], .28, passes=6, blend=.42' in body
     assert 'for _pass in range(2):' in body
     assert '.82 * own.get(name, 0.0) + .18 * averaged.get(name, 0.0)' in body
 
