@@ -169,7 +169,9 @@ def _joint_cross_section_radius(body, armature, coordinates, bone_name, toleranc
         if abs(axial) <= tolerance:
             radial.append((offset - axis_local * axial).length)
     if len(radial) < 6 and tolerance < .08:
-        return _joint_cross_section_radius(body, armature, coordinates, bone_name, tolerance * 2.0)
+        return _joint_cross_section_radius(
+            body, armature, coordinates, bone_name, tolerance * 2.0
+        )
     if len(radial) < 6:
         return None
     radial.sort()
@@ -200,7 +202,12 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
             pose_bone.rotation_mode = "XYZ"
             pose_bone.rotation_euler = (0.0, 0.0, 0.0)
         bpy.context.view_layer.update()
-        rest_coordinates_evaluated, _rest_edges, _rest_surface, _rest_volume = _evaluated_surface(body)
+        (
+            rest_coordinates_evaluated,
+            _rest_edges,
+            _rest_surface,
+            _rest_volume,
+        ) = _evaluated_surface(body)
         rest_joint_radii = {
             name: _joint_cross_section_radius(body, armature, rest_coordinates_evaluated, name)
             for name in joint_bones
@@ -229,14 +236,22 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
             cross_section_ratios = {}
             for bone_name in joint_bones:
                 rest_radius = rest_joint_radii.get(bone_name)
-                current_radius = _joint_cross_section_radius(body, armature, coordinates, bone_name)
+                current_radius = _joint_cross_section_radius(
+                    body, armature, coordinates, bone_name
+                )
                 cross_section_ratios[bone_name] = (
                     round(current_radius / rest_radius, 5)
                     if current_radius is not None and rest_radius and rest_radius > 1e-8
                     else None
                 )
-            measured_cross_sections = [value for value in cross_section_ratios.values() if value is not None]
-            min_cross_section_retention = min(measured_cross_sections) if measured_cross_sections else None
+            measured_cross_sections = [
+                value
+                for value in cross_section_ratios.values()
+                if value is not None
+            ]
+            min_cross_section_retention = (
+                min(measured_cross_sections) if measured_cross_sections else None
+            )
             volume_ratio = (
                 volume / rest_volume
                 if volume is not None and rest_volume and rest_volume > 1e-12
@@ -266,7 +281,10 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
         "pose_count": len(results),
         "stretch_limit": stretch_limit,
         "rotation_units": "degrees_in_local_XYZ_euler",
-        "passed": all(row["passed_edge_stretch"] and row["passed_cross_section_retention"] for row in results),
+        "passed": all(
+            row["passed_edge_stretch"] and row["passed_cross_section_retention"]
+            for row in results
+        ),
         "poses": results,
         "garment_clearance": "not_applicable_batch_1",
         "seam_separation": "not_applicable_batch_1",
