@@ -403,7 +403,7 @@ def test_foundry_joint_masks_use_continuous_falloff() -> None:
     assert "radial_falloff(shoulder_distance, .10, .40)" in body
     assert "soft_window(elbow_t, -.12, .75, .25)" in body
     assert "soft_window(hip_t, -.18, .32, .12)" in body
-    assert "soft_window(knee_t, -.15, .45, .35)" in body
+    assert "soft_window(knee_t, -.15, .20, .22)" in body
     assert "midline_factor = _smoothstep(abs(vertex.co.x) / .04)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
     assert body.index(
@@ -429,8 +429,8 @@ def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     assert "smooth_weight_maps(" in body
     assert "z_min=" not in body and "z_max=" not in body and "x_limit" not in body
     assert '"LeftShoulder", "RightShoulder"' in body
-    assert 'spec.JOINTS["Neck"], .24, passes=3, blend=.5' in body
-    assert 'spec.JOINTS[side + "Wrist"], .18, passes=3, blend=.5' in body
+    assert 'spec.JOINTS["Neck"], .24, passes=2, blend=.18' in body
+    assert 'spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.18' in body
     assert 'for _pass in range(2):' in body
     assert '.82 * own.get(name, 0.0) + .18 * averaged.get(name, 0.0)' in body
 
@@ -475,12 +475,13 @@ def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     assert "wrist_hand_factor = (" in body
     assert "soft_window(lower_t, .80, 1.45, .35)" in body
     assert "elbow_mask = (" in body
-    assert "soft_window(elbow_t, -.25, .28, .32)" in body
-    assert "shoulder_top_fade = _smoothstep" in body
+    assert "soft_window(elbow_t, -.20, .20, .25)" in body
+    assert "shoulder_top_fade = _smoothstep((point.z - shoulder_z - .01) / .07)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .10)" in body
     assert "head_factor = head_lateral_factor * head_vertical_factor" in body
     assert "head_lateral_factor = 1.0 - _smoothstep" in body
     assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body
-    assert ".45 + .40 * _smoothstep((knee_t + .15) / .55)" in body
+    assert ".45 + .15 * _smoothstep((knee_t + .15) / .75)" in body
     assert body.index("Final segment projection after topology smoothing") < body.index(
         "mirrored_pairs = 0"
     )
@@ -567,7 +568,8 @@ def test_foundry_leg_weights_leave_the_pelvis_midline_to_the_hips() -> None:
     assert "for group in leg_group_names:" in source
     assert 'groups[name].add([index], weight, "REPLACE")' in source
     assert "pelvis_midline = (" in source
-    assert "soft_window(point.z, .62, .92, .22)" in source
+    assert "soft_window(point.z, .62, .78, .10)" in source
+    assert "radial_falloff(abs(point.x), .08, .15)" in source
 
 
 def test_ci_publishes_the_generated_review_pack_into_the_repository() -> None:

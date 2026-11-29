@@ -636,13 +636,13 @@ def _create_armature_and_weights(body):
             )
             knee_t = _projection_parameter(point, knee, ankle)
             knee_mask = (
-                soft_window(knee_t, -.15, .45, .35)
-                * radial_falloff(_segment_distance(point, knee, ankle), .08, .45)
+                soft_window(knee_t, -.15, .20, .22)
+                * radial_falloff(_segment_distance(point, knee, ankle), .08, .30)
             )
             blend_joint_pair(
                 values, side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg", None,
-                .45 + .40 * _smoothstep((knee_t + .15) / .55),
+                .45 + .15 * _smoothstep((knee_t + .15) / .75),
                 knee_mask,
             )
 
@@ -697,7 +697,7 @@ def _create_armature_and_weights(body):
 
     smooth_weight_transition(
         ("Spine", "Chest", "Neck", "Head"),
-        spec.JOINTS["Neck"], .24, passes=3, blend=.5,
+        spec.JOINTS["Neck"], .24, passes=2, blend=.18,
     )
     for side in ("Left", "Right"):
         smooth_weight_transition(
@@ -705,37 +705,37 @@ def _create_armature_and_weights(body):
                 "Spine", "Chest", side + "Shoulder",
                 side + "UpperArm", side + "UpperArmTwist",
             ),
-            spec.JOINTS[side + "Shoulder"], .30, passes=3, blend=.5,
+            spec.JOINTS[side + "Shoulder"], .30, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (
                 side + "UpperArm", side + "UpperArmTwist",
                 side + "LowerArm", side + "LowerArmTwist",
             ),
-            spec.JOINTS[side + "Elbow"], .22, passes=3, blend=.5,
+            spec.JOINTS[side + "Elbow"], .22, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (
                 side + "LowerArm", side + "LowerArmTwist", side + "Hand",
             ),
-            spec.JOINTS[side + "Wrist"], .18, passes=3, blend=.5,
+            spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (
                 "Hips", "Spine", side + "UpperLeg", side + "UpperLegTwist",
             ),
-            spec.JOINTS[side + "Hip"], .20, passes=3, blend=.5,
+            spec.JOINTS[side + "Hip"], .20, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (
                 side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg",
             ),
-            spec.JOINTS[side + "Knee"], .16, passes=3, blend=.5,
+            spec.JOINTS[side + "Knee"], .16, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (side + "LowerLeg", side + "Foot", side + "Toes"),
-            spec.JOINTS[side + "Ankle"], .14, passes=3, blend=.5,
+            spec.JOINTS[side + "Ankle"], .14, passes=2, blend=.18,
         )
 
     # Final segment projection after topology smoothing. These masks retain
@@ -753,7 +753,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.88) / .28)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .10)
         head_factor = head_lateral_factor * head_vertical_factor
 
         neck_radius = max(spec.RADII["Neck"][gender])
@@ -903,16 +903,16 @@ def _create_armature_and_weights(body):
             # Reblend both sides of the elbow after segment projection.
             elbow_t = _projection_parameter(point, elbow, wrist)
             elbow_mask = (
-                soft_window(elbow_t, -.25, .28, .32)
+                soft_window(elbow_t, -.20, .20, .25)
                 * radial_falloff(
-                    _segment_distance(point, elbow, wrist), .08, .40
+                    _segment_distance(point, elbow, wrist), .08, .30
                 )
             )
             blend_joint_pair(
                 values,
                 side + "UpperArm", side + "UpperArmTwist",
                 side + "LowerArm", side + "LowerArmTwist",
-                .50 + .10 * _smoothstep((elbow_t + .10) / .75),
+                .45 + .15 * _smoothstep((elbow_t + .10) / .75),
                 elbow_mask,
             )
 
@@ -963,13 +963,13 @@ def _create_armature_and_weights(body):
             )
             knee_t = _projection_parameter(point, knee, ankle)
             knee_mask = (
-                soft_window(knee_t, -.15, .45, .35)
-                * radial_falloff(_segment_distance(point, knee, ankle), .08, .45)
+                soft_window(knee_t, -.15, .20, .22)
+                * radial_falloff(_segment_distance(point, knee, ankle), .08, .30)
             )
             blend_joint_pair(
                 values, side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg", None,
-                .45 + .40 * _smoothstep((knee_t + .15) / .55),
+                .45 + .15 * _smoothstep((knee_t + .15) / .75),
                 knee_mask,
             )
 
@@ -1190,7 +1190,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.88) / .28)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .10)
         head_factor = head_lateral_factor * head_vertical_factor
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_lateral = 1.0 - _smoothstep(
@@ -1230,7 +1230,7 @@ def _create_armature_and_weights(body):
         # rotating arm. This addresses the measured 1.98-z arm-raise seam.
         for side in ("Left", "Right"):
             shoulder_z = spec.JOINTS[side + "Shoulder"][2]
-            shoulder_top_fade = _smoothstep((point.z - shoulder_z - .04) / .16)
+            shoulder_top_fade = _smoothstep((point.z - shoulder_z - .01) / .07)
             removed = 0.0
             for name in (
                 side + "Shoulder", side + "UpperArm", side + "UpperArmTwist",
@@ -1299,8 +1299,8 @@ def _create_armature_and_weights(body):
 
         # The crotch/pelvis midline must stay with Hips, not either thigh.
         pelvis_midline = (
-            soft_window(point.z, .62, .92, .22)
-            * radial_falloff(abs(point.x), .04, .18)
+            soft_window(point.z, .62, .78, .10)
+            * radial_falloff(abs(point.x), .08, .15)
         )
         transferred = 0.0
         for name in left_leg_groups | right_leg_groups:

@@ -125,3 +125,11 @@ and all technical gates pass. Do not expand Batch 2 before approval.
 2. Correct only the two stale source assertions reported by the test job; preserve API/fallback behavior tests.
 3. Generate both male and female proof bodies and review packs in the existing Blender/Godot job; do not accept a male-only artifact as Batch 1 evidence.
 4. Require all integrity and pose gates plus successful Godot import before presenting the actual anatomy pack to the owner. The owner alone decides visual acceptance. Batch 2 remains blocked.
+
+
+## 2026-11-29 — Next measured Batch 1 correction
+
+1. Keep the passing pure-Python test suite and the strict 1.8 pose threshold.
+2. Roll back the widened elbow/knee masks and broad pelvis band, which worsened measured deformation; keep the improved wrist handoff.
+3. Reassert the Head lower boundary at the profile's z=2.04 start and fade shoulder weights above the canonical shoulder pivot.
+4. Generate male and female proof bodies/review packs in the same existing Blender/Godot job. Batch 1 stays blocked until all technical gates pass and the owner accepts both models visually.

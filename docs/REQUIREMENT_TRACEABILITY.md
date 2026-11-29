@@ -329,3 +329,8 @@ The pose battery now samples elbow, wrist and knee cross-sections in the evaluat
 ## 2026-11-29 — Foundry Batch 1 execution evidence
 
 CI #732, commit b2924d766a17d195c570671bac586e20b4534475, ran Blender 4.5.17 and Godot 4.7.2 and produced the blender-generated-assets artifact. Integrity: 1 connected component; 0 non-manifold, wire, loose or zero-area geometry; 0 zero-weight vertices; max influences 4; max normalization error 9.3e-7; 0 finger-isolation violations; 0 cross-side/upper-body leg violations; 1,388 mirrored pairs; mirror weight error 3e-8. Centre-line maximum 0.0132828 (limit .02); maximum joint-pivot ratio .11949 (limit .25). Pose battery: 42 poses, 21 fail the unchanged 1.8 edge-stretch limit, maximum 4.11242. The test job failed on two stale source assertions (global smoothing iteration expectation and pre-mirror ownership comment), not on API or fallback behavior. The artifact contains a male proof only; female proof generation and user visual acceptance remain pending. No Batch 1 completion claim is made.
+
+
+## 2026-11-29 — CI #735 follow-up evidence
+
+CI #735 pure-Python tests passed. Blender 4.5.17 / Godot 4.7.2 still failed the 42-pose battery: 21 poses above the unchanged 1.8 limit; worst 4.11562. Centre-line maximum and joint-pivot gates passed. Endpoint maps show the widened elbow and knee masks increased edge stretch; the enlarged pelvis midline band shifted the failure to an outer-thigh edge. Those changes are reverted/narrowed in the next correction. The wrist transition improved extension stretch from 2.9798 to 2.22058 and remains. The artifact still represents one male proof; female generation and owner visual acceptance are open.

@@ -344,3 +344,12 @@ These additions do not close Batch 1 until a real Blender-to-Godot run produces 
 - Body connectivity and base weight integrity have real Blender evidence from CI #732: 1 island; 0 non-manifold, wire, loose or zero-area geometry; 0 zero-weight vertices; <=4 influences; normalized weights; 0 finger-isolation violations; 0 cross-side and upper-body leg violations.
 - Centre-line and joint-pivot gates pass (max centre-line offset 0.0132828 <= 0.02; max pivot ratio 0.11949 <= 0.25).
 - Pose acceptance remains FAIL: 21/42 poses exceed 1.8 edge stretch; worst 4.11242. Female review output is still absent from this artifact. All Batch 1 requirements remain open until a successful male/female Blender-to-Godot run and owner visual acceptance.
+
+
+### CI #735 follow-up — measured outcomes
+
+- Pure-Python test job: PASS (including API/fallback behavior tests).
+- Blender/Godot: FAIL, 21/42 poses above 1.8; worst 4.11562. Centre-line and pivot gates continue to pass.
+- Retained: broader wrist-to-hand handoff (wrist extension improved from 2.9798 to 2.22058).
+- Rolled back: broad elbow/knee blending and the oversized pelvis midline band because the measured run worsened those pose ratios.
+- Head/shoulder boundary and male/female generation remain open. No Batch 1 completion or visual acceptance.
