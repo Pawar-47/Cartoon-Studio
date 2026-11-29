@@ -28,6 +28,14 @@ def build_character(recipe=None):
     integrity.update(weight_integrity(body))
     pose_report = run_pose_battery(body, armature)
     rig_report = rig_integrity(armature)
+    from .head_builder import build_eyes, head_landmarks
+    eyes = build_eyes(gender, armature)
+    whitelisted_parts = [{
+        "object": eyes.name,
+        "rule": "eyeballs_on_head_bone",
+        "islands": 2,
+        "material_slots": len(eyes.data.materials),
+    }]
     return {
         "generator_path": "blender_foundry_v3",
         "generator_version": GENERATOR_VERSION,
@@ -35,18 +43,20 @@ def build_character(recipe=None):
         "rig_profile_v2": RIG_PROFILE_ID,
         "rig": armature.name,
         "bone_count": len(armature.data.bones),
-        "mesh_count": 1,
+        "mesh_count": 2,
         "template_id": template_id,
         "gender_design": gender,
         "body_builder": "Blender Skin modifier graph + subdivision",
+        "head_builder": "grown from the neck cut loop, features as displacement fields",
+        "head_landmarks": head_landmarks(gender),
+        "whitelisted_parts": whitelisted_parts,
         "weight_source": body.get("cartoon_studio_weight_source", "unknown"),
         "body_integrity": integrity,
         "pose_battery": pose_report,
         "rig_integrity": rig_report,
         "skeleton_spec": skeleton_payload(gender),
-        "status": "batch_1_pose_battery_generated_visual_acceptance_pending",
+        "status": "batch_2_grown_head_and_face_visual_acceptance_pending",
         "not_yet_implemented": [
-            "quad-loop head and grown facial features",
             "body-derived garments and drape",
             "production hair and headwear",
             "full expression and Urdu viseme system",

@@ -468,3 +468,89 @@ def test_foundry_joint_pivot_sampling_is_sector_balanced() -> None:
     assert "sector = int(((angle + math.pi) / (2.0 * math.pi)) * 8) % 8" in source
     assert '"rest_joint_pivot_offset_vectors":' in source
     assert '"rest_joint_pivot_sample_counts":' in source
+
+
+
+def test_foundry_head_builder_is_pure_python_and_deterministic() -> None:
+    from foundry import head_builder
+
+    for gender in ("male", "female"):
+        first = head_builder.head_landmarks(gender)
+        second = head_builder.head_landmarks(gender)
+        assert first == second
+        assert first["feature_count"] == len(head_builder.feature_fields(gender))
+    male = head_builder.head_landmarks("male")
+    female = head_builder.head_landmarks("female")
+    assert male["eye_radius"] > female["eye_radius"]
+    assert male["left_eye_centre"] != female["left_eye_centre"]
+
+
+def test_foundry_head_landmarks_follow_the_brief_fractions() -> None:
+    from foundry import head_builder
+
+    height = head_builder.HEAD_HEIGHT
+    eye = head_builder.landmark_z("eye_line")
+    mouth = head_builder.landmark_z("mouth_line")
+    nose = head_builder.landmark_z("nose_base")
+    assert head_builder.CHIN_Z < mouth < nose < eye < head_builder.CROWN_Z
+    for name, fraction in head_builder.LANDMARK_FRACTIONS.items():
+        expected = head_builder.CHIN_Z + fraction * height
+        assert abs(head_builder.landmark_z(name) - expected) < 1e-9
+
+
+def test_foundry_head_profile_rises_and_stays_inside_the_head_box() -> None:
+    from foundry import head_builder
+
+    profile = head_builder.HEAD_PROFILE
+    heights = [row[0] for row in profile]
+    assert heights == sorted(heights)
+    assert heights[0] > head_builder.NECK_CUT_Z
+    assert heights[-1] < head_builder.CROWN_Z
+    widths = [row[1] for row in profile]
+    assert max(widths) == widths[7]
+    assert abs(max(widths) * 2 - 0.72) < 0.01
+    for _z, _half_width, front, back, _forward in profile:
+        assert front <= back
+
+
+def test_foundry_grown_features_are_bilateral_and_inside_the_head() -> None:
+    from foundry import head_builder
+
+    fields = head_builder.feature_fields("male")
+    centres = [row[0] for row in fields]
+    for (x, _y, _z) in centres:
+        if abs(x) < 1e-9:
+            continue
+        mirror = (-x, _y, _z)
+        assert any(
+            abs(row[0] - mirror[0]) < 1e-9
+            and abs(row[1] - mirror[1]) < 1e-9
+            and abs(row[2] - mirror[2]) < 1e-9
+            for row in centres
+        ), (x, _y, _z)
+    for centre, _radii, _direction, amplitude in fields:
+        assert head_builder.NECK_CUT_Z < centre[2] < head_builder.CROWN_Z
+        assert abs(amplitude) <= .05
+
+
+def test_foundry_head_is_wired_before_weighting_and_has_whitelisted_eyes() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    foundry = (BLENDER_SCRIPTS / "foundry" / "__init__.py").read_text(encoding="utf-8")
+    head = (BLENDER_SCRIPTS / "foundry" / "head_builder.py").read_text(encoding="utf-8")
+    assert "from .head_builder import attach_head" in body
+    assert body.index("attach_head(body, gender)") < body.index(
+        "_create_armature_and_weights(body)"
+    )
+    assert "def attach_head(" in head
+    assert "bmesh.ops.bisect_plane(" in head
+    assert "cartoon_studio_head_rule" in head
+    assert "from .head_builder import build_eyes, head_landmarks" in foundry
+    assert '"whitelisted_parts": whitelisted_parts' in foundry
+
+
+def test_review_pack_carries_the_face_renders() -> None:
+    factory = (BLENDER_SCRIPTS / "asset_factory.py").read_text(encoding="utf-8")
+    publisher = (ROOT / "scripts" / "publish_review_pack.py").read_text(encoding="utf-8")
+    for name in ("face-front", "face-three-quarter"):
+        assert '"' + name + '"' in factory
+        assert name + ".png" in publisher

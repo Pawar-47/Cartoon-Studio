@@ -1543,6 +1543,8 @@ def main():
             ("turnaround-side", (5.5, 0.0, 2.45), (0.0, 0.0, 1.42), 60),
             ("turnaround-back", (0.0, 5.5, 2.45), (0.0, 0.0, 1.42), 60),
             ("turnaround-three-quarter", (3.9, -3.9, 2.55), (0.0, 0.0, 1.42), 60),
+            ("face-front", (0.0, -1.25, 2.62), (0.0, -0.10, 2.55), 85),
+            ("face-three-quarter", (0.95, -0.95, 2.70), (0.0, -0.10, 2.53), 85),
             ("hands-closeup", (-1.42, -1.42, 1.02), (-0.70, -0.02, 0.92), 85),
             ("feet-closeup", (0.62, -1.35, 0.42), (0.0, -0.16, 0.10), 85),
         ]
@@ -1585,8 +1587,8 @@ def main():
         contact_width, contact_height, tile_size = 1800, 1200, 600
         contact_pixels = array("f", [0.0]) * (contact_width * contact_height * 4)
         for image_index, view_name in enumerate((
-            "turnaround-front", "turnaround-side", "turnaround-back",
-            "turnaround-three-quarter", "hands-closeup", "feet-closeup",
+            "turnaround-front", "turnaround-three-quarter", "face-front",
+            "turnaround-side", "hands-closeup", "feet-closeup",
         )):
             image = bpy.data.images.load(
                 str(review_dir / (view_name + ".png")), check_existing=False

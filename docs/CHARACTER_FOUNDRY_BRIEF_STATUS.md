@@ -16,7 +16,8 @@ the review pack into the repository.
 | `foundry/body_builder.py` | implemented (Skin-modifier body, armature, weights, cleanup) |
 | `foundry/diagnostics.py` | implemented (integrity, weight, rig, pose battery) |
 | `foundry/__init__.py` | implemented (dispatch + manifest payload) |
-| `head_builder.py`, `face_parts.py`, `face_morphs.py` | **missing** |
+| `foundry/head_builder.py` | implemented (Batch 2, unverified) — grown head, displacement features, eyeballs |
+| `head_builder.py`, `face_parts.py`, `face_morphs.py` | `face_parts` and `face_morphs` still missing (mouth bag, teeth, tongue, morphs) |
 | `garments.py`, `headwear.py`, `hair.py` | **missing** |
 | `rigging.py`, `weights.py`, `drape.py`, `export.py` | **missing** (their current work is inside `body_builder.py` and `asset_factory.py`) |
 
@@ -43,15 +44,24 @@ non-character domain; character dispatch defaults to Foundry v3 and keeps
 
 ## Requirement B — face and head (§4)
 
-**Not implemented.** No head builder, no eye sockets, lids, nose, mouth bag,
-lips, ears, eyeballs, teeth or tongue. The head is the placeholder sphere the
-Batch 1 gate allows.
+Batch 2 is implemented in `foundry/head_builder.py` (unverified until the next
+run). The body's neck is cut on a plane at z 1.98 and the head is grown ring by
+ring from that exact cut loop, so head and body share vertices and stay one
+connected component. Facial features are smooth displacement fields on that
+surface — brow ridge, eye sockets, upper and lower lid ridges, nose bridge, tip,
+wings and nostrils, philtrum, upper and lower lip, mouth line, cheekbones, jaw
+corners, chin, and ears with a rim and a concha hollow. Landmarks follow the
+brief's fractions (eye line .59, nose base .37, mouth line .22, ear centre .48,
+hairline .86) and the female template softens the brow and jaw, and fulls the
+lips.
 
-Consequence that must not be buried: the v3 path exports **no morph targets**,
-so the Character Studio expression UI (`character-expression-presets.js`,
-`character-morph-groups.js`) and the app's `MORPH_TARGETS` contract are not
-driven by generated v3 characters yet. Only the legacy fallback path carries
-the 26 morphs. Batch 5 closes this.
+Eyeballs are one whitelisted object, skinned rigidly to the `Head` bone, with
+sclera, iris and pupil as material slots on one sphere each.
+
+Not yet done in this requirement: the mouth bag with teeth and tongue, the
+expression morph set, and the lid closure morph. v3 still exports no morph
+targets, so Character Studio's expression controls remain driven only by the
+legacy fallback.
 
 ## Requirement C — clothing (§5)
 

@@ -20,6 +20,8 @@ CORE_VIEWS = (
     "turnaround-side.png",
     "turnaround-back.png",
     "turnaround-three-quarter.png",
+    "face-front.png",
+    "face-three-quarter.png",
     "hands-closeup.png",
     "feet-closeup.png",
 )

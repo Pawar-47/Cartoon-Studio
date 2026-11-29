@@ -127,3 +127,26 @@ This batch fixes the one-sided leg leak by re-applying the anatomical side rule
 after joint redistribution, tightens the review cameras so the figure fills the
 frame, and moves the torso and limb radii toward adult proportions. The stretch
 redesign and Batch 2 (head and face) are the next work.
+
+
+
+## Batch 2 — grown head and face
+
+Added `scripts/blender/foundry/head_builder.py`. The body's neck is bisected at
+z 1.98; the head is grown from that cut loop as 14 profile rings plus a crown
+apex, so the head shares the body's boundary vertices and the body stays one
+connected component with no bridge operation. Features are Gaussian
+displacement fields on the grown surface, not placed primitives: brow ridge,
+eye sockets, lid ridges, nose bridge/tip/wings/nostrils, philtrum, lips, mouth
+line, cheekbones, jaw corners, chin, ears with rim and concha. The female
+template softens the brow ridge and jaw and fulls the lips.
+
+Eyeballs are one whitelisted object skinned to the `Head` bone with sclera,
+iris and pupil material slots. Two face renders (`face-front`,
+`face-three-quarter`) were added to the review pack and to the in-repository
+publisher, and the contact sheet now shows the face.
+
+Unverified: the whole of Batch 2. No run has executed this code. The remaining
+correction-brief work is Batch 3 (body-derived kameez, shalwar, footwear and
+drape), Batch 4 (Sindhi topi, pakol, rooted hair, dupatta), Batch 5 (morph and
+viseme set with jaw and eye bones) and Batch 6 (modular kit, budgets, LOD).

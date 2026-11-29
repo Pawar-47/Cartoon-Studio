@@ -622,5 +622,7 @@ def build_body(gender: str = "male"):
     if gender not in {"male", "female"}:
         raise ValueError("gender must be 'male' or 'female'")
     body = _create_skin_graph(gender)
+    from .head_builder import attach_head
+    attach_head(body, gender)
     armature = _create_armature_and_weights(body)
     return body, armature
