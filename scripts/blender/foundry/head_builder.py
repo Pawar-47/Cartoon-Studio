@@ -186,9 +186,23 @@ def attach_head(body, gender: str = "male"):
     try:
         bm.from_mesh(body.data)
         bm.verts.ensure_lookup_table()
-        geometry = list(bm.verts) + list(bm.edges) + list(bm.faces)
+        # Cut only the neck tube. The plane is below the shoulder surface, but
+        # the smoothed shoulder blend reaches close to it, and anything the cut
+        # opened there arrived at the head bridge as a second boundary loop. The
+        # cut geometry is therefore restricted to faces that lie wholly inside
+        # the neck cylinder, so the opening is exactly one loop.
+        cut_geometry = [
+            face for face in bm.faces
+            if max(
+                (vertex.co.x * vertex.co.x + vertex.co.y * vertex.co.y) ** .5
+                for vertex in face.verts
+            ) <= .26
+        ]
+        cut_vertices = {vertex for face in cut_geometry for vertex in face.verts}
+        cut_edges = {edge for face in cut_geometry for edge in face.edges}
         bmesh.ops.bisect_plane(
-            bm, geom=geometry, dist=1e-4,
+            bm, geom=list(cut_vertices) + list(cut_edges) + cut_geometry,
+            dist=1e-4,
             plane_co=(0.0, 0.0, NECK_CUT_Z), plane_no=(0.0, 0.0, 1.0),
             clear_outer=True, clear_inner=False,
         )
@@ -229,22 +243,25 @@ def attach_head(body, gender: str = "male"):
                 first_z,
             )))
 
-        def bridge_ring(lower_edges, ring, ring_label):
-            ring_edges = [
-                bm.edges.new((ring[index], ring[(index + 1) % count]))
-                for index in range(count)
-            ]
-            bridge = bmesh.ops.bridge_loops(
-                bm, edges=lower_edges + ring_edges, use_cyclic=True,
-            )
-            if len(bridge.get("faces", ())) != count:
+        def close_ring(lower_ring, ring, ring_label):
+            # Both loops are in the same angular order, so pairing them by index
+            # closes the band with exactly one quad per segment. Searching the
+            # edges for pairs gave an unpredictable face count on the generated
+            # surface, which stopped the character from being produced at all.
+            faces = []
+            for index in range(count):
+                following = (index + 1) % count
+                faces.append(bm.faces.new((
+                    lower_ring[index], lower_ring[following],
+                    ring[following], ring[index],
+                )))
+            if len(faces) != count:
                 raise RuntimeError(
                     "Neck/head bridge %s created an unexpected face count" % ring_label
                 )
-            return ring_edges
 
         head_rings = []
-        lower_edges = neck_loop_edges
+        lower_ring = ring_zero
         for fraction in HEAD_BRIDGE_FRACTIONS:
             ring = [
                 bm.verts.new(
@@ -252,7 +269,8 @@ def attach_head(body, gender: str = "male"):
                 )
                 for index in range(count)
             ]
-            lower_edges = bridge_ring(lower_edges, ring, "transition")
+            close_ring(lower_ring, ring, "transition")
+            lower_ring = ring
             head_rings.append(ring)
 
         for z, half_width, front, back, forward in HEAD_PROFILE[1:]:
@@ -264,7 +282,8 @@ def attach_head(body, gender: str = "male"):
                     radius * math.sin(theta) + forward,
                     z,
                 )))
-            lower_edges = bridge_ring(lower_edges, ring, "profile")
+            close_ring(lower_ring, ring, "profile")
+            lower_ring = ring
             head_rings.append(ring)
 
         apex = bm.verts.new((0.0, 0.0, CROWN_Z))
@@ -288,6 +307,7 @@ def attach_head(body, gender: str = "male"):
                 offset += Vector(direction) * (amplitude * math.exp(-falloff))
             vertex.co += offset
 
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
         bm.normal_update()
         bm.to_mesh(body.data)
         body.data.update()

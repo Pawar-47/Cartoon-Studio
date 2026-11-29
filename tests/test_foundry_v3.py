@@ -703,7 +703,7 @@ def test_foundry_head_is_wired_before_weighting_and_has_whitelisted_eyes() -> No
     )
     assert "def attach_head(" in head
     assert "bmesh.ops.bisect_plane(" in head
-    assert "bmesh.ops.bridge_loops(" in head
+    assert "def close_ring(lower_ring, ring, ring_label)" in head
     assert (
         "HEAD_BRIDGE_FRACTIONS = (1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, "
         "4.0 / 6.0, 5.0 / 6.0, 1.0)" in head

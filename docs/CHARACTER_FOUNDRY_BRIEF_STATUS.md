@@ -230,3 +230,22 @@ The hand-island wrist bridge, the six-ring head bridge, the downward neutral
 fingers with the index beside the thumb, and every canonical joint coordinate
 are kept unchanged. No acceptance threshold changed; the measured result of this
 batch is the committed `docs/review-pack/male/pose-battery.json`.
+
+
+
+## 2026-11-29 — Neck cut isolation and deterministic head rings
+
+Two generation runs stopped before any image existed: the head bridge reported
+"Neck/head bridge transition created an unexpected face count", so the character
+was never produced. The cause is the cut, not the head profile. `attach_head`
+bisected the whole body at z=1.98; the smoothed shoulder blend reaches close to
+that plane, so the cut also opened surface outside the neck tube. The head bridge
+then received a boundary that was not one simple cycle, and the edge-search
+bridging could not close it with one quad per segment.
+
+The correction restricts the bisect geometry to faces that lie wholly inside the
+neck cylinder (radius 0.26), so the opening is exactly the neck loop. The head is
+then grown by pairing the two loops by index, which closes each band with exactly
+one quad per segment instead of searching edges for pairs, and face normals are
+recalculated after the apex fan. Head dimensions, landmarks, the six transition
+rings and the 0.05 feature amplitude limit are unchanged.
