@@ -187,3 +187,8 @@ Branch: feature/cartoon-character-foundry only. Latest CI #732 produced artifact
 ## Resume checkpoint — CI #735
 
 Branch remains feature/cartoon-character-foundry; main untouched. CI #735 pure-Python tests passed. Blender/Godot pose battery failed 21/42 poses at the unchanged 1.8 edge-stretch limit; worst 4.11562. Centre-line and pivot gates passed. The measured run showed broader elbow/knee masks and a wide pelvis midline band worsened deformation; roll them back/narrow them. The wider wrist-to-hand transition improved wrist-extension stretch from 2.9798 to 2.22058. The head/shoulder seam is tied to Head influence below the head profile's z=2.04 start and shoulder influence above the shoulder pivot. Female output is still missing. Do not proceed to Batch 2 or request visual acceptance.
+
+
+## Pending verification — measured seam correction
+
+Commit 34aaa621e0d179e610ef39529ccb76da1644352e restores the narrower elbow/knee transitions, constrains the pelvis correction to the measured crotch band, keeps the improved wrist handoff, starts Head influence at the lower head profile and strengthens the shoulder-root fade. The test expectations were updated to those exact rules; no acceptance threshold was changed. Run the existing CI once before any further push.
