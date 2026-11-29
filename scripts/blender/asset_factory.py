@@ -1531,12 +1531,46 @@ def main():
     scene.render.image_settings.file_format="PNG"
     scene.render.filepath=str(preview)
     bpy.ops.render.render(write_still=True)
+    review_files = []
+    if a.asset_kind == "character":
+        review_dir = out / "review"
+        review_dir.mkdir(parents=True, exist_ok=True)
+        review_views = [
+            ("turnaround-front", (0.0, -8.0, 2.85), (0.0, 0.0, 1.48), 55),
+            ("turnaround-side", (8.0, 0.0, 2.85), (0.0, 0.0, 1.48), 55),
+            ("turnaround-back", (0.0, 8.0, 2.85), (0.0, 0.0, 1.48), 55),
+            ("turnaround-three-quarter", (5.8, -7.2, 3.0), (0.0, 0.0, 1.48), 55),
+            ("hands-closeup", (-1.55, -2.0, 1.08), (-0.73, -0.05, 0.91), 70),
+            ("feet-closeup", (1.0, -2.1, 0.55), (0.0, -0.18, 0.12), 70),
+        ]
+        for view_name, position, focus, lens in review_views:
+            camera.location = position
+            camera.rotation_euler = (Vector(focus) - camera.location).to_track_quat("-Z", "Y").to_euler()
+            camera.data.lens = lens
+            scene.render.filepath = str(review_dir / (view_name + ".png"))
+            bpy.ops.render.render(write_still=True)
+            review_files.append("review/" + view_name + ".png")
+        review_index = {
+            "asset_id": a.asset_id,
+            "generator_version": details.get("generator_version"),
+            "views": review_files,
+            "visual_acceptance": "pending_user_review",
+        }
+        (review_dir / "review-pack.json").write_text(
+            json.dumps(review_index, indent=2), encoding="utf-8"
+        )
+        review_files.append("review/review-pack.json")
+        pose_report = details.get("pose_battery")
+        if isinstance(pose_report, dict):
+            (out / "pose-battery.json").write_text(
+                json.dumps(pose_report, indent=2), encoding="utf-8"
+            )
     scene.render.engine="BLENDER_EEVEE_NEXT"
     bpy.ops.wm.save_as_mainfile(filepath=str(blend))
     manifest={"schema_version":1,"asset_id":a.asset_id,"asset_kind":a.asset_kind,"name":a.name,
       "generator":"cartoon-studio-blender-factory","generator_version":details.get("generator_version","0.4.0"),"generator_path":details.get("generator_path","shared_blender_factory"),"culture_profile":a.culture_profile,
       "blender_version":bpy.app.version_string,"source_file":blend.name,"glb_file":glb.name,
-      "preview_file":preview.name,"editable_source":True,
+      "preview_file":preview.name,"review_files":review_files,"editable_source":True,
       "recipe_file":a.recipe_json.name if a.recipe_json else None,
       "license":"Original procedural asset; no third-party geometry included.",
       "details":details}

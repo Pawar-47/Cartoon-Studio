@@ -81,6 +81,9 @@ def main() -> int:
                         raise RuntimeError("character: Foundry v3 body contains invalid or unweighted geometry")
                     if integrity.get("max_influences", 99) > 4 or not gltf.get("skins"):
                         raise RuntimeError("character: Foundry v3 skin or four-influence limit failed")
+                    pose_report = result.manifest.get("details", {}).get("pose_battery", {})
+                    if not pose_report.get("poses") or not pose_report.get("passed"):
+                        raise RuntimeError("character: Foundry v3 pose battery missing or failed")
                     if godot_inspection.get("skeleton_count", 0) != 1:
                         raise RuntimeError("character: Godot did not import exactly one Foundry v3 skeleton")
                     imported_bones = {
@@ -139,11 +142,15 @@ def main() -> int:
             recipe_input = result.glb_path.parent / "recipe-input.json"
             if recipe_input.is_file():
                 sources.append(recipe_input)
-            integrity_file = result.glb_path.parent / "integrity.json"
-            if integrity_file.is_file():
-                sources.append(integrity_file)
+            for extra_name in ("integrity.json", "pose-battery.json"):
+                extra_file = result.glb_path.parent / extra_name
+                if extra_file.is_file():
+                    sources.append(extra_file)
             for source in sources:
                 shutil.copy2(source, target / source.name)
+            review_source = result.glb_path.parent / "review"
+            if review_source.is_dir():
+                shutil.copytree(review_source, target / "review", dirs_exist_ok=True)
             summary.append({
                 "kind": kind, "name": name, "blender_version": result.blender_version,
                 "elapsed_seconds": result.elapsed_seconds, "mesh_count": len(meshes),
@@ -177,6 +184,9 @@ def main() -> int:
                 raise RuntimeError("female character: Foundry v3 body contains invalid or unweighted geometry")
             if integrity.get("max_influences", 99) > 4 or not female_gltf.get("skins"):
                 raise RuntimeError("female character: Foundry v3 skin or four-influence limit failed")
+            female_pose_report = female_result.manifest.get("details", {}).get("pose_battery", {})
+            if not female_pose_report.get("poses") or not female_pose_report.get("passed"):
+                raise RuntimeError("female character: Foundry v3 pose battery missing or failed")
             female_bones = {
                 str(bone.get("name", ""))
                 for skeleton in female_inspection.get("skeletons", [])
@@ -221,9 +231,14 @@ def main() -> int:
             female_result.source_path, female_result.glb_path,
             female_result.manifest_path, female_result.preview_path,
             female_result.glb_path.parent / "recipe-input.json",
+            female_result.glb_path.parent / "integrity.json",
+            female_result.glb_path.parent / "pose-battery.json",
         ):
             if source.is_file():
                 shutil.copy2(source, female_target / source.name)
+        female_review_source = female_result.glb_path.parent / "review"
+        if female_review_source.is_dir():
+            shutil.copytree(female_review_source, female_target / "review", dirs_exist_ok=True)
         summary.append({
             "kind": "character-female", "name": "Pakistani Female Character",
             "blender_version": female_result.blender_version,
