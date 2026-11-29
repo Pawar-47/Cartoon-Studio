@@ -591,6 +591,11 @@ def weight_integrity(obj):
     names = {group.index: group.name for group in obj.vertex_groups}
     zero = over_limit = non_normalized = finger_violations = 0
     cross_side_leg_violations = twist_share_violations = 0
+    upper_body_leg_weight_violations = 0
+    leg_groups = {
+        "LeftUpperLeg", "LeftUpperLegTwist", "LeftLowerLeg", "LeftFoot", "LeftToes",
+        "RightUpperLeg", "RightUpperLegTwist", "RightLowerLeg", "RightFoot", "RightToes",
+    }
     max_sum_error = 0.0
     max_influences = 0
     digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
@@ -612,6 +617,8 @@ def weight_integrity(obj):
             names[item.group]: item.weight for item in vertex.groups
             if item.group in names and item.weight > 1e-6
         }
+        if vertex.co.z > 1.12 and any(name in active for name in leg_groups):
+            upper_body_leg_weight_violations += 1
         if vertex.co.x < -.035 and any(
             name in active for name in (
                 "RightUpperLeg", "RightUpperLegTwist",
@@ -704,6 +711,7 @@ def weight_integrity(obj):
         "max_influences": max_influences,
         "finger_isolation_violations": finger_violations,
         "cross_side_leg_violations": cross_side_leg_violations,
+        "upper_body_leg_weight_violations": upper_body_leg_weight_violations,
         "twist_weight_share_violations": twist_share_violations,
         "mirrored_vertex_pairs": mirror_pairs,
         "vertices_without_mirror": mirror_unmatched,

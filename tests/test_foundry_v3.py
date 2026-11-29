@@ -385,7 +385,8 @@ def test_foundry_joint_weight_cleanup_redistributes_shoulder_hip_elbow_and_knee(
     assert 'side + "UpperLeg"' in source
     assert 'side + "LowerArm"' in source
     assert 'side + "LowerLeg"' in source
-    assert 'if vertex.co.z > .78 and abs(vertex.co.x) < .12' in source
+    assert 'for side, leg_group_names in (("Left", left_leg_groups), ("Right", right_leg_groups))' in source
+    assert 'leg_factor = _smoothstep((hip_z + .12 - vertex.co.z) / .28)' in source
 
 
 def test_foundry_pose_battery_measures_volume_with_bmesh() -> None:
@@ -417,3 +418,10 @@ def test_foundry_leg_influences_fade_out_above_the_hip_cap() -> None:
 def test_foundry_joint_pivot_uses_canonical_skeleton_head() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
     assert "joint_world = armature.matrix_world @ Vector(spec.JOINTS[head_key])" in source
+
+
+def test_foundry_verifier_rejects_upper_body_leg_weight_leakage() -> None:
+    diagnostics = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    verifier = (ROOT / "scripts" / "verify_blender_assets.py").read_text(encoding="utf-8")
+    assert '"upper_body_leg_weight_violations"' in diagnostics
+    assert '"upper_body_leg_weight_violations"' in verifier

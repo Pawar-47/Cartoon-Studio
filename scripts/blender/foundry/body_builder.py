@@ -32,24 +32,24 @@ def _projection_parameter(point: Vector, start: Vector, end: Vector) -> float:
 
 
 def _redistribute_joint_pair(weights, first, first_twist, second, second_twist, second_share):
-    first_total = weights.get(first, 0.0)
-    second_total = weights.get(second, 0.0)
+    first_primary = weights.get(first, 0.0)
+    second_primary = weights.get(second, 0.0)
     first_twist_total = weights.get(first_twist, 0.0) if first_twist else 0.0
     second_twist_total = weights.get(second_twist, 0.0) if second_twist else 0.0
-    total = first_total + first_twist_total + second_total + second_twist_total
+    total = first_primary + first_twist_total + second_primary + second_twist_total
     if total <= 1e-8:
         return
 
-    first_total = total * (1.0 - second_share)
-    second_total = total * second_share
     first_ratio = min(
         .25,
-        first_twist_total / max(first_total + first_twist_total, 1e-8),
+        first_twist_total / max(first_primary + first_twist_total, 1e-8),
     ) if first_twist else 0.0
     second_ratio = min(
         .25,
-        second_twist_total / max(second_total + second_twist_total, 1e-8),
+        second_twist_total / max(second_primary + second_twist_total, 1e-8),
     ) if second_twist else 0.0
+    first_total = total * (1.0 - second_share)
+    second_total = total * second_share
 
     weights[first] = first_total * (1.0 - first_ratio)
     if first_twist and first_ratio > 1e-8:
@@ -389,11 +389,11 @@ def _create_armature_and_weights(body):
         # Leg influences must stay below the pelvis. Bone heat can leak a
         # same-side thigh group up the torso/shoulder because it is geometrically
         # close in a narrow mesh; fade those influences out above the hip cap.
-        for side, groups in (("Left", left_leg_groups), ("Right", right_leg_groups)):
+        for side, leg_group_names in (("Left", left_leg_groups), ("Right", right_leg_groups)):
             hip_z = spec.JOINTS[side + "Hip"][2]
             leg_factor = _smoothstep((hip_z + .12 - vertex.co.z) / .28)
             transferred = 0.0
-            for group in groups:
+            for group in leg_group_names:
                 current = values.get(group, 0.0)
                 kept = current * leg_factor
                 transferred += current - kept
