@@ -354,7 +354,7 @@ def _create_armature_and_weights(body):
             }
             progress = (segment_index + segment_t) / 3.0
             smooth_progress = progress * progress * (3.0 - 2.0 * progress)
-            target_hand_share = .55 * (1.0 - smooth_progress)
+            target_hand_share = .12 + .30 * (1.0 - smooth_progress)
             hand_share = max(values.get(hand_name, 0.0), target_hand_share)
             lower_share = min(values.get(lower_name, 0.0), .08)
             lower_share = min(lower_share, max(0.0, 1.0 - hand_share))
@@ -402,7 +402,13 @@ def _create_armature_and_weights(body):
                 else:
                     values.pop(group, None)
             if transferred > 1e-8:
-                values["Hips"] = values.get("Hips", 0.0) + transferred
+                target = (
+                    "Head" if vertex.co.z >= 2.02
+                    else "Chest" if vertex.co.z >= 1.55
+                    else "Spine" if vertex.co.z > 1.12
+                    else "Hips"
+                )
+                values[target] = values.get(target, 0.0) + transferred
         # The pelvis centre column belongs to Hips and Spine. Above the hip cap
         # the crotch seam must not follow a swinging thigh, so leg influence is
         # drawn to zero across the midline as the vertex rises to the hip joint.
@@ -453,51 +459,53 @@ def _create_armature_and_weights(body):
             # Shoulder cap: remove neck/upper-arm leakage above the shoulder
             # pivot, then blend the clavicle into the upper arm along its shaft.
             shoulder_t = _projection_parameter(point, shoulder, elbow)
-            if -0.20 <= shoulder_t <= .48 and _segment_distance(point, shoulder, elbow) <= .20:
+            if -0.20 <= shoulder_t <= .70 and _segment_distance(point, shoulder, elbow) <= .30:
                 upper_name = side + "UpperArm"
                 shoulder_name = side + "Shoulder"
+                torso_names = ("Neck", "Spine", "Chest", "Hips")
                 pair_total = (
                     weights.get(upper_name, 0.0)
                     + weights.get(shoulder_name, 0.0)
-                    + weights.get("Neck", 0.0)
+                    + sum(weights.get(name, 0.0) for name in torso_names)
                 )
                 if pair_total > 1e-8:
-                    weights.pop("Neck", None)
+                    for name in torso_names:
+                        weights.pop(name, None)
                     if shoulder_t < 0.0:
                         weights.pop(upper_name, None)
                         weights[shoulder_name] = pair_total
                     else:
-                        upper_share = _smoothstep((shoulder_t + .04) / .42)
+                        upper_share = _smoothstep(shoulder_t / .30)
                         weights[upper_name] = pair_total * upper_share
                         weights[shoulder_name] = pair_total * (1.0 - upper_share)
 
             # Hip socket: keep a broad, stable Hips/UpperLeg blend at the joint.
             hip_t = _projection_parameter(point, hip, knee)
-            if -.12 <= hip_t <= .42 and _segment_distance(point, hip, knee) <= .13:
+            if -.30 <= hip_t <= .72 and _segment_distance(point, hip, knee) <= .22:
                 _redistribute_joint_pair(
                     weights, "Hips", None,
                     side + "UpperLeg", side + "UpperLegTwist",
-                    .55 + .10 * _smoothstep((hip_t + .05) / .45),
+                    .15 + .35 * _smoothstep((hip_t + .25) / .50),
                 )
 
             # Elbow and knee: maintain a broad 45–60% opposing-bone blend
             # across the hinge rather than a narrow bone-heat transition.
             elbow_t = _projection_parameter(point, elbow, wrist)
-            if -.12 <= elbow_t <= .48 and _segment_distance(point, elbow, wrist) <= .13:
+            if -.12 <= elbow_t <= .75 and _segment_distance(point, elbow, wrist) <= .16:
                 _redistribute_joint_pair(
                     weights,
                     side + "UpperArm", side + "UpperArmTwist",
                     side + "LowerArm", side + "LowerArmTwist",
-                    .45 + .15 * _smoothstep((elbow_t + .05) / .45),
+                    .45 + .15 * _smoothstep((elbow_t + .05) / .70),
                 )
 
             knee_t = _projection_parameter(point, knee, ankle)
-            if -.12 <= knee_t <= .48 and _segment_distance(point, knee, ankle) <= .14:
+            if -.35 <= knee_t <= .35 and _segment_distance(point, knee, ankle) <= .18:
                 _redistribute_joint_pair(
                     weights,
                     side + "UpperLeg", side + "UpperLegTwist",
                     side + "LowerLeg", None,
-                    .45 + .15 * _smoothstep((knee_t + .05) / .45),
+                    .45 + .10 * _smoothstep((knee_t + .25) / .60),
                 )
 
     # Reapply the glTF influence cap and normalization after joint redistribution.
@@ -506,7 +514,7 @@ def _create_armature_and_weights(body):
         total = sum(value for _name, value in ranked) or 1.0
         smoothed[index] = {name: value / total for name, value in ranked}
 
-    # Enforce bilateral weight symmetry from mirrored surface vertices.
+    # Enforce bilateral weight symmetry only across matching anatomical digits.
     mirror_tree = KDTree(len(body.data.vertices))
     for vertex in body.data.vertices:
         mirror_tree.insert(vertex.co, vertex.index)
@@ -531,6 +539,21 @@ def _create_armature_and_weights(body):
             continue
         left_weights = smoothed[vertex.index]
         right_weights = smoothed[mirror_index]
+        digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
+        own_digits = {
+            token for name, weight in left_weights.items()
+            if weight > .02 for token in digit_tokens if token in name
+        }
+        mirror_digits = {
+            token for name, weight in right_weights.items()
+            if weight > .02 for token in digit_tokens if token in name
+        }
+        if (
+            len(own_digits) > 1
+            or len(mirror_digits) > 1
+            or own_digits != mirror_digits
+        ):
+            continue
         candidate_names = set(left_weights) | {
             mirror_group(name) for name in right_weights
         }
