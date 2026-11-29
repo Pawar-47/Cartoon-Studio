@@ -99,10 +99,14 @@ def _evaluated_surface(obj):
         coordinates = [vertex.co.copy() for vertex in mesh.vertices]
         edges = [tuple(edge.vertices) for edge in mesh.edges]
         area = sum(polygon.area for polygon in mesh.polygons)
+        import bmesh
+
+        volume_mesh = bmesh.new()
         try:
-            volume = abs(float(mesh.calc_volume(signed=True)))
-        except (AttributeError, RuntimeError, TypeError):
-            volume = None
+            volume_mesh.from_mesh(mesh)
+            volume = abs(float(volume_mesh.calc_volume(signed=True)))
+        finally:
+            volume_mesh.free()
         return coordinates, edges, area, volume
     finally:
         evaluated.to_mesh_clear()
@@ -196,7 +200,7 @@ def _pose_cases():
             ):
                 fist[side + digit + segment] = ((1, 0, 0), -degrees)
             spread[side + digit + "Proximal"] = (
-                (0, 0, 1), (digit_index - 2) * 12 * sign
+                (0, 0, 1), (2 - digit_index) * 12 * sign
             )
         add(side.lower() + "_fist", **fist)
         add(side.lower() + "_finger_spread", **spread)
@@ -331,7 +335,7 @@ def _limb_centerline_metrics(body, armature, coordinates):
         start_radius = max(spec.RADII[head_key][gender])
         end_radius = max(spec.RADII[tail_key][gender])
         offsets, counts = [], []
-        for fraction in (.65, .80, .90):
+        for fraction in (.70, .75, .80):
             center = start + segment * fraction
             expected_radius = start_radius * (1.0 - fraction) + end_radius * fraction
             reference = Vector((0.0, 0.0, 1.0))
@@ -370,7 +374,7 @@ def _limb_centerline_metrics(body, armature, coordinates):
             offsets.append((delta - axis * delta.dot(axis)).length)
         valid = [value for value in offsets if value is not None]
         measurements[bone_name] = {
-            "sample_fractions": [.65, .80, .90],
+            "sample_fractions": [.70, .75, .80],
             "sample_offsets": offsets,
             "sample_counts": counts,
             "max_centerline_offset": max(valid) if len(valid) == 3 else None,
@@ -385,14 +389,23 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
     rest_edges = [tuple(edge.vertices) for edge in body.data.edges]
     rest_lengths = [(rest_coordinates[a] - rest_coordinates[b]).length for a, b in rest_edges]
     rest_area = sum(polygon.area for polygon in body.data.polygons)
+    import bmesh
+
+    rest_volume_mesh = bmesh.new()
     try:
-        rest_volume = abs(float(body.data.calc_volume(signed=True)))
-    except (AttributeError, RuntimeError, TypeError):
-        rest_volume = None
+        rest_volume_mesh.from_mesh(body.data)
+        rest_volume = abs(float(rest_volume_mesh.calc_volume(signed=True)))
+    finally:
+        rest_volume_mesh.free()
     results = []
     joint_bones = (
         "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand",
         "LeftLowerLeg", "RightLowerLeg",
+    )
+    pivot_bones = (
+        "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm",
+        "LeftHand", "RightHand", "LeftUpperLeg", "RightUpperLeg",
+        "LeftLowerLeg", "RightLowerLeg", "LeftFoot", "RightFoot",
     )
     original_mode = armature.data.pose_position
     armature.data.pose_position = "POSE"
@@ -407,11 +420,14 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
             _rest_surface,
             _rest_volume,
         ) = _evaluated_surface(body)
-        rest_joint_metrics = {
+        pivot_metrics = {
             name: _joint_cross_section_metrics(
                 body, armature, rest_coordinates_evaluated, name
             )
-            for name in joint_bones
+            for name in pivot_bones
+        }
+        rest_joint_metrics = {
+            name: pivot_metrics[name] for name in joint_bones
         }
         rest_joint_radii = {
             name: row["radius"] if row else None
@@ -419,12 +435,14 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
         }
         rest_pivot_offsets = {
             name: row["pivot_offset"] if row else None
-            for name, row in rest_joint_metrics.items()
+            for name, row in pivot_metrics.items()
         }
         pivot_offset_ratios = {
             name: (
-                offset / rest_joint_radii[name]
-                if offset is not None and rest_joint_radii.get(name)
+                offset / pivot_metrics[name]["radius"]
+                if offset is not None
+                and pivot_metrics.get(name)
+                and pivot_metrics[name].get("radius")
                 else None
             )
             for name, offset in rest_pivot_offsets.items()

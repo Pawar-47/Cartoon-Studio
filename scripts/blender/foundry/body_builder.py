@@ -16,6 +16,53 @@ def _segment_distance(point: Vector, start: Vector, end: Vector) -> float:
     return (point - (start + segment * t)).length
 
 
+
+
+
+def _smoothstep(value: float) -> float:
+    value = max(0.0, min(1.0, value))
+    return value * value * (3.0 - 2.0 * value)
+
+
+def _projection_parameter(point: Vector, start: Vector, end: Vector) -> float:
+    segment = end - start
+    if segment.length_squared < 1e-10:
+        return 0.0
+    return (point - start).dot(segment) / segment.length_squared
+
+
+def _redistribute_joint_pair(weights, first, first_twist, second, second_twist, second_share):
+    first_total = weights.get(first, 0.0)
+    second_total = weights.get(second, 0.0)
+    first_twist_total = weights.get(first_twist, 0.0) if first_twist else 0.0
+    second_twist_total = weights.get(second_twist, 0.0) if second_twist else 0.0
+    total = first_total + first_twist_total + second_total + second_twist_total
+    if total <= 1e-8:
+        return
+
+    first_total = total * (1.0 - second_share)
+    second_total = total * second_share
+    first_ratio = min(
+        .25,
+        first_twist_total / max(first_total + first_twist_total, 1e-8),
+    ) if first_twist else 0.0
+    second_ratio = min(
+        .25,
+        second_twist_total / max(second_total + second_twist_total, 1e-8),
+    ) if second_twist else 0.0
+
+    weights[first] = first_total * (1.0 - first_ratio)
+    if first_twist and first_ratio > 1e-8:
+        weights[first_twist] = first_total * first_ratio
+    elif first_twist:
+        weights.pop(first_twist, None)
+    weights[second] = second_total * (1.0 - second_ratio)
+    if second_twist and second_ratio > 1e-8:
+        weights[second_twist] = second_total * second_ratio
+    elif second_twist:
+        weights.pop(second_twist, None)
+
+
 def _create_skin_graph(gender: str):
     import bpy
 
@@ -284,9 +331,26 @@ def _create_armature_and_weights(body):
             }
             hand_name = side + "Hand"
             lower_name = side + "LowerArm"
+            chain = [
+                side + digit + "Proximal",
+                side + digit + "Intermediate",
+                side + digit + "Distal",
+            ]
+            if segment_index == 0:
+                digit_values = {
+                    chain[0]: 1.0 - segment_t,
+                    chain[1]: segment_t,
+                }
+            elif segment_index == 1:
+                digit_values = {
+                    chain[1]: 1.0 - segment_t,
+                    chain[2]: segment_t,
+                }
+            else:
+                digit_values = {chain[2]: 1.0}
             digit_values = {
-                name: value for name, value in values.items()
-                if name not in {hand_name, lower_name}
+                name: value for name, value in digit_values.items()
+                if value > 1e-8
             }
             progress = (segment_index + segment_t) / 3.0
             smooth_progress = progress * progress * (3.0 - 2.0 * progress)
@@ -322,6 +386,21 @@ def _create_armature_and_weights(body):
     }
     for index, vertex in enumerate(body.data.vertices):
         values = smoothed[index]
+        # The central pelvis belongs to Hips, not either leg. Fade leg weights
+        # in only as the surface approaches the actual hip sockets.
+        if vertex.co.z > .78 and abs(vertex.co.x) < .12:
+            leg_factor = _smoothstep((abs(vertex.co.x) - .03) / .09)
+            transferred = 0.0
+            for group in left_leg_groups | right_leg_groups:
+                current = values.get(group, 0.0)
+                kept = current * leg_factor
+                transferred += current - kept
+                if kept > 1e-8:
+                    values[group] = kept
+                else:
+                    values.pop(group, None)
+            if transferred > 1e-8:
+                values["Hips"] = values.get("Hips", 0.0) + transferred
         if vertex.co.x < -.035:
             values = {
                 name: value for name, value in values.items()
@@ -335,6 +414,77 @@ def _create_armature_and_weights(body):
         if not values:
             values = {"Hips": 1.0}
         ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)[:4]
+        total = sum(value for _name, value in ranked) or 1.0
+        smoothed[index] = {name: value / total for name, value in ranked}
+
+    # Rebalance the joint transition zones using the same shared skeleton
+    # centre-lines. This prevents bone-heat gradients from collapsing adjacent
+    # surface edges when two neighbouring bones rotate in opposite directions.
+    for side in ("Left", "Right"):
+        shoulder = Vector(spec.JOINTS[side + "Shoulder"])
+        elbow = Vector(spec.JOINTS[side + "Elbow"])
+        wrist = Vector(spec.JOINTS[side + "Wrist"])
+        hip = Vector(spec.JOINTS[side + "Hip"])
+        knee = Vector(spec.JOINTS[side + "Knee"])
+        ankle = Vector(spec.JOINTS[side + "Ankle"])
+
+        for index, vertex in enumerate(body.data.vertices):
+            point = vertex.co
+            weights = smoothed[index]
+
+            # Shoulder cap: remove neck/upper-arm leakage above the shoulder
+            # pivot, then blend the clavicle into the upper arm along its shaft.
+            shoulder_t = _projection_parameter(point, shoulder, elbow)
+            if -0.20 <= shoulder_t <= .48 and _segment_distance(point, shoulder, elbow) <= .20:
+                upper_name = side + "UpperArm"
+                shoulder_name = side + "Shoulder"
+                pair_total = (
+                    weights.get(upper_name, 0.0)
+                    + weights.get(shoulder_name, 0.0)
+                    + weights.get("Neck", 0.0)
+                )
+                if pair_total > 1e-8:
+                    weights.pop("Neck", None)
+                    if shoulder_t < 0.0:
+                        weights.pop(upper_name, None)
+                        weights[shoulder_name] = pair_total
+                    else:
+                        upper_share = _smoothstep((shoulder_t + .04) / .42)
+                        weights[upper_name] = pair_total * upper_share
+                        weights[shoulder_name] = pair_total * (1.0 - upper_share)
+
+            # Hip socket: keep a broad, stable Hips/UpperLeg blend at the joint.
+            hip_t = _projection_parameter(point, hip, knee)
+            if -.12 <= hip_t <= .42 and _segment_distance(point, hip, knee) <= .13:
+                _redistribute_joint_pair(
+                    weights, "Hips", None,
+                    side + "UpperLeg", side + "UpperLegTwist",
+                    .55 + .10 * _smoothstep((hip_t + .05) / .45),
+                )
+
+            # Elbow and knee: maintain a broad 45–60% opposing-bone blend
+            # across the hinge rather than a narrow bone-heat transition.
+            elbow_t = _projection_parameter(point, elbow, wrist)
+            if -.12 <= elbow_t <= .48 and _segment_distance(point, elbow, wrist) <= .13:
+                _redistribute_joint_pair(
+                    weights,
+                    side + "UpperArm", side + "UpperArmTwist",
+                    side + "LowerArm", side + "LowerArmTwist",
+                    .45 + .15 * _smoothstep((elbow_t + .05) / .45),
+                )
+
+            knee_t = _projection_parameter(point, knee, ankle)
+            if -.12 <= knee_t <= .48 and _segment_distance(point, knee, ankle) <= .14:
+                _redistribute_joint_pair(
+                    weights,
+                    side + "UpperLeg", side + "UpperLegTwist",
+                    side + "LowerLeg", None,
+                    .45 + .15 * _smoothstep((knee_t + .05) / .45),
+                )
+
+    # Reapply the glTF influence cap and normalization after joint redistribution.
+    for index, weights in enumerate(smoothed):
+        ranked = sorted(weights.items(), key=lambda item: item[1], reverse=True)[:4]
         total = sum(value for _name, value in ranked) or 1.0
         smoothed[index] = {name: value / total for name, value in ranked}
 

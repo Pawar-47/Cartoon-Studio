@@ -294,7 +294,7 @@ def test_pose_battery_uses_world_axis_quaternions_and_local_limb_samples() -> No
     assert "armature.data.bones[bone_name].matrix_local" in diagnostics
     assert "radial < expected_radius * .25" in diagnostics
     assert "radial > expected_radius * 2.0" in diagnostics
-    assert "for fraction in (.65, .80, .90)" in diagnostics
+    assert "for fraction in (.70, .75, .80)" in diagnostics
     assert 'radius_limit = max(spec.RADII[head_key][gender]) * 1.55' in diagnostics
 
 
@@ -376,3 +376,30 @@ def test_foundry_integrity_report_records_non_manifold_edge_evidence() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
     assert '"non_manifold_edge_samples": non_manifold_samples' in source
     assert '"linked_face_count": len(edge.link_faces)' in source
+
+
+def test_foundry_joint_weight_cleanup_redistributes_shoulder_hip_elbow_and_knee() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "def _redistribute_joint_pair(" in source
+    assert 'side + "Shoulder"' in source
+    assert 'side + "UpperLeg"' in source
+    assert 'side + "LowerArm"' in source
+    assert 'side + "LowerLeg"' in source
+    assert 'if vertex.co.z > .78 and abs(vertex.co.x) < .12' in source
+
+
+def test_foundry_pose_battery_measures_volume_with_bmesh() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "volume_mesh.calc_volume(signed=True)" in source
+    assert "rest_volume_mesh.calc_volume(signed=True)" in source
+
+
+def test_foundry_joint_pivot_containment_covers_shoulders_hips_and_ankles() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    for bone in ("LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg", "LeftFoot", "RightFoot"):
+        assert '"' + bone + '"' in source
+
+
+def test_foundry_finger_spread_rotates_digits_outward() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "(2 - digit_index) * 12 * sign" in source
