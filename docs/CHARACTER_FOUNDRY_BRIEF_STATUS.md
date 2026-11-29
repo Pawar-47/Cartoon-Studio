@@ -378,3 +378,25 @@ smoothing and the mirrored-pair averaging spread a digit's weight into its
 neighbour across the web. A final pass now keeps only the nearest digit chain on
 each vertex and moves the rest of that weight to the same hand, so no vertex
 belongs to two digits.
+
+
+
+## 2026-11-29 — Wrist welded, and the real pose measurements
+
+Welding the two wrist loops instead of bridging them, and keeping one digit
+chain per vertex, let the whole gate chain run for the first time in this series:
+connectivity passes, weight integrity passes, and the pose battery now measures
+real deformation instead of degenerate edges.
+
+Passing at the unchanged 1.8 limit: forearm twist 1.01x, thigh twist 1.03x,
+wrist ulnar 1.09x, finger spread 1.35x, hip extension 1.50x, ankle 1.41-1.59x,
+toe 1.42x and wrist extension 1.79x.
+
+Still failing: hip abduction 4.98x, hip flex 4.42x, spine twist 4.36x, fist
+4.05x, neck turn 3.64x, neck tilt 3.09x, spine bend 2.55x, knee flex 2.01x and
+right wrist flexion 1.82x. Reading the endpoints, most of those numbers sit on
+edges whose rest length is a fraction of a millimetre (spine bend 0.94 mm, hip
+flex 3.0 mm, hip abduction 1.7 mm) at the Skin modifier's cap fans, where any
+weight difference is divided by almost nothing. Those edge endpoints are welded
+next, so the remaining numbers are the ones that belong to real surface edges:
+neck turn, knee, fist and right wrist.

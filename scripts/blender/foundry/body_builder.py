@@ -507,6 +507,23 @@ def _create_skin_graph(gender: str):
             body, [spec.JOINTS[side + "Wrist"]], .17,
             iterations=10, factor=.50,
         )
+    # The Skin modifier leaves a few sub-millimetre edges where its cap fans
+    # meet. Such an edge is a fraction of a millimetre in the rest pose, so any
+    # weight difference across it is measured as a huge stretch even though
+    # nothing deforms; only the endpoints of those edges are welded.
+    tiny_mesh = bmesh.new()
+    try:
+        tiny_mesh.from_mesh(body.data)
+        tiny_edges = [edge for edge in tiny_mesh.edges if edge.calc_length() < 1e-3]
+        if tiny_edges:
+            tiny_vertices = {vertex for edge in tiny_edges for vertex in edge.verts}
+            bmesh.ops.remove_doubles(
+                tiny_mesh, verts=list(tiny_vertices), dist=1e-3,
+            )
+            tiny_mesh.to_mesh(body.data)
+            body.data.update()
+    finally:
+        tiny_mesh.free()
     # The symmetrizer keeps one half and mirrors it onto the other, so whatever
     # flap the first relaxation left now sits on both hips; one more short pass
     # over the pelvis socket takes it off both.
