@@ -269,3 +269,16 @@ def test_foundry_mirror_weights_are_not_retruncated_after_pair_averaging() -> No
     assert '"mirror_vertex_coverage_ratio"' in diagnostics
     assert '"vertices_without_mirror",' not in verifier
     assert 'integrity.get("mirror_weight_max_error", 1.0) > .02' in verifier
+
+
+
+def test_foundry_mirror_diagnostics_require_mutual_nearest_vertex_pairs() -> None:
+    body_builder = (
+        BLENDER_SCRIPTS / "foundry" / "body_builder.py"
+    ).read_text(encoding="utf-8")
+    diagnostics = (
+        BLENDER_SCRIPTS / "foundry" / "diagnostics.py"
+    ).read_text(encoding="utf-8")
+    assert "reverse_index != vertex.index" in body_builder
+    assert "reverse_index != vertex.index" in diagnostics
+    assert '"mirror_pair_match_policy": "mutual_nearest_within_0.02"' in diagnostics

@@ -282,6 +282,12 @@ def _create_armature_and_weights(body):
         _co, mirror_index, distance = mirror_tree.find(mirrored_co)
         if distance > .02 or mirror_index <= vertex.index:
             continue
+        mirror_vertex = body.data.vertices[mirror_index]
+        _reverse_co, reverse_index, reverse_distance = mirror_tree.find(
+            Vector((-mirror_vertex.co.x, mirror_vertex.co.y, mirror_vertex.co.z))
+        )
+        if reverse_index != vertex.index or reverse_distance > .02:
+            continue
         left_weights = smoothed[vertex.index]
         right_weights = smoothed[mirror_index]
         candidate_names = set(left_weights) | {

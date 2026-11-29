@@ -477,8 +477,14 @@ def weight_integrity(obj):
             continue
         if mirror_index <= vertex.index:
             continue
-        mirror_pairs += 1
         other = obj.data.vertices[mirror_index]
+        _reverse_co, reverse_index, reverse_distance = mirror_tree.find(
+            Vector((-other.co.x, other.co.y, other.co.z))
+        )
+        if reverse_index != vertex.index or reverse_distance > .02:
+            mirror_unmatched += 1
+            continue
+        mirror_pairs += 1
         own_weights = {
             names[item.group]: item.weight for item in vertex.groups
             if item.group in names
@@ -509,6 +515,7 @@ def weight_integrity(obj):
             (2.0 * mirror_pairs) / len(obj.data.vertices), 6
         ) if obj.data.vertices else 1.0,
         "mirror_weight_max_error": round(mirror_max_error, 8),
+        "mirror_pair_match_policy": "mutual_nearest_within_0.02",
     }
 
 
