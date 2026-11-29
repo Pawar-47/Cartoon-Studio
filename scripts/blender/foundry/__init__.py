@@ -11,7 +11,7 @@ def build_character(recipe=None):
     gender = "female" if "female" in template_id.lower() else "male"
     from .body_builder import build_body
     body, armature = build_body(gender)
-    skin = bpy_material = None
+    skin = None
     try:
         import bpy
         skin = bpy.data.materials.new("Foundry v3 | warm skin base")
