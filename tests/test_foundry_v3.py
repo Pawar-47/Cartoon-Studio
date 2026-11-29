@@ -62,7 +62,7 @@ def test_foundry_weight_pipeline_prefers_bone_heat_and_has_deterministic_fallbac
     assert 'bpy.ops.object.parent_set(type="ARMATURE_AUTO")' in source
     assert 'weight_source = "segment_distance_fallback"' in source
     assert "[:4]" in source
-    assert "for _pass in range(4)" in source
+    assert "for _pass in range(6)" in source
 
 
 def test_foundry_face_control_bones_do_not_receive_body_skin_weights() -> None:
@@ -96,7 +96,8 @@ def test_blender_factory_emits_male_female_review_turnarounds_and_pose_report() 
     ):
         assert view in factory
     assert '"pose-battery.json"' in factory
-    assert "shutil.copytree(review_source" in verifier
+    assert "shutil.copytree(" in verifier
+    assert "early_review" in verifier
     assert "pose battery missing or failed" in verifier
 
 
@@ -236,7 +237,7 @@ def test_foundry_weights_distribute_twist_bones_and_enforce_finger_chains() -> N
     assert '("UpperArm", "UpperArmTwist")' in body_builder
     assert '("LowerArm", "LowerArmTwist")' in body_builder
     assert '("UpperLeg", "UpperLegTwist")' in body_builder
-    assert "factor = factor * factor * (3.0 - 2.0 * factor)" in body_builder
+    assert "ramp = ramp * ramp * (3.0 - 2.0 * ramp)" in body_builder
     assert "if name not in digit_bones" in body_builder
     assert "passed_limb_centerline_alignment" in diagnostics
     assert "passed_joint_pivot_containment" in diagnostics
@@ -291,7 +292,9 @@ def test_pose_battery_uses_world_axis_quaternions_and_local_limb_samples() -> No
     ).read_text(encoding="utf-8")
     assert 'pose_bone.rotation_mode = "QUATERNION"' in diagnostics
     assert "armature.data.bones[bone_name].matrix_local" in diagnostics
-    assert "inner_radius <= radial <= outer_radius" in diagnostics
+    assert "radial < expected_radius * .25" in diagnostics
+    assert "radial > expected_radius * 2.0" in diagnostics
+    assert "for fraction in (.65, .80, .90)" in diagnostics
     assert 'radius_limit = max(spec.RADII[head_key][gender]) * 1.55' in diagnostics
 
 
@@ -345,3 +348,31 @@ def test_foundry_twist_share_leg_side_and_finger_palm_blending() -> None:
     assert "twist_weight_share_violations" in diagnostics
     assert '"cross_side_leg_violations"' in verifier
     assert '"twist_weight_share_violations"' in verifier
+
+
+def test_foundry_verifier_rejects_cross_side_leg_and_twist_share_violations() -> None:
+    source = (ROOT / "scripts" / "verify_blender_assets.py").read_text(encoding="utf-8")
+    assert '"cross_side_leg_violations"' in source
+    assert '"twist_weight_share_violations"' in source
+
+
+def test_foundry_hand_knuckle_radii_and_spacing_avoid_branch_overlap() -> None:
+    for index in range(1, 5):
+        left = skeleton_spec.JOINTS[f"LeftKnuckle{index}"]
+        right = skeleton_spec.JOINTS[f"RightKnuckle{index}"]
+        assert right == (-left[0], left[1], left[2])
+        assert max(skeleton_spec.RADII[f"LeftKnuckle{index}"]["male"]) <= .026
+    left_x = [skeleton_spec.JOINTS[f"LeftKnuckle{index}"][0] for index in range(1, 5)]
+    assert all(abs(left_x[index + 1] - left_x[index]) >= .05 for index in range(3))
+
+
+def test_foundry_fist_pose_uses_finger_flexion_axis() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert 'fist[side + digit + segment] = ((1, 0, 0), -degrees)' in source
+    assert 'spread[side + digit + "Proximal"]' in source
+
+
+def test_foundry_integrity_report_records_non_manifold_edge_evidence() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert '"non_manifold_edge_samples": non_manifold_samples' in source
+    assert '"linked_face_count": len(edge.link_faces)' in source

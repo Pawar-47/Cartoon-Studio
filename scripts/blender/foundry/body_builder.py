@@ -156,7 +156,7 @@ def _create_armature_and_weights(body):
         neighbours[left].add(right)
         neighbours[right].add(left)
     smoothed = initial_weights
-    for _pass in range(4):
+    for _pass in range(6):
         next_weights = []
         for index, own in enumerate(smoothed):
             adjacent = [smoothed[item] for item in neighbours[index]]

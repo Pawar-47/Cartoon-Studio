@@ -39,7 +39,23 @@ def mesh_integrity(obj) -> dict:
     bm = bmesh.new()
     try:
         bm.from_mesh(mesh)
-        non_manifold = sum(1 for edge in bm.edges if not edge.is_manifold)
+        non_manifold_edges = [edge for edge in bm.edges if not edge.is_manifold]
+        non_manifold = len(non_manifold_edges)
+        non_manifold_samples = [
+            {
+                "vertices": [vertex.index for vertex in edge.verts],
+                "coordinates": [
+                    [round(component, 6) for component in vertex.co]
+                    for vertex in edge.verts
+                ],
+                "edge_length": round(edge.calc_length(), 6),
+                "linked_face_count": len(edge.link_faces),
+                "linked_face_areas": [
+                    round(face.calc_area(), 8) for face in edge.link_faces
+                ],
+            }
+            for edge in non_manifold_edges[:32]
+        ]
         wire_edges = sum(1 for edge in bm.edges if edge.is_wire)
     finally:
         bm.free()
@@ -59,6 +75,7 @@ def mesh_integrity(obj) -> dict:
         "island_count": len(islands),
         "islands": islands,
         "non_manifold_edges": non_manifold,
+        "non_manifold_edge_samples": non_manifold_samples,
         "wire_edges": wire_edges,
         "loose_vertices": loose,
         "zero_area_faces": zero_area,
@@ -177,7 +194,7 @@ def _pose_cases():
                 ("Intermediate", 55),
                 ("Distal", 45),
             ):
-                fist[side + digit + segment] = ((0, 1, 0), degrees * sign)
+                fist[side + digit + segment] = ((1, 0, 0), -degrees)
             spread[side + digit + "Proximal"] = (
                 (0, 0, 1), (digit_index - 2) * 12 * sign
             )
@@ -314,7 +331,7 @@ def _limb_centerline_metrics(body, armature, coordinates):
         start_radius = max(spec.RADII[head_key][gender])
         end_radius = max(spec.RADII[tail_key][gender])
         offsets, counts = [], []
-        for fraction in (.30, .50, .70):
+        for fraction in (.65, .80, .90):
             center = start + segment * fraction
             expected_radius = start_radius * (1.0 - fraction) + end_radius * fraction
             reference = Vector((0.0, 0.0, 1.0))
@@ -353,6 +370,7 @@ def _limb_centerline_metrics(body, armature, coordinates):
             offsets.append((delta - axis * delta.dot(axis)).length)
         valid = [value for value in offsets if value is not None]
         measurements[bone_name] = {
+            "sample_fractions": [.65, .80, .90],
             "sample_offsets": offsets,
             "sample_counts": counts,
             "max_centerline_offset": max(valid) if len(valid) == 3 else None,

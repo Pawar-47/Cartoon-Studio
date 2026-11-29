@@ -60,6 +60,7 @@ def verify_foundry_v3(gltf: dict, inspection: dict, manifest: dict, label: str) 
         "non_manifold_edges", "loose_vertices", "zero_area_faces",
         "zero_weight_vertices", "vertices_over_four_influences",
         "vertices_with_non_normalized_weights", "finger_isolation_violations",
+        "cross_side_leg_violations", "twist_weight_share_violations",
     )
     if any(integrity.get(key, 0) for key in invalid_counts):
         raise RuntimeError(
