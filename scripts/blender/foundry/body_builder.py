@@ -109,10 +109,10 @@ def _create_skin_graph(gender: str):
     import bpy
 
     mesh = bpy.data.meshes.new("Foundry v3 | continuous skin graph")
-    ordered = list(spec.SKIN_NODES)
+    ordered = list(spec.BODY_SKIN_NODES)
     mesh.from_pydata(
         [spec.JOINTS[name] for name in ordered],
-        [(ordered.index(a), ordered.index(b)) for a, b in spec.SKIN_EDGES],
+        [(ordered.index(a), ordered.index(b)) for a, b in spec.BODY_SKIN_EDGES],
         [],
     )
     mesh.update()
@@ -508,7 +508,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.02) / max(head_width * .22, .02)
         )
-        head_vertical_factor = _smoothstep((point.z - 2.04) / .12)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .06)
         head_factor = head_lateral_factor * head_vertical_factor
         current_head = values.get("Head", 0.0)
         desired_head = total_weight * head_factor
@@ -755,7 +755,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 2.04) / .12)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .06)
         head_factor = head_lateral_factor * head_vertical_factor
 
         neck_radius = max(spec.RADII["Neck"][gender])
@@ -1194,7 +1194,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 2.04) / .12)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .06)
         head_factor = head_lateral_factor * head_vertical_factor
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_radial_distance = (point.x * point.x + point.y * point.y) ** .5

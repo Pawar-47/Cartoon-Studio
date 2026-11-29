@@ -404,7 +404,7 @@ def test_foundry_joint_masks_use_continuous_falloff() -> None:
     assert "soft_window(elbow_t, -.12, .75, .25)" in body
     assert "soft_window(hip_t, -.18, .32, .12)" in body
     assert "soft_window(knee_t, -.15, .20, .22)" in body
-    assert "head_vertical_factor = _smoothstep((point.z - 2.04) / .12)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .06)" in body
     assert "midline_factor = _smoothstep(abs(vertex.co.x) / .04)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
     assert body.index(
@@ -479,7 +479,7 @@ def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     assert "soft_window(elbow_t, -.20, .20, .25)" in body
     assert "shoulder_keep = (" in body
     assert "destination = " in body
-    assert "head_vertical_factor = _smoothstep((point.z - 2.04) / .12)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .06)" in body
     assert "head_factor = head_lateral_factor * head_vertical_factor" in body
     assert "head_lateral_factor = 1.0 - _smoothstep" in body
     assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body
@@ -653,7 +653,7 @@ def test_foundry_head_profile_rises_and_stays_inside_the_head_box() -> None:
     profile = head_builder.HEAD_PROFILE
     heights = [row[0] for row in profile]
     assert heights == sorted(heights)
-    assert head_builder.CHIN_Z < heights[0] < head_builder.NECK_CUT_Z < heights[-1]
+    assert head_builder.NECK_CUT_Z < heights[0] < heights[-1]
     assert heights[-1] < head_builder.CROWN_Z
     widths = [row[1] for row in profile]
     assert max(widths) == widths[7]
@@ -678,7 +678,7 @@ def test_foundry_grown_features_are_bilateral_and_inside_the_head() -> None:
             for row in centres
         ), (x, _y, _z)
     for centre, _radii, _direction, amplitude in fields:
-        assert head_builder.CHIN_Z < centre[2] < head_builder.CROWN_Z
+        assert head_builder.NECK_CUT_Z < centre[2] < head_builder.CROWN_Z
         assert abs(amplitude) <= .05
 
 
@@ -738,9 +738,29 @@ def test_weight_graph_smoothing_preserves_each_vertex_group_total() -> None:
     assert after < before
 
 
-def test_foundry_head_bridge_starts_at_the_canonical_neck_joint() -> None:
+def test_foundry_body_skin_ends_at_neck_and_head_is_built_from_opening() -> None:
     from foundry import head_builder, skeleton_spec
 
-    assert head_builder.NECK_CUT_Z == skeleton_spec.JOINTS["Neck"][2]
-    assert head_builder.HEAD_PROFILE[0][0] < head_builder.NECK_CUT_Z
+    placeholder = {"HeadBase", "HeadMid", "Head"}
+    assert not (set(skeleton_spec.BODY_SKIN_NODES) & placeholder)
+    assert ("Chest", "Neck") in skeleton_spec.BODY_SKIN_EDGES
+    assert all(not (set(edge) & placeholder) for edge in skeleton_spec.BODY_SKIN_EDGES)
+    assert head_builder.NECK_CUT_Z < head_builder.HEAD_PROFILE[0][0]
     assert head_builder.HEAD_BRIDGE_FRACTIONS == (1.0 / 3.0, 2.0 / 3.0, 1.0)
+
+
+def test_foundry_body_skin_graph_remains_a_connected_tree() -> None:
+    nodes = set(skeleton_spec.BODY_SKIN_NODES)
+    adjacency = {node: set() for node in nodes}
+    for left, right in skeleton_spec.BODY_SKIN_EDGES:
+        adjacency[left].add(right)
+        adjacency[right].add(left)
+    seen, stack = set(), [next(iter(nodes))]
+    while stack:
+        current = stack.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        stack.extend(adjacency[current] - seen)
+    assert seen == nodes
+    assert len(skeleton_spec.BODY_SKIN_EDGES) == len(nodes) - 1

@@ -18,7 +18,7 @@ import math
 # the first grown ring reads as jaw rather than as the top of a cone.
 CHIN_Z = 2.02
 CROWN_Z = 3.05
-NECK_CUT_Z = 2.16
+NECK_CUT_Z = 1.98
 HEAD_HEIGHT = CROWN_Z - CHIN_Z
 # The neck cut loop is subdivided up to this many segments so the face surface
 # has enough resolution for a nose, lips and eyelids.

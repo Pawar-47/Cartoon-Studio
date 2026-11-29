@@ -278,3 +278,16 @@ def validate_spec() -> None:
         raise ValueError("Skin graph must be a tree (one edge fewer than nodes)")
 
 validate_spec()
+
+
+# The body skin stops at the top-of-neck opening. The detailed head is grown
+# from this opening by head_builder.attach_head(), not from placeholder Skin
+# nodes; keeping the placeholder edges here would widen the neck cut into the
+# shoulder/chest cross-section.
+_HEAD_PLACEHOLDER_NODES = {"HeadBase", "HeadMid", "Head"}
+BODY_SKIN_NODES = tuple(name for name in SKIN_NODES if name not in _HEAD_PLACEHOLDER_NODES)
+BODY_SKIN_EDGES = [
+    edge for edge in SKIN_EDGES
+    if edge[0] not in _HEAD_PLACEHOLDER_NODES
+    and edge[1] not in _HEAD_PLACEHOLDER_NODES
+]
