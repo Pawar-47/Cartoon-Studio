@@ -9,7 +9,7 @@ if str(BLENDER_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(BLENDER_SCRIPTS))
 
 from foundry import skeleton_spec  # noqa: E402
-from foundry.weights import radial_falloff, smooth_weight_maps, soft_window
+from foundry.weights import radial_falloff, smooth_weight_maps, soft_window  # noqa: E402
 
 
 def test_foundry_skeleton_spec_is_deterministic_for_both_templates() -> None:

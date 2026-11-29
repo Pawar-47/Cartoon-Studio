@@ -91,11 +91,11 @@ jobs:
           curl --fail --location --retry 5 --retry-all-errors --retry-delay 3 --output blender-4.5.17.sha256 "$BLENDER_RELEASE_URL/blender-4.5.17.sha256"
           grep -F "blender-4.5.17-linux-x64.tar.xz" blender-4.5.17.sha256 > blender-linux.sha256
           test -s blender-linux.sha256
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 3 --output blender.tar.xz "$BLENDER_RELEASE_URL/blender-4.5.17-linux-x64.tar.xz"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 3 --output blender-4.5.17-linux-x64.tar.xz "$BLENDER_RELEASE_URL/blender-4.5.17-linux-x64.tar.xz"
           sha256sum --check blender-linux.sha256
           mkdir blender-runtime
-          tar -xf blender.tar.xz --directory blender-runtime --strip-components=1
-          rm blender.tar.xz
+          tar -xf blender-4.5.17-linux-x64.tar.xz --directory blender-runtime --strip-components=1
+          rm blender-4.5.17-linux-x64.tar.xz
           blender-runtime/blender --background --version
       - name: Generate assets and verify Blender to Godot round-trip
         env:
