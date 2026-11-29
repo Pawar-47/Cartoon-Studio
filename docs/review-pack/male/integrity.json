@@ -40,7 +40,7 @@
   "mirrored_vertex_pairs": 1383,
   "vertices_without_mirror": 38,
   "mirror_vertex_coverage_ratio": 0.961084,
-  "mirror_weight_max_error": 0.02249998,
+  "mirror_weight_max_error": 0.0,
   "bone_weight_coverage": {
     "Hips": {
       "weighted_vertices": 179,
@@ -76,7 +76,7 @@
     },
     "LeftHand": {
       "weighted_vertices": 599,
-      "total_weight": 426.19504
+      "total_weight": 426.16129
     },
     "RightShoulder": {
       "weighted_vertices": 239,
@@ -92,7 +92,7 @@
     },
     "RightHand": {
       "weighted_vertices": 621,
-      "total_weight": 447.70004
+      "total_weight": 447.73379
     },
     "LeftUpperLeg": {
       "weighted_vertices": 111,
@@ -139,12 +139,12 @@
       "total_weight": 29.75878
     },
     "LeftMiddleProximal": {
-      "weighted_vertices": 36,
-      "total_weight": 0.40698
+      "weighted_vertices": 39,
+      "total_weight": 0.42629
     },
     "LeftMiddleIntermediate": {
-      "weighted_vertices": 61,
-      "total_weight": 5.9219
+      "weighted_vertices": 64,
+      "total_weight": 5.93634
     },
     "LeftMiddleDistal": {
       "weighted_vertices": 49,
@@ -212,11 +212,11 @@
     },
     "RightMiddleProximal": {
       "weighted_vertices": 58,
-      "total_weight": 0.81369
+      "total_weight": 0.79438
     },
     "RightMiddleIntermediate": {
       "weighted_vertices": 77,
-      "total_weight": 6.0102
+      "total_weight": 5.99576
     },
     "RightMiddleDistal": {
       "weighted_vertices": 49,

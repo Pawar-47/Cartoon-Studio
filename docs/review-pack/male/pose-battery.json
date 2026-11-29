@@ -2305,8 +2305,8 @@
         "stretch_ratio": 17.79327,
         "vertex_weights": [
           {
-            "LeftThumbDistal": 0.2,
-            "LeftHand": 0.8
+            "LeftHand": 0.8,
+            "LeftThumbDistal": 0.2
           },
           {
             "LeftThumbDistal": 0.98,
@@ -2343,7 +2343,7 @@
     {
       "name": "left_finger_spread",
       "max_edge_stretch_ratio": 3.62471,
-      "min_edge_length_ratio": 0.94452,
+      "min_edge_length_ratio": 0.94451,
       "worst_edge": {
         "edge_index": 2966,
         "vertices": [
@@ -2355,8 +2355,8 @@
         "stretch_ratio": 3.62471,
         "vertex_weights": [
           {
-            "LeftLittleDistal": 0.19149,
             "LeftHand": 0.8,
+            "LeftLittleDistal": 0.19149,
             "LeftLittleIntermediate": 0.00851
           },
           {
@@ -2410,8 +2410,8 @@
             "RightHand": 0.02
           },
           {
-            "RightThumbDistal": 0.2,
-            "RightHand": 0.8
+            "RightHand": 0.8,
+            "RightThumbDistal": 0.2
           }
         ],
         "vertex_coordinates": [
@@ -2444,7 +2444,7 @@
     {
       "name": "right_finger_spread",
       "max_edge_stretch_ratio": 3.62471,
-      "min_edge_length_ratio": 0.94452,
+      "min_edge_length_ratio": 0.94451,
       "worst_edge": {
         "edge_index": 3630,
         "vertices": [
@@ -2456,8 +2456,8 @@
         "stretch_ratio": 3.62471,
         "vertex_weights": [
           {
-            "RightLittleDistal": 0.19149,
             "RightHand": 0.8,
+            "RightLittleDistal": 0.19149,
             "RightLittleIntermediate": 0.00851
           },
           {
