@@ -257,3 +257,8 @@ CI #749 run 46245783497: Python test job PASS; Blender body connectivity FAIL be
 ## Resume checkpoint — CI #750 (2026-11-29)
 
 CI #750 run 46246301281: test job failed only Ruff I001 import sorting in _bridge_wrist_hands; Blender failed in BMesh cap deletion with ValueError duplicate BMFace because wrist and palm Euclidean search radii overlapped. The cap planes are .12 units apart. Corrected selection now uses axial projection along wrist→palm, wrist at0 and palm at segment length, tolerance .045, radial bound .16; union is converted to a set before deletion. Import order corrected. Next: one CI run; verify cap faces are independently selected, boundary loops found/resampled, BMesh bridge produces one connected component, then proceed to pose battery. No CI overlap; no threshold changes.
+
+
+## Resume checkpoint — CI #751 (2026-11-29)
+
+CI #751 run 46246475512: test job failed earlier due Ruff import ordering (corrected in commit 347d5b7); Blender helper reached cap selection but found arm_caps=0 and palm_caps=51. The wrist and palm Euclidean/axial cap filters were not symmetric: the arm cap may already be a boundary loop or may sit outside the tight axial window; the palm selection included too many sloped faces. Next patch checks for existing boundary loops first, removes only the missing cap side, applies a broader wrist cap search (axial .085, radial .18, normal .35) and stricter palm search (axial .055, radial .13, normal .78), and logs nearest face centers/normals/projections on failure. This is diagnostic and corrective; no threshold changes.

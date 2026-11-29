@@ -834,3 +834,11 @@ def test_foundry_wrist_bridge_selects_distinct_axial_caps() -> None:
     assert "projection = (centre - wrist).dot(axis)" in source
     assert "caps_to_remove = list(set(arm_caps) | set(palm_caps))" in source
     assert "palm_caps = nearby_cap_faces(palm, axis, (palm - wrist).length, .045)" in source
+
+
+def test_foundry_wrist_bridge_reuses_existing_boundary_loops_before_cap_removal() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "arm_loop = closest_loop(wrist, .18)" in source
+    assert "if not arm_loop:" in source
+    assert "if not palm_loop:" in source
+    assert "nearest_face_diagnostics()" in source

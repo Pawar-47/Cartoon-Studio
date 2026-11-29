@@ -187,3 +187,8 @@ CI #749 test job passed. Blender runtime failed the body connectivity gate befor
 ## 2026-11-29 — CI #750 BMesh bridge selection correction
 
 CI #750 test job found only a Ruff import-order violation in the new wrist helper. Blender reached the new BMesh code, confirming the helper is invoked, but cap-face selection used overlapping Euclidean search spheres around wrist and palm (only .12 units apart). The same BMFace could be selected as both an arm cap and palm cap, causing BMesh to reject duplicate geometry in delete(). This patch separates cap selection by projection along the wrist-to-palm axis: wrist plane at axial 0, palm plane at the exact segment length, each with .045 tolerance and a radial .16 limit; the final face list is also set-deduplicated. Import order is corrected. Next CI should now reach loop extraction/resampling/bridge and report any geometric selection mismatch explicitly.
+
+
+## 2026-11-29 — CI #751: wrist cap geometry diagnostics
+
+CI #751 Python tests were still running when inspected. Blender reached the wrist helper but reported arm_caps=0 and palm_caps=51. The original Euclidean selector was too strict on the forearm cap and too broad on the palm side. The helper is revised to reuse an existing wrist/palm boundary loop when present, only remove cap faces for the missing side, use different axial/radial/normal thresholds for wrist and palm, and include nearest-face coordinate/normal diagnostics if no loop is found. This avoids deleting the same cap face twice and will expose the actual Skin-modifier endpoint geometry if selection still fails.

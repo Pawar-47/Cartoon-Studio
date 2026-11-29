@@ -110,7 +110,7 @@ def _bridge_wrist_hands(body) -> int:
         bm.from_mesh(body.data)
         bm.normal_update()
 
-        def nearby_cap_faces(point, axis, axial_position, axial_tolerance):
+        def nearby_cap_faces(axial_position, axial_tolerance, radial_limit, normal_limit):
             candidates = []
             for face in bm.faces:
                 centre = face.calc_center_median()
@@ -118,11 +118,31 @@ def _bridge_wrist_hands(body) -> int:
                 radial = (centre - (wrist + axis * projection)).length
                 if (
                     abs(projection - axial_position) <= axial_tolerance
-                    and radial <= .16
-                    and abs(face.normal.dot(axis)) >= 0.55
+                    and radial <= radial_limit
+                    and abs(face.normal.dot(axis)) >= normal_limit
                 ):
                     candidates.append(face)
             return candidates
+
+        def nearest_face_diagnostics():
+            rows = []
+            for face in sorted(
+                bm.faces,
+                key=lambda item: min(
+                    (item.calc_center_median() - wrist).length,
+                    (item.calc_center_median() - palm).length,
+                ),
+            )[:8]:
+                centre = face.calc_center_median()
+                projection = (centre - wrist).dot(axis)
+                radial = (centre - (wrist + axis * projection)).length
+                rows.append({
+                    "centre": [round(value, 5) for value in centre],
+                    "normal_dot": round(face.normal.dot(axis), 5),
+                    "projection": round(projection, 5),
+                    "radial": round(radial, 5),
+                })
+            return rows
 
         def boundary_loops_near(point, radius):
             remaining = {
@@ -168,17 +188,24 @@ def _bridge_wrist_hands(body) -> int:
             wrist = Vector(spec.JOINTS[side + "Wrist"])
             palm = Vector(spec.JOINTS[side + "Palm"])
             axis = (palm - wrist).normalized()
-            arm_caps = nearby_cap_faces(wrist, axis, 0.0, .045)
-            palm_caps = nearby_cap_faces(palm, axis, (palm - wrist).length, .045)
-            if not arm_caps or not palm_caps:
-                raise RuntimeError(
-                    f"{side} wrist bridge could not identify both Skin caps: "
-                    f"arm_caps={len(arm_caps)} palm_caps={len(palm_caps)}"
-                )
-            caps_to_remove = list(set(arm_caps) | set(palm_caps))
-            bmesh.ops.delete(bm, geom=caps_to_remove, context="FACES")
             arm_loop = closest_loop(wrist, .18)
             palm_loop = closest_loop(palm, .18)
+            if not arm_loop:
+                arm_caps = nearby_cap_faces(0.0, .085, .18, .35)
+                if arm_caps:
+                    bmesh.ops.delete(bm, geom=list(set(arm_caps)), context="FACES")
+                    arm_loop = closest_loop(wrist, .18)
+            if not palm_loop:
+                palm_caps = nearby_cap_faces((palm - wrist).length, .055, .13, .78)
+                if palm_caps:
+                    bmesh.ops.delete(bm, geom=list(set(palm_caps)), context="FACES")
+                    palm_loop = closest_loop(palm, .18)
+            if not arm_loop or not palm_loop:
+                raise RuntimeError(
+                    f"{side} wrist bridge boundary selection failed: "
+                    f"arm_loop={len(arm_loop or [])} palm_loop={len(palm_loop or [])}; "
+                    f"nearest_faces={nearest_face_diagnostics()}"
+                )
             if not arm_loop or not palm_loop:
                 raise RuntimeError(
                     f"{side} wrist bridge boundary loop missing after cap removal"
