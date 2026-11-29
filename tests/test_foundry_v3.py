@@ -570,9 +570,14 @@ def test_foundry_leg_weights_leave_the_pelvis_midline_to_the_hips() -> None:
     assert "for group in leg_group_names:" in source
     assert 'groups[name].add([index], weight, "REPLACE")' in source
     assert "pelvis_midline = (" in source
-    assert "soft_window(point.z, .62, .78, .10)" in source
-    assert "radial_falloff(abs(point.x), .0, .22)" in source
-    assert "radial_falloff(abs(point.x), .08, .15)" in source
+    pelvis = source[source.index("pelvis_midline = ("):source.index(
+        "# Enforce left/right leg ownership", source.index("pelvis_midline = (")
+    )]
+    assert "pelvis_upper_leg_groups = {" in source
+    assert "for name in pelvis_upper_leg_groups:" in pelvis
+    assert "soft_window(point.z, .78, 1.05, .20)" in pelvis
+    assert "radial_falloff(abs(point.x), .0, .13)" in pelvis
+    assert "for name in left_leg_groups | right_leg_groups:" not in pelvis
 
 
 def test_ci_publishes_the_generated_review_pack_into_the_repository() -> None:
@@ -688,6 +693,9 @@ def test_foundry_head_is_wired_before_weighting_and_has_whitelisted_eyes() -> No
     )
     assert "def attach_head(" in head
     assert "bmesh.ops.bisect_plane(" in head
+    assert "bmesh.ops.bridge_loops(" in head
+    assert "HEAD_BRIDGE_FRACTIONS = (1.0 / 3.0, 2.0 / 3.0, 1.0)" in head
+    assert "Neck opening is not one simple closed edge loop" in head
     assert "cartoon_studio_head_rule" in head
     assert "from .head_builder import build_eyes, head_landmarks" in foundry
     assert '"whitelisted_parts": whitelisted_parts' in foundry

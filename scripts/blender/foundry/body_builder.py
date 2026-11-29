@@ -541,10 +541,10 @@ def _create_armature_and_weights(body):
         # continuous lateral fade rather than the former x/z seam gate.
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_lateral = 1.0 - _smoothstep(
-            (abs(point.x) - neck_radius * .85) / max(neck_radius * .45, .02)
+            (((point.x * point.x + point.y * point.y) ** .5) - neck_radius * .85) / max(neck_radius * .45, .02)
         )
         neck_vertical = (
-            _smoothstep((point.z - 1.62) / .24)
+            _smoothstep((point.z - 1.82) / .12)
             * (1.0 - _smoothstep((point.z - 2.02) / .24))
         )
         neck_factor = neck_lateral * neck_vertical
@@ -758,10 +758,10 @@ def _create_armature_and_weights(body):
 
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_lateral = 1.0 - _smoothstep(
-            (abs(point.x) - neck_radius * .85) / max(neck_radius * .45, .02)
+            (((point.x * point.x + point.y * point.y) ** .5) - neck_radius * .85) / max(neck_radius * .45, .02)
         )
         neck_vertical = (
-            _smoothstep((point.z - 1.62) / .24)
+            _smoothstep((point.z - 1.82) / .12)
             * (1.0 - _smoothstep((point.z - 2.02) / .24))
         )
         neck_factor = neck_lateral * neck_vertical
@@ -1194,10 +1194,10 @@ def _create_armature_and_weights(body):
         head_factor = head_lateral_factor * head_vertical_factor
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_lateral = 1.0 - _smoothstep(
-            (abs(point.x) - neck_radius * .85) / max(neck_radius * .45, .02)
+            (((point.x * point.x + point.y * point.y) ** .5) - neck_radius * .85) / max(neck_radius * .45, .02)
         )
         neck_vertical = (
-            _smoothstep((point.z - 1.62) / .24)
+            _smoothstep((point.z - 1.82) / .12)
             * (1.0 - _smoothstep((point.z - 2.02) / .24))
         )
         neck_factor = neck_lateral * neck_vertical
@@ -1253,7 +1253,7 @@ def _create_armature_and_weights(body):
         # and upper-arm heat must not rotate the neck's central cross-section.
         neck_region = (
             soft_window(point.z, 1.70, 2.12, .20)
-            * radial_falloff(abs(point.x), .025, .20)
+            * radial_falloff((point.x * point.x + point.y * point.y) ** .5, .025, .20)
         )
         removed = 0.0
         for name in (
@@ -1301,13 +1301,18 @@ def _create_armature_and_weights(body):
                 hand_name = side + "Hand"
                 values[hand_name] = values.get(hand_name, 0.0) + transferred
 
-        # The crotch/pelvis midline must stay with Hips, not either thigh.
+        # Only upper-thigh groups may transfer into the pelvis at the crotch.
+        # LowerLeg, Foot and Toes remain on their own joints.
+        pelvis_upper_leg_groups = {
+            "LeftUpperLeg", "LeftUpperLegTwist",
+            "RightUpperLeg", "RightUpperLegTwist",
+        }
         pelvis_midline = (
-            soft_window(point.z, .62, .78, .10)
-            * radial_falloff(abs(point.x), .0, .22)
+            soft_window(point.z, .78, 1.05, .20)
+            * radial_falloff(abs(point.x), .0, .13)
         )
         transferred = 0.0
-        for name in left_leg_groups | right_leg_groups:
+        for name in pelvis_upper_leg_groups:
             current = values.get(name, 0.0)
             kept = current * (1.0 - pelvis_midline)
             transferred += current - kept

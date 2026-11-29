@@ -193,3 +193,8 @@ The latest owner-authored experimental joint pass did not pass Blender pose acce
 ## 2026-11-29 — CI #739 deformation status
 
 The pure-Python suite passes; Blender pose acceptance remains red at 21/42. The head-base edge collapses by over 24x because the first head ring receives only about 65% Head weight; shoulder-root and crotch seams still have abrupt influence splits. The next pass gives the first head ring full Head influence, widens the shoulder-root feather and blends the Hips transition over a controlled crotch band. Elbow, wrist, knee and neck-tilt failures remain open; no visual gate is passed.
+
+
+## 2026-11-29 — CI #740 deformation status
+
+The head-base ring is now rigid enough to avoid the previous 24x collapse, but the remaining head/shoulder transition still stretches during arm raise. Hip-flex failure was traced to a correction-brief violation: the midline transfer included lower-leg, foot and toe groups. Neck influence was also using x-only distance and extending below the Chest-to-Neck region. The next batch uses a real BMesh neck/head bridge, upper-thigh-only pelvis transfer and 3D neck envelope. Batch 1 remains open; no visual acceptance is claimed.

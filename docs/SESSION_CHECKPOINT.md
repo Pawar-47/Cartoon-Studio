@@ -202,3 +202,8 @@ Branch: feature/cartoon-character-foundry. CI #738 tested the owner-authored exp
 ## Resume checkpoint — CI #739
 
 Branch: feature/cartoon-character-foundry; main untouched. CI #739 pure-Python tests passed; Blender/Godot failed 21/42 poses while centre-line and pivot gates passed. Critical edges: head base .009819 to .0004079; shoulder-root .04/.52 Shoulder split; crotch .00/.96 Hips split. Next pass fully weights the first head ring to Head, widens the shoulder feather and smooths the crotch Hips transition. Elbow/wrist/knee/neck tilt remain open. Female output and owner visual acceptance are pending.
+
+
+## Resume checkpoint — CI #740
+
+Branch: feature/cartoon-character-foundry; main untouched. CI #740 generated the new head base but still failed 21/42 poses; centre-line and pivot gates passed. The pure-Python suite failed one stale pelvis assertion. The latest code correction implements the correction brief's neck/head bridge with bmesh.ops.bridge_loops and transition rings, restricts pelvis transfer to upper-thigh groups, and uses a 3D Neck radial envelope with a Chest-to-Neck vertical range. Female output and owner visual acceptance remain pending.

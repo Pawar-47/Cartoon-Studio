@@ -344,3 +344,8 @@ CI #738 tested commit 8cf4d4e290152972072d49c6b6d3a39ed072df40. Blender 4.5.17 /
 ## 2026-11-29 — CI #739 traceability
 
 CI #739, commit a6877c6ad235137e377566670d21d837d8b9011c, passed pure-Python tests. Blender 4.5.17 / Godot 4.7.2 pose battery failed 21/42 (centre-line and pivot gates passed). Key endpoint evidence: head-base edge rest .009819/current .0004079; shoulder-root adjacent weights .04 Shoulder vs .52 Shoulder; crotch seam weights .00048 Hips vs .95868 Hips. The next code change targets those measured transitions and preserves the 1.8 stretch limit.
+
+
+## 2026-11-29 — CI #740 traceability
+
+CI #740, commit 06a41f57a2baf7ec4a5b22f8892d258c64c1ab42, passed Blender geometry generation but failed the pose battery 21/42; centre-line and pivot gates passed. Worst neck-turn stretch 5.77573, hip flex 4.43405, arm-raise-150 3.65397. The pure-Python suite had one stale pelvis-mask assertion. Source review against correction brief Requirement A.3.1.5 found the pelvis midline loop transferred all leg groups (including LowerLeg/Foot/Toes) into Hips, and head_builder manually lofted rings instead of calling bmesh.ops.bridge_loops. This batch corrects both structural mismatches.

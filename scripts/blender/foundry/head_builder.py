@@ -23,6 +23,7 @@ HEAD_HEIGHT = CROWN_Z - CHIN_Z
 # The neck cut loop is subdivided up to this many segments so the face surface
 # has enough resolution for a nose, lips and eyelids.
 HEAD_SEGMENT_TARGET = 72
+HEAD_BRIDGE_FRACTIONS = (1.0 / 3.0, 2.0 / 3.0, 1.0)
 
 # Landmarks as fractions of head height from chin (0) to crown (1); correction
 # brief section 4.1.
@@ -193,10 +194,9 @@ def attach_head(body, gender: str = "male"):
             bmesh.ops.subdivide_edges(
                 bm, edges=boundary, cuts=cuts, use_grid_fill=False,
             )
+        neck_loop_edges = [edge for edge in bm.edges if edge.is_boundary]
         ring_zero = []
-        for edge in bm.edges:
-            if not edge.is_boundary:
-                continue
+        for edge in neck_loop_edges:
             for vertex in edge.verts:
                 if not any(vertex is existing for existing in ring_zero):
                     ring_zero.append(vertex)
@@ -205,36 +205,66 @@ def attach_head(body, gender: str = "male"):
             raise RuntimeError(
                 "Neck cut produced too few boundary vertices: %d" % len(ring_zero)
             )
-        angles = [math.atan2(vertex.co.y, vertex.co.x) for vertex in ring_zero]
         count = len(ring_zero)
+        if len(neck_loop_edges) != count:
+            raise RuntimeError("Neck opening is not one simple closed edge loop")
+        angles = [math.atan2(vertex.co.y, vertex.co.x) for vertex in ring_zero]
 
-        rings = [ring_zero]
-        for z, half_width, front, back, forward in HEAD_PROFILE:
+        first_z, first_width, first_front, first_back, first_forward = HEAD_PROFILE[0]
+        target_coords = []
+        for theta in angles:
+            radius = _ring_radius(theta, first_width, first_front, first_back)
+            target_coords.append(Vector((
+                radius * math.cos(theta),
+                radius * math.sin(theta) + first_forward,
+                first_z,
+            )))
+
+        def bridge_ring(lower_edges, ring, ring_label):
+            ring_edges = [
+                bm.edges.new((ring[index], ring[(index + 1) % count]))
+                for index in range(count)
+            ]
+            bridge = bmesh.ops.bridge_loops(
+                bm, edges=lower_edges + ring_edges, use_cyclic=True,
+            )
+            if len(bridge.get("faces", ())) != count:
+                raise RuntimeError(
+                    "Neck/head bridge %s created an unexpected face count" % ring_label
+                )
+            return ring_edges
+
+        head_rings = []
+        lower_edges = neck_loop_edges
+        for fraction in HEAD_BRIDGE_FRACTIONS:
+            ring = [
+                bm.verts.new(
+                    tuple(ring_zero[index].co.copy().lerp(target_coords[index], fraction))
+                )
+                for index in range(count)
+            ]
+            lower_edges = bridge_ring(lower_edges, ring, "transition")
+            head_rings.append(ring)
+
+        for z, half_width, front, back, forward in HEAD_PROFILE[1:]:
             ring = []
-            for index in range(count):
-                theta = angles[index]
+            for theta in angles:
                 radius = _ring_radius(theta, half_width, front, back)
                 ring.append(bm.verts.new((
                     radius * math.cos(theta),
                     radius * math.sin(theta) + forward,
                     z,
                 )))
-            rings.append(ring)
-
-        for lower, upper in zip(rings, rings[1:]):
-            for index in range(count):
-                following = (index + 1) % count
-                bm.faces.new((
-                    lower[index], lower[following], upper[following], upper[index],
-                ))
+            lower_edges = bridge_ring(lower_edges, ring, "profile")
+            head_rings.append(ring)
 
         apex = bm.verts.new((0.0, 0.0, CROWN_Z))
-        top = rings[-1]
+        top = head_rings[-1]
         for index in range(count):
             following = (index + 1) % count
             bm.faces.new((top[index], top[following], apex))
 
-        head_vertices = [vertex for ring in rings[1:] for vertex in ring]
+        head_vertices = [vertex for ring in head_rings for vertex in ring]
         head_vertices.append(apex)
         fields = feature_fields(gender)
         for vertex in head_vertices:

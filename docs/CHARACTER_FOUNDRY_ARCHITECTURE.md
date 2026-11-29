@@ -74,3 +74,8 @@ The owner-authored experimental joint-envelope commit was tested unchanged in CI
 ## 2026-11-29 — CI #739 measured outcome
 
 CI #739 passed the pure-Python tests but failed the Blender pose battery (21/42 poses; centre-line and pivot gates passed). The endpoint maps show three specific remaining discontinuities: a short head-base edge collapses to 0.0004079 from 0.009819 at the first head ring; the shoulder-root edge at z=1.918-1.98 has a 0.04 vs 0.52 Shoulder-weight split; and the crotch edge at z=.597-.692 has a near-zero vs .96 Hips-weight split. The next pass makes the first head ring fully Head-weighted, broadens the shoulder-root feather, and softens the pelvis transfer across both z and lateral position. Other elbow/wrist/knee/neck-tilt issues remain open.
+
+
+## 2026-11-29 — CI #740: head and pelvis topology correction
+
+CI #740 fixed the short head-base collapse, but the pose battery still failed 21/42 (worst neck-turn 5.77573; hip flex 4.43405; arm raise 150 3.65397). Endpoint maps exposed a separate design defect: the post-mirror pelvis transfer was moving LowerLeg, Foot and Toes weights into Hips, although the correction brief permits only upper-thigh groups at the crotch. The current head builder also lofted a wide neck-cut loop directly to the narrower first head ring with hand-built faces instead of the required BMesh bridge. This batch changes the pelvis transfer to upper-thigh groups only, bounds Neck in 3D and by the Chest-to-Neck interval, and bridges the neck loop through two interpolated transition rings to the head profile using bmesh.ops.bridge_loops. Acceptance thresholds remain unchanged.

@@ -369,3 +369,11 @@ These additions do not close Batch 1 until a real Blender-to-Godot run produces 
 - Blender/Godot pose battery: FAIL, 21/42; centre-line and pivot gates pass.
 - Measured critical edges: head-base collapse 0.009819 to 0.0004079; shoulder-root weight split .04/.52; crotch Hips split .00/.96.
 - Next pass targets those three exact seams; other elbow, wrist, knee and neck-tilt failures remain open. Female proof output and owner visual acceptance remain pending.
+
+
+### CI #740 follow-up
+
+- Blender/Godot: FAIL, 21/42; centre-line and pivot gates pass.
+- Pure-Python test: one stale assertion still expected the prior pelvis band; API/fallback behavior tests passed.
+- Correction-brief discrepancy found: pelvis midline was transferring LowerLeg/Foot/Toes to Hips; now restrict it to UpperLeg/UpperLegTwist only.
+- Head builder now follows the required neck-loop bridge construction with interpolated transition rings; female output and owner visual acceptance remain pending.

@@ -149,3 +149,11 @@ and all technical gates pass. Do not expand Batch 2 before approval.
 2. Feather Shoulder weights across the measured upper-shoulder edge instead of cutting them by a narrow projection window.
 3. Blend Hips influence across the measured crotch edge in both height and lateral distance; avoid a hard band edge.
 4. Continue only from actual failing-edge endpoint weights. Keep the stretch threshold unchanged; male/female proof generation and owner visual acceptance are still required.
+
+
+## 2026-11-29 — Next actions after CI #740
+
+1. Verify the new neck/head bridge remains one connected component with zero open edges and preserves the required head proportions.
+2. Re-run the full 42-pose battery after restricting pelvis midline transfer to UpperLeg and UpperLegTwist only.
+3. Measure neck turn/tilt after applying the 3D radial Neck envelope and Chest-to-Neck vertical bounds.
+4. Continue with male and female proof generation; do not request visual acceptance until all technical gates pass.

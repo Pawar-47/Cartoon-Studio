@@ -60,3 +60,8 @@ Follow the correction brief's six batches in order. Batch 1 includes a user visu
 ## D-013 — Smooth measured head, shoulder and crotch seams (2026-11-29)
 
 **Decision:** The CI #739 endpoint maps show that a partial Head weight on the first head ring collapses a short head-base edge, and narrow Shoulder/Hips masks create abrupt adjacent-vertex splits. Give the first head ring full Head influence, widen only the shoulder-root feather, and soften the pelvis transition across both dimensions. Preserve the 1.8 pose limit and all other acceptance gates.
+
+
+## D-014 — Enforce the correction brief's bridge and pelvis group scope (2026-11-29)
+
+**Decision:** Implement the neck/head connection as a BMesh bridge between the resampled neck loop and grown head-profile loops, with interpolated transition rings. Restrict pelvis midline transfer to UpperLeg and UpperLegTwist; never transfer LowerLeg, Foot or Toes to Hips. Bound Neck influence using the 3D cross-section and the canonical Chest-to-Neck vertical span. Keep all pose and topology thresholds unchanged.
