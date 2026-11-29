@@ -32,243 +32,243 @@
   "passed_body_connectivity": true,
   "vertices_over_four_influences": 0,
   "vertices_with_non_normalized_weights": 0,
-  "max_weight_sum_error": 9.5e-07,
+  "max_weight_sum_error": 9.8e-07,
   "finger_isolation_violations": 0,
-  "cross_side_leg_violations": 2,
+  "cross_side_leg_violations": 0,
   "upper_body_leg_weight_violations": 0,
   "twist_weight_share_violations": 0,
-  "mirrored_vertex_pairs": 1380,
-  "vertices_without_mirror": 41,
-  "mirror_vertex_coverage_ratio": 0.958999,
-  "mirror_weight_max_error": 0.0,
+  "mirrored_vertex_pairs": 1383,
+  "vertices_without_mirror": 38,
+  "mirror_vertex_coverage_ratio": 0.961084,
+  "mirror_weight_max_error": 0.02249998,
   "bone_weight_coverage": {
     "Hips": {
-      "weighted_vertices": 111,
-      "total_weight": 40.26081
+      "weighted_vertices": 179,
+      "total_weight": 67.45926
     },
     "Spine": {
-      "weighted_vertices": 176,
-      "total_weight": 23.37099
+      "weighted_vertices": 135,
+      "total_weight": 17.70417
     },
     "Chest": {
-      "weighted_vertices": 267,
-      "total_weight": 16.45648
+      "weighted_vertices": 487,
+      "total_weight": 35.83156
     },
     "Neck": {
-      "weighted_vertices": 226,
-      "total_weight": 108.36575
+      "weighted_vertices": 184,
+      "total_weight": 20.86609
     },
     "Head": {
-      "weighted_vertices": 1009,
-      "total_weight": 979.04711
+      "weighted_vertices": 1081,
+      "total_weight": 1008.0676
     },
     "LeftShoulder": {
-      "weighted_vertices": 103,
-      "total_weight": 17.26884
+      "weighted_vertices": 237,
+      "total_weight": 30.98903
     },
     "LeftUpperArm": {
-      "weighted_vertices": 70,
-      "total_weight": 45.71289
+      "weighted_vertices": 206,
+      "total_weight": 64.3911
     },
     "LeftLowerArm": {
-      "weighted_vertices": 58,
-      "total_weight": 41.06027
+      "weighted_vertices": 157,
+      "total_weight": 28.32481
     },
     "LeftHand": {
       "weighted_vertices": 591,
-      "total_weight": 390.35334
+      "total_weight": 423.99653
     },
     "RightShoulder": {
-      "weighted_vertices": 103,
-      "total_weight": 17.26612
+      "weighted_vertices": 237,
+      "total_weight": 30.98281
     },
     "RightUpperArm": {
-      "weighted_vertices": 70,
-      "total_weight": 45.71289
+      "weighted_vertices": 206,
+      "total_weight": 64.3911
     },
     "RightLowerArm": {
-      "weighted_vertices": 58,
-      "total_weight": 41.06027
+      "weighted_vertices": 157,
+      "total_weight": 28.32481
     },
     "RightHand": {
       "weighted_vertices": 613,
-      "total_weight": 407.95334
+      "total_weight": 445.50153
     },
     "LeftUpperLeg": {
-      "weighted_vertices": 82,
-      "total_weight": 40.50491
+      "weighted_vertices": 106,
+      "total_weight": 32.54371
     },
     "LeftLowerLeg": {
-      "weighted_vertices": 105,
-      "total_weight": 34.45885
+      "weighted_vertices": 132,
+      "total_weight": 42.0841
     },
     "LeftFoot": {
-      "weighted_vertices": 95,
-      "total_weight": 58.43529
+      "weighted_vertices": 92,
+      "total_weight": 48.41855
     },
     "RightUpperLeg": {
-      "weighted_vertices": 78,
-      "total_weight": 36.51385
+      "weighted_vertices": 102,
+      "total_weight": 28.59855
     },
     "RightLowerLeg": {
-      "weighted_vertices": 105,
-      "total_weight": 34.45885
+      "weighted_vertices": 132,
+      "total_weight": 42.0841
     },
     "RightFoot": {
-      "weighted_vertices": 95,
-      "total_weight": 58.43529
+      "weighted_vertices": 92,
+      "total_weight": 48.41855
     },
     "LeftToes": {
-      "weighted_vertices": 55,
-      "total_weight": 22.5761
+      "weighted_vertices": 49,
+      "total_weight": 20.12671
     },
     "RightToes": {
-      "weighted_vertices": 55,
-      "total_weight": 22.5761
+      "weighted_vertices": 49,
+      "total_weight": 20.12671
     },
     "LeftIndexProximal": {
       "weighted_vertices": 60,
-      "total_weight": 6.80501
+      "total_weight": 0.85493
     },
     "LeftIndexIntermediate": {
       "weighted_vertices": 75,
-      "total_weight": 8.84847
+      "total_weight": 3.49569
     },
     "LeftIndexDistal": {
       "weighted_vertices": 49,
-      "total_weight": 30.09126
+      "total_weight": 29.75878
     },
     "LeftMiddleProximal": {
       "weighted_vertices": 36,
-      "total_weight": 3.10321
+      "total_weight": 0.40712
     },
     "LeftMiddleIntermediate": {
       "weighted_vertices": 61,
-      "total_weight": 9.86872
+      "total_weight": 5.92206
     },
     "LeftMiddleDistal": {
       "weighted_vertices": 49,
-      "total_weight": 32.94322
+      "total_weight": 32.61228
     },
     "LeftRingProximal": {
       "weighted_vertices": 31,
-      "total_weight": 3.04884
+      "total_weight": 0.34299
     },
     "LeftRingIntermediate": {
       "weighted_vertices": 57,
-      "total_weight": 7.64559
+      "total_weight": 3.93169
     },
     "LeftRingDistal": {
       "weighted_vertices": 49,
-      "total_weight": 30.80557
+      "total_weight": 30.47482
     },
     "LeftLittleProximal": {
-      "weighted_vertices": 25,
-      "total_weight": 2.22093
+      "weighted_vertices": 23,
+      "total_weight": 0.24967
     },
     "LeftLittleIntermediate": {
       "weighted_vertices": 56,
-      "total_weight": 5.36604
+      "total_weight": 1.80747
     },
     "LeftLittleDistal": {
       "weighted_vertices": 49,
-      "total_weight": 22.03304
+      "total_weight": 21.69968
     },
     "LeftThumbProximal": {
-      "weighted_vertices": 14,
-      "total_weight": 0.98817
+      "weighted_vertices": 13,
+      "total_weight": 0.15387
     },
     "LeftThumbIntermediate": {
       "weighted_vertices": 31,
-      "total_weight": 3.17559
+      "total_weight": 1.35184
     },
     "LeftThumbDistal": {
       "weighted_vertices": 45,
-      "total_weight": 8.01125
+      "total_weight": 7.80634
     },
     "LeftUpperArmTwist": {
-      "weighted_vertices": 58,
-      "total_weight": 9.71478
+      "weighted_vertices": 80,
+      "total_weight": 11.38253
     },
     "LeftLowerArmTwist": {
-      "weighted_vertices": 58,
-      "total_weight": 5.45081
+      "weighted_vertices": 106,
+      "total_weight": 6.3219
     },
     "LeftUpperLegTwist": {
       "weighted_vertices": 66,
-      "total_weight": 5.7707
+      "total_weight": 5.57709
     },
     "RightIndexProximal": {
       "weighted_vertices": 60,
-      "total_weight": 6.80501
+      "total_weight": 0.85493
     },
     "RightIndexIntermediate": {
       "weighted_vertices": 75,
-      "total_weight": 8.84847
+      "total_weight": 3.49569
     },
     "RightIndexDistal": {
       "weighted_vertices": 49,
-      "total_weight": 30.09126
+      "total_weight": 29.75878
     },
     "RightMiddleProximal": {
       "weighted_vertices": 58,
-      "total_weight": 6.71833
+      "total_weight": 0.81382
     },
     "RightMiddleIntermediate": {
       "weighted_vertices": 77,
-      "total_weight": 10.6536
+      "total_weight": 6.01036
     },
     "RightMiddleDistal": {
       "weighted_vertices": 49,
-      "total_weight": 32.94322
+      "total_weight": 32.61228
     },
     "RightRingProximal": {
       "weighted_vertices": 31,
-      "total_weight": 3.04884
+      "total_weight": 0.34299
     },
     "RightRingIntermediate": {
       "weighted_vertices": 57,
-      "total_weight": 7.64559
+      "total_weight": 3.93169
     },
     "RightRingDistal": {
       "weighted_vertices": 49,
-      "total_weight": 30.80557
+      "total_weight": 30.47482
     },
     "RightLittleProximal": {
-      "weighted_vertices": 25,
-      "total_weight": 2.22093
+      "weighted_vertices": 23,
+      "total_weight": 0.24967
     },
     "RightLittleIntermediate": {
       "weighted_vertices": 56,
-      "total_weight": 5.36604
+      "total_weight": 1.80747
     },
     "RightLittleDistal": {
       "weighted_vertices": 49,
-      "total_weight": 22.03304
+      "total_weight": 21.69968
     },
     "RightThumbProximal": {
-      "weighted_vertices": 14,
-      "total_weight": 0.98817
+      "weighted_vertices": 13,
+      "total_weight": 0.15387
     },
     "RightThumbIntermediate": {
       "weighted_vertices": 31,
-      "total_weight": 3.17559
+      "total_weight": 1.35184
     },
     "RightThumbDistal": {
       "weighted_vertices": 45,
-      "total_weight": 8.01125
+      "total_weight": 7.80634
     },
     "RightUpperArmTwist": {
-      "weighted_vertices": 58,
-      "total_weight": 9.71478
+      "weighted_vertices": 80,
+      "total_weight": 11.38253
     },
     "RightLowerArmTwist": {
-      "weighted_vertices": 58,
-      "total_weight": 5.45081
+      "weighted_vertices": 106,
+      "total_weight": 6.3219
     },
     "RightUpperLegTwist": {
       "weighted_vertices": 64,
-      "total_weight": 5.73636
+      "total_weight": 5.53476
     }
   },
   "mirror_pair_match_policy": "mutual_nearest_within_0.02_and_matching_digit_identity"
