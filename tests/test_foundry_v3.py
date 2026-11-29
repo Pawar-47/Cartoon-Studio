@@ -417,3 +417,27 @@ def test_foundry_leg_influences_fade_out_above_the_hip_cap() -> None:
 def test_foundry_joint_pivot_uses_canonical_skeleton_head() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
     assert "joint_world = armature.matrix_world @ Vector(spec.JOINTS[head_key])" in source
+
+
+
+def test_foundry_leg_weights_leave_the_pelvis_midline_to_the_hips() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "for side, side_leg_groups in (" in source
+    assert 'groups[name].add([index], weight, "REPLACE")' in source
+    assert "midline = _smoothstep((vertex.co.z - .78) / .20)" in source
+
+
+def test_ci_publishes_the_generated_review_pack_into_the_repository() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    script = (ROOT / "scripts" / "publish_review_pack.py").read_text(encoding="utf-8")
+    assert "permissions:\n      contents: write" in workflow
+    assert "python scripts/publish_review_pack.py" in workflow
+    assert 'git push origin "HEAD:${GITHUB_REF_NAME}"' in workflow
+    assert "git add docs/review-pack" in workflow
+    for name in (
+        "turnaround-front.png", "turnaround-three-quarter.png",
+        "hands-closeup.png", "feet-closeup.png", "contact-sheet.png",
+        "integrity.json", "pose-battery.json",
+    ):
+        assert name in script
+    assert '("character", "male"), ("character-female", "female")' in script

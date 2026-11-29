@@ -117,3 +117,27 @@ The latest run showed joint-pivot containment now passes (all six measured offse
 ## 2026-11-29 — Hand, shoulder and hip deformation corrections
 
 The latest review renders show the hand's four finger roots are too close and merge visually; the knuckle/finger radii are being reduced and the finger spread direction corrected outward. Finger-chain weights now blend progressively into the palm near each knuckle, with lower-arm influence capped at 8%. The pose report also showed upper-arm twist weight leaking too strongly into the elbow and upper-leg weights crossing the pelvis midline. Twist share is capped at 35% with a smooth central-segment ramp, and opposite-side leg influences are removed from each side of the body. Shoulder/clavicle motion is now included in arm-raise poses. The next run must prove the resulting deformation, not just the topology.
+
+
+
+## 2026-11-30 — Foundry v3 Batch 1 unblocked and made reviewable
+
+The first successful generation run was blocked by an ordinary programming
+fault, not by the quality limits of the method: the weight builder's per-side
+leg loop rebound the `groups` name that held the vertex-group dictionary, so
+Blender aborted with `TypeError: 'set' object is not subscriptable` before it
+wrote any mesh, measurement or image. That is fixed. A stale source assertion
+about pelvis weighting is satisfied by restoring the guard it describes.
+
+Generated character evidence is now published into the repository at
+`docs/review-pack/` by the existing Blender verification job, because Actions
+artifacts cannot be opened from the owner's device. The owner's visual
+acceptance of the anatomy, which the correction brief requires before Batch 2,
+was previously impossible to request.
+
+`docs/CHARACTER_FOUNDRY_BRIEF_STATUS.md` records the honest position: Batch 1 is
+partly implemented in source and has never executed successfully; Requirement B
+(face), C (clothing), D (headwear) have no implementation at all in the v3 path,
+and v3 characters currently export no morph targets, so the expression controls
+in Character Studio are driven only by the legacy fallback. No batch is complete
+and no character is visually accepted.

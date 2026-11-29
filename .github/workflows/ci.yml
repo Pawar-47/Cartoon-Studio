@@ -62,6 +62,8 @@ jobs:
   blender-runtime:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         name: Checkout
@@ -96,6 +98,27 @@ jobs:
           CARTOON_STUDIO_GODOT_PATH: ${{ github.workspace }}/godot-runtime/Godot_v4.7.2-stable_linux.x86_64
         run: |
           python scripts/verify_blender_assets.py --blender "$PWD/blender-runtime/blender" --output build/blender-assets
+
+      # The owner reviews the real generated character, so the generated review
+      # pack and its measurements are published into the repository itself.
+      # Artifacts alone are not reachable from the owner's device.
+      - name: Publish the generated character review pack
+        if: always()
+        run: python scripts/publish_review_pack.py
+
+      - name: Commit the published review pack
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -z "$(git status --porcelain docs/review-pack)" ]; then
+            echo "Review pack is unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "cartoon-studio-ci"
+          git config user.email "cartoon-studio-ci@users.noreply.github.com"
+          git add docs/review-pack
+          git commit -m "Publish generated character review pack"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
         name: Set up uv for browser acceptance
         with:

@@ -47,3 +47,36 @@ The pose battery now measures elbow/wrist/knee cross-section retention at a 70% 
 
 
 Gate 0 remains unresolved. The original #630 raw logs and run record were removed by the requested cleanup; main's current CI workflow does not contain the Blender-to-Godot verification job. No new workflow is authorized. Current source changes are untested. Batch 1 remains incomplete and Batch 2 must not start.
+
+
+
+## Resume checkpoint — Batch 1 crash fix and in-repository review pack
+
+HEAD at checkpoint: `e7778a2`. Both jobs of run 46232224816 were red for
+concrete, diagnosed reasons:
+
+- `blender-runtime` — Blender reached the weight builder and raised
+  `TypeError: 'set' object is not subscriptable` at
+  `body_builder.py:540`. The per-side leg loop used `for side, groups in (...)`,
+  which rebound the `groups` name that held the vertex-group dictionary. Renamed
+  to `side_leg_groups`.
+- `test` — 227 tests passed, one failed: a stale source assertion expecting a
+  pelvis-midline guard that had been dropped from the weight builder. The guard
+  is restored properly (leg influence now fades to zero on the centre column
+  above the hip cap, reaching zero at the hip joint height) rather than the
+  assertion being relaxed.
+
+Added: `scripts/publish_review_pack.py`, which copies the generated turnarounds,
+close-ups, contact sheet, `integrity.json` and `pose-battery.json` into
+`docs/review-pack/{male,female}/`, and two CI steps that run it with
+`if: always()` and commit the result back to this branch. Actions artifacts were
+never reachable from the owner's device, so the owner could not previously see
+any generated image at all. The `blender-runtime` job now takes
+`permissions: contents: write` for that commit only.
+
+Added: `docs/CHARACTER_FOUNDRY_BRIEF_STATUS.md`, the requirement-by-requirement
+audit against the correction brief.
+
+Still unverified: Blender generation, real integrity and pose numbers, Godot
+import, and the owner's visual acceptance. The next run is the first one that
+can produce them.

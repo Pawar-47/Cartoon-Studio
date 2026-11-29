@@ -43,3 +43,14 @@ Batch 1 source now defines a single joint/radius specification used by the Blend
 The Foundry v3 body path now computes a diagnostic pose battery over arm raise/forward, elbow and wrist flexion/ulnar deviation, forearm and thigh twist, neck/spine motion, hip/knee/ankle/toe motion, fist closure and finger spread. Per-pose output records maximum bidirectional edge-stretch ratio, minimum edge-length ratio, surface-area ratio and volume ratio where Blender exposes it. It explicitly reports garment clearance/seam separation as not applicable until garments exist, and measures elbow, wrist and knee cross-section retention against the 70% rest-radius floor. Weight diagnostics report zero-weight vertices, over-four influence vertices, normalization errors and finger-chain mixing.
 
 The existing Blender factory now emits male and female turnaround views (front/side/back/three-quarter), hand and foot close-ups, all 38 numeric pose cases as rendered PNGs, a six-panel contact sheet, a review index and pose-battery JSON alongside the editable .blend, GLB and integrity JSON. Weight generation now uses smoothstep segment-distance fallback, per-finger chain isolation, mirrored vertex-pair averaging and measured mirrored-weight error. Rig diagnostics compare joint endpoints, parent hierarchy and left/right bone symmetry. The existing Blender-to-Godot verifier copies those review files and rejects a missing/failed Foundry v3 body pose battery. This is source implementation only; no Blender render, Godot import, pose measurements or user visual approval has yet occurred.
+
+
+
+## Review delivery
+
+The Blender verification job now publishes the generated pack into
+`docs/review-pack/{male,female}/` and commits it to this branch. The owner
+judges the real asset from those files; the Actions artifact keeps the `.blend`,
+`.glb` and the 38 individual pose renders. `scripts/publish_review_pack.py` is
+the only writer. Requirement-by-requirement status against the correction brief
+lives in `docs/CHARACTER_FOUNDRY_BRIEF_STATUS.md`.

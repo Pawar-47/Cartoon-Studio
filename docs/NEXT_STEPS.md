@@ -77,3 +77,27 @@ The pose sampler now correctly isolates elbow/wrist/knee cross-sections: pivot c
 ## Latest deformation work
 
 Internal inspection of the generated review pack confirmed that the hand/finger roots are visually merged and the current pose battery still exceeds the edge-stretch threshold. Corrections now spread finger roots outward, reduce knuckle/finger radii, progressively blend finger weights into the palm, cap twist share at 35%, isolate left/right leg weights, and include clavicle motion in shoulder-raise tests. The upper-leg centre-line sampler now uses angular-sector-balanced surface samples. The next Blender/Godot run must validate these changes; no visual acceptance request is being made yet.
+
+
+
+## Batch 1 — the review pack is now visible to the owner
+
+The generator's first real run is now possible: the weight-builder name clash
+that aborted Blender before any output existed is fixed, and the stale pelvis
+weight assertion is satisfied by a real guard. `docs/review-pack/{male,female}/`
+receives the generated turnarounds, hand and foot close-ups, contact sheet,
+integrity JSON and pose-battery JSON from CI, committed to this branch, so the
+owner can see the actual asset from the app without downloading an artifact.
+
+The correction brief is audited requirement by requirement in
+`docs/CHARACTER_FOUNDRY_BRIEF_STATUS.md`. Batch 1 is the only batch with any
+implementation. Batches 2-6 (head and face, garments, headwear and hair,
+morphs and Urdu visemes, modular export) have no code yet.
+
+Next action, in order:
+
+1. Read the first published pack and the pose-battery numbers; fix what the
+   measurements expose, without loosening a threshold.
+2. Present the male and female anatomy pack for owner visual acceptance.
+3. Only then start Batch 2: quad-loop head, grown facial features, eyeballs,
+   teeth and tongue, neck bridge, neutral face for both genders.
