@@ -76,6 +76,13 @@ def _symmetrize_surface(body, tolerance: float = 1e-4) -> int:
             bm, input=geometry, direction="-X", dist=tolerance,
             use_shapekey=False,
         )
+        bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=tolerance)
+        wire_edges = [edge for edge in bm.edges if not edge.link_faces]
+        if wire_edges:
+            bmesh.ops.delete(bm, geom=wire_edges, context="EDGES")
+        loose_verts = [vertex for vertex in bm.verts if not vertex.link_edges]
+        if loose_verts:
+            bmesh.ops.delete(bm, geom=loose_verts, context="VERTS")
         bm.normal_update()
         pairs = sum(1 for vertex in bm.verts if vertex.co.x < -tolerance)
         bm.to_mesh(body.data)
@@ -86,6 +93,138 @@ def _symmetrize_surface(body, tolerance: float = 1e-4) -> int:
     body["cartoon_studio_geometry_mirror_tolerance"] = tolerance
     body["cartoon_studio_geometry_symmetry_method"] = "bmesh_topology_negative_x_to_positive_x"
     return pairs
+
+
+
+
+def _bridge_wrist_hands(body) -> int:
+    """Bridge Skin-modifier wrist and palm caps into one continuous surface."""
+    import bmesh
+    import math
+    from mathutils import Vector
+
+    bm = bmesh.new()
+    bridge_counts = {}
+    try:
+        bm.from_mesh(body.data)
+        bm.normal_update()
+
+        def nearby_cap_faces(point, axis, radius):
+            return [
+                face for face in bm.faces
+                if (face.calc_center_median() - point).length <= radius
+                and abs(face.normal.dot(axis)) >= 0.55
+            ]
+
+        def boundary_loops_near(point, radius):
+            remaining = {
+                edge for edge in bm.edges
+                if edge.is_boundary
+                and ((edge.verts[0].co + edge.verts[1].co) * 0.5 - point).length <= radius
+            }
+            loops = []
+            while remaining:
+                seed = next(iter(remaining))
+                component = set()
+                stack = [seed]
+                while stack:
+                    edge = stack.pop()
+                    if edge not in remaining:
+                        continue
+                    remaining.remove(edge)
+                    component.add(edge)
+                    for vertex in edge.verts:
+                        stack.extend(
+                            linked for linked in vertex.link_edges
+                            if linked in remaining and linked.is_boundary
+                        )
+                vertices = {vertex for edge in component for vertex in edge.verts}
+                if component and all(
+                    sum(1 for edge in vertex.link_edges if edge in component) == 2
+                    for vertex in vertices
+                ):
+                    loops.append(list(component))
+            return loops
+
+        def closest_loop(point, radius):
+            loops = boundary_loops_near(point, radius)
+            if not loops:
+                return None
+            def distance(loop):
+                vertices = {vertex for edge in loop for vertex in edge.verts}
+                centre = sum((vertex.co for vertex in vertices), Vector()) / len(vertices)
+                return (centre - point).length
+            return min(loops, key=distance)
+
+        for side in ("Left", "Right"):
+            wrist = Vector(spec.JOINTS[side + "Wrist"])
+            palm = Vector(spec.JOINTS[side + "Palm"])
+            axis = (palm - wrist).normalized()
+            arm_caps = nearby_cap_faces(wrist, axis, .14)
+            palm_caps = nearby_cap_faces(palm, axis, .14)
+            if not arm_caps or not palm_caps:
+                raise RuntimeError(
+                    f"{side} wrist bridge could not identify both Skin caps: "
+                    f"arm_caps={len(arm_caps)} palm_caps={len(palm_caps)}"
+                )
+            bmesh.ops.delete(bm, geom=arm_caps + palm_caps, context="FACES")
+            arm_loop = closest_loop(wrist, .18)
+            palm_loop = closest_loop(palm, .18)
+            if not arm_loop or not palm_loop:
+                raise RuntimeError(
+                    f"{side} wrist bridge boundary loop missing after cap removal"
+                )
+            arm_count, palm_count = len(arm_loop), len(palm_loop)
+            target_count = math.lcm(arm_count, palm_count)
+            if target_count > 128:
+                raise RuntimeError(
+                    f"{side} wrist loops require excessive resampling: "
+                    f"{arm_count} vs {palm_count}"
+                )
+            if target_count != arm_count:
+                bmesh.ops.subdivide_edges(
+                    bm, edges=arm_loop, cuts=target_count // arm_count - 1,
+                    use_grid_fill=False,
+                )
+            if target_count != palm_count:
+                bmesh.ops.subdivide_edges(
+                    bm, edges=palm_loop, cuts=target_count // palm_count - 1,
+                    use_grid_fill=False,
+                )
+            arm_loop = closest_loop(wrist, .18)
+            palm_loop = closest_loop(palm, .18)
+            if not arm_loop or not palm_loop or len(arm_loop) != len(palm_loop):
+                raise RuntimeError(f"{side} wrist bridge loop resampling failed")
+            bmesh.ops.bridge_loops(bm, edges=arm_loop + palm_loop)
+            bridge_counts[side] = len(arm_loop)
+            bm.normal_update()
+
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        # Verify the bridge actually unified the body and both hand components.
+        unseen = set(bm.verts)
+        components = 0
+        while unseen:
+            components += 1
+            stack = [unseen.pop()]
+            while stack:
+                vertex = stack.pop()
+                for edge in vertex.link_edges:
+                    other = edge.other_vert(vertex)
+                    if other in unseen:
+                        unseen.remove(other)
+                        stack.append(other)
+        if components != 1:
+            raise RuntimeError(
+                f"Wrist bridge did not produce one body component: {components}"
+            )
+        bm.to_mesh(body.data)
+        body.data.update()
+    finally:
+        bm.free()
+    body["cartoon_studio_wrist_bridge_left_vertices"] = bridge_counts["Left"]
+    body["cartoon_studio_wrist_bridge_right_vertices"] = bridge_counts["Right"]
+    body["cartoon_studio_wrist_bridge_method"] = "bmesh_cap_removal_and_bridge_loops"
+    return bridge_counts["Left"] + bridge_counts["Right"]
 
 
 def _create_skin_graph(gender: str):
@@ -134,6 +273,7 @@ def _create_skin_graph(gender: str):
         cleanup_mesh.free()
 
     _symmetrize_surface(body)
+    _bridge_wrist_hands(body)
     for polygon in body.data.polygons:
         polygon.use_smooth = True
     return body

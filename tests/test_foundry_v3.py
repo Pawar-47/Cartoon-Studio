@@ -814,3 +814,16 @@ def test_foundry_fist_curl_is_limited_to_100_degrees_total() -> None:
     assert '("Proximal", 30)' in source
     assert '("Intermediate", 40)' in source
     assert '("Distal", 30)' in source
+
+
+def test_foundry_wrist_hand_surface_uses_bmesh_bridge_loops() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "def _bridge_wrist_hands(body)" in source
+    assert "bmesh.ops.bridge_loops(bm, edges=arm_loop + palm_loop)" in source
+    assert "_bridge_wrist_hands(body)" in source
+
+
+def test_foundry_symmetry_cleanup_removes_wire_edges() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "wire_edges = [edge for edge in bm.edges if not edge.link_faces]" in source
+    assert 'context="EDGES"' in source
