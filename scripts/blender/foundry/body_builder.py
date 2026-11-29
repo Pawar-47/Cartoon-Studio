@@ -113,7 +113,12 @@ def _create_armature_and_weights(body):
                 (_segment_distance(vertex.co, start, end), name)
                 for name, start, end in segments
             )[:4]
-            raw = [1.0 / ((distance + .035) ** 2) for distance, _name in ranked]
+            raw = []
+            for distance, _name in ranked:
+                falloff = max(0.0, min(1.0, 1.0 - distance / .42))
+                raw.append(falloff * falloff * (3.0 - 2.0 * falloff))
+            if not any(raw):
+                raw[0] = 1.0
             total = sum(raw) or 1.0
             initial_weights.append({
                 name: weight / total
@@ -152,6 +157,37 @@ def _create_armature_and_weights(body):
                 for name in names
             })
         smoothed = next_weights
+
+    # Keep finger vertices on their own articulated chain; nearby digits may
+    # influence the palm but must not leak weights into one another.
+    finger_segments = []
+    for bone_name, head_key, tail_key, _parent, _deform in spec.BONES:
+        side = "Left" if bone_name.startswith("Left") else "Right" if bone_name.startswith("Right") else None
+        digit = next((token for token in ("Thumb", "Index", "Middle", "Ring", "Little") if token in bone_name), None)
+        if side and digit:
+            finger_segments.append((
+                side, digit, bone_name,
+                Vector(spec.JOINTS[head_key]), Vector(spec.JOINTS[tail_key]),
+            ))
+    for index, vertex in enumerate(body.data.vertices):
+        nearest = min(
+            ((_segment_distance(vertex.co, start, end), side, digit)
+             for side, digit, _name, start, end in finger_segments),
+            default=(1e9, "", ""),
+        )
+        distance, side, digit = nearest
+        if distance > .075:
+            continue
+        allowed = {
+            name for item_side, item_digit, name, _start, _end in finger_segments
+            if item_side == side and item_digit == digit
+        } | {side + "Hand", side + "LowerArm"}
+        values = {name: value for name, value in smoothed[index].items() if name in allowed}
+        if not values:
+            values = {side + "Hand": 1.0}
+        ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)[:4]
+        total = sum(value for _name, value in ranked) or 1.0
+        smoothed[index] = {name: value / total for name, value in ranked}
 
     # Enforce bilateral weight symmetry from mirrored surface vertices.
     mirror_tree = KDTree(len(body.data.vertices))

@@ -119,3 +119,11 @@ def test_foundry_weight_diagnostics_measure_bilateral_symmetry() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
     assert "mirror_weight_max_error" in source
     assert "vertices_without_mirror" in source
+
+
+def test_foundry_fallback_uses_smoothstep_and_finger_weights_are_isolated() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "falloff * falloff * (3.0 - 2.0 * falloff)" in source
+    assert "finger_segments = []" in source
+    assert "side + \"Hand\"" in source
+    assert "side + \"LowerArm\"" in source
