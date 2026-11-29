@@ -85,3 +85,16 @@ def test_foundry_build_exports_pose_battery_in_manifest_details() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "__init__.py").read_text(encoding="utf-8")
     assert "pose_report = run_pose_battery(body, armature)" in source
     assert '"pose_battery": pose_report' in source
+
+
+def test_blender_factory_emits_male_female_review_turnarounds_and_pose_report() -> None:
+    factory = (BLENDER_SCRIPTS / "asset_factory.py").read_text(encoding="utf-8")
+    verifier = (ROOT / "scripts" / "verify_blender_assets.py").read_text(encoding="utf-8")
+    for view in (
+        "turnaround-front", "turnaround-side", "turnaround-back",
+        "turnaround-three-quarter", "hands-closeup", "feet-closeup",
+    ):
+        assert view in factory
+    assert '"pose-battery.json"' in factory
+    assert "shutil.copytree(review_source" in verifier
+    assert "pose battery missing or failed" in verifier

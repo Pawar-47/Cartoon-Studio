@@ -1535,6 +1535,8 @@ def main():
     if a.asset_kind == "character":
         review_dir = out / "review"
         review_dir.mkdir(parents=True, exist_ok=True)
+        original_camera_matrix = camera.matrix_world.copy()
+        original_camera_lens = camera.data.lens
         review_views = [
             ("turnaround-front", (0.0, -8.0, 2.85), (0.0, 0.0, 1.48), 55),
             ("turnaround-side", (8.0, 0.0, 2.85), (0.0, 0.0, 1.48), 55),
@@ -1550,6 +1552,8 @@ def main():
             scene.render.filepath = str(review_dir / (view_name + ".png"))
             bpy.ops.render.render(write_still=True)
             review_files.append("review/" + view_name + ".png")
+        camera.matrix_world = original_camera_matrix
+        camera.data.lens = original_camera_lens
         review_index = {
             "asset_id": a.asset_id,
             "generator_version": details.get("generator_version"),
