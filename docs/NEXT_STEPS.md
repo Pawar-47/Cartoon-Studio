@@ -101,3 +101,19 @@ Next action, in order:
 2. Present the male and female anatomy pack for owner visual acceptance.
 3. Only then start Batch 2: quad-loop head, grown facial features, eyeballs,
    teeth and tongue, neck bridge, neutral face for both genders.
+
+## Immediate continuation — Batch 1 (2026-11-29)
+
+Run one CI for the measured pose corrections:
+1. Reapply a combined continuous Head/Neck partition after graph smoothing.
+2. Smooth wrist/hand weights toward a shared 0.95 wrist target; use continuous
+   palm front/height falloff.
+3. Reblend upper/lower arm weights at the elbow after final segment projection.
+4. Fade only upper-thigh weights across a narrow pelvis midline; do not attenuate
+   lower-leg, Foot or Toes weights there.
+5. Keep the 1.8x pose, 0.02 centre-line and 0.25 pivot gates unchanged.
+
+Use the exact failing vertex/weight evidence from CI #729. If the male pose gate
+passes, continue the same run through female generation and Blender-to-Godot
+verification. Ask the owner for visual inspection only after both packs exist
+and all technical gates pass. Do not expand Batch 2 before approval.

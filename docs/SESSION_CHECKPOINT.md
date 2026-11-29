@@ -150,3 +150,30 @@ Unverified: the whole of Batch 2. No run has executed this code. The remaining
 correction-brief work is Batch 3 (body-derived kameez, shalwar, footwear and
 drape), Batch 4 (Sindhi topi, pakol, rooted hair, dupatta), Batch 5 (morph and
 viseme set with jaw and eye bones) and Batch 6 (modular kit, budgets, LOD).
+
+## 2026-11-29 — Pose battery evidence and active correction
+
+CI #729 completed both jobs successfully on the test side and executed the full
+male Blender pose battery. All topology/weight integrity gates passed:
+connected/manifold body, influence cap/normalization, finger isolation,
+twist-share, strict cross-side ownership, bilateral mirror error, limb
+centre-line (<=0.02) and pivot containment. The female pack remains blocked
+until the male pose gate passes.
+
+The male pose battery still fails the 1.8x stretch gate. Latest measured worst
+cases: T-pose 2.867x; wrist/arm raise 4.157x; elbow flex 3.604x; fist 2.234x;
+neck turn 7.242x; neck tilt 1.978x; left hip flex 8.294x; hip abduction
+6.084x; knee flex 2.032x. The current correction batch is based on the exact
+vertex coordinates and weight maps in CI #729:
+- The neck/head surface needs one combined post-smoothing Head/Neck partition,
+  not separate pre-smoothing masks.
+- Wrist/hand weights need a continuous 0.95 target through the wrist transition;
+  palm webbing uses a continuous front/height mask and 0.95 palm target.
+- Elbow weights need a final post-projection upper/lower reblend.
+- Upper-thigh weights need a narrow midline fade after final projection, while
+  lower-leg/foot/toe weights must not be faded toward Hips near the centreline.
+- Knee and hip blend shares remain smooth and the acceptance thresholds stay
+  unchanged.
+
+Do not proceed to Batch 2 or request visual acceptance yet. The male pose gate
+must pass and both male/female review packs must be generated first.

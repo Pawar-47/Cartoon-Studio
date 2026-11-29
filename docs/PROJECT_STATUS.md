@@ -158,3 +158,18 @@ battery fails the deformation gate in 15 of 38 poses (worst edge stretch 6.24 at
 150-degree arm raise) because the joint weight redistribution still uses hard
 region tests that create weight discontinuities. The generated male pack is at
 `docs/review-pack/male/`.
+
+## Current Foundry Batch 1 — 2026-11-29
+
+CI #729 confirms the CI runtime repair and all pre-pose integrity gates:
+topology, weight normalization/cap, finger isolation, twist share, cross-side
+leg ownership, mirror symmetry, centre-line alignment and pivot containment
+pass. The full male pose battery runs but fails the unchanged 1.8x stretch
+limit. Worst measured cases include neck turn 7.242x, left hip flex 8.294x,
+hip abduction 6.084x, wrist/arm raise 4.157x, elbow flex 3.604x, T-pose
+2.867x and fist 2.234x. Female generation is not yet reached.
+
+The current code batch addresses the measured post-smoothing Head/Neck,
+wrist/hand, elbow, thigh-midline and knee transition defects. It is not
+verified until CI #730 completes. Batch 1 remains open; no visual acceptance
+has occurred and Batch 2 remains parked.

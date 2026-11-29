@@ -642,27 +642,9 @@ def _create_armature_and_weights(body):
             blend_joint_pair(
                 values, side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg", None,
-                .35 + .30 * _smoothstep((knee_t + .15) / .55),
+                .45 + .15 * _smoothstep((knee_t + .15) / .75),
                 knee_mask,
             )
-
-            # Keep each thigh on its own side, but fade across the pelvis
-            # midline instead of deleting the opposite group at x = +/- .035.
-            side_coordinate = -point.x if side == "Left" else point.x
-            side_factor = _smoothstep((side_coordinate - .005) / .03)
-            transferred = 0.0
-            for group_name in (
-                side + "UpperLeg", side + "UpperLegTwist",
-            ):
-                current = values.get(group_name, 0.0)
-                kept = current * side_factor
-                transferred += current - kept
-                if kept > 1e-8:
-                    values[group_name] = kept
-                else:
-                    values.pop(group_name, None)
-            if transferred > 1e-8:
-                values["Hips"] = values.get("Hips", 0.0) + transferred
 
         # Foot/toe weights fade from the ankle onto the foot surface; no hard
         # z/y region test that can split an edge at the edge of the foot.
@@ -769,42 +751,17 @@ def _create_armature_and_weights(body):
         point = vertex.co
         values = smoothed[index]
 
-        # Reassert the grown head envelope after graph smoothing so Chest and
-        # Shoulder heat cannot leak back onto the head surface during neck turns.
+        # Reassert a continuous head/neck partition after graph smoothing.
+        # Both masks share the same transition so adjacent vertices cannot
+        # switch abruptly between Head, Neck and torso groups.
         total_weight = sum(values.values()) or 1.0
         head_width = head_half_width(point.z)
         head_lateral_factor = 1.0 - _smoothstep(
-            (abs(point.x) - head_width * 1.12) / max(head_width * .25, .02)
+            (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.98) / .06)
+        head_vertical_factor = _smoothstep((point.z - 1.88) / .28)
         head_factor = head_lateral_factor * head_vertical_factor
-        current_head = values.get("Head", 0.0)
-        desired_head = total_weight * head_factor
-        if desired_head > current_head:
-            deficit = desired_head - current_head
-            other_total = max(total_weight - current_head, 1e-8)
-            for name, current in list(values.items()):
-                if name == "Head":
-                    continue
-                kept = max(0.0, current - deficit * current / other_total)
-                if kept > 1e-8:
-                    values[name] = kept
-                else:
-                    values.pop(name, None)
-            values["Head"] = desired_head
-        elif current_head > desired_head:
-            removed = current_head - desired_head
-            values["Head"] = desired_head
-            neck_share = 1.0 - _smoothstep((point.z - 2.02) / .25)
-            chest_share = _smoothstep((point.z - 1.55) / .45)
-            to_neck = removed * neck_share
-            remainder = removed - to_neck
-            to_chest = remainder * chest_share
-            values["Neck"] = values.get("Neck", 0.0) + to_neck
-            values["Chest"] = values.get("Chest", 0.0) + to_chest
-            values["Spine"] = values.get("Spine", 0.0) + remainder - to_chest
 
-        # Reassert the neck's tapered lateral/vertical envelope after smoothing.
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_lateral = 1.0 - _smoothstep(
             (abs(point.x) - neck_radius * .70) / (neck_radius * 1.35)
@@ -813,17 +770,32 @@ def _create_armature_and_weights(body):
             _smoothstep((point.z - 1.62) / .24)
             * (1.0 - _smoothstep((point.z - 2.02) / .24))
         )
-        neck_cap = total_weight * neck_lateral * neck_vertical
-        current_neck = values.get("Neck", 0.0)
-        if current_neck > neck_cap:
-            removed = current_neck - neck_cap
-            if neck_cap > 1e-8:
-                values["Neck"] = neck_cap
+        neck_factor = neck_lateral * neck_vertical
+
+        desired_head = total_weight * head_factor
+        desired_neck = total_weight * neck_factor * (1.0 - head_factor)
+        desired_rest = max(0.0, total_weight - desired_head - desired_neck)
+        rest_weights = {
+            name: weight for name, weight in values.items()
+            if name not in {"Head", "Neck"}
+        }
+        rest_total = sum(rest_weights.values())
+        if desired_rest > 1e-8:
+            if rest_total > 1e-8:
+                scale = desired_rest / rest_total
+                rest_weights = {
+                    name: weight * scale for name, weight in rest_weights.items()
+                }
             else:
-                values.pop("Neck", None)
-            chest_share = _smoothstep((point.z - 1.48) / .42)
-            values["Chest"] = values.get("Chest", 0.0) + removed * chest_share
-            values["Spine"] = values.get("Spine", 0.0) + removed * (1.0 - chest_share)
+                rest_weights = {"Chest": desired_rest}
+        else:
+            rest_weights = {}
+        values.clear()
+        values.update(rest_weights)
+        if desired_head > 1e-8:
+            values["Head"] = desired_head
+        if desired_neck > 1e-8:
+            values["Neck"] = desired_neck
 
         def attenuate_groups(group_names, keep, destinations):
             group_names = tuple(group_names)
@@ -934,6 +906,53 @@ def _create_armature_and_weights(body):
                 },
             )
 
+            # Reblend both sides of the elbow after segment projection.
+            elbow_t = _projection_parameter(point, elbow, wrist)
+            elbow_mask = (
+                soft_window(elbow_t, -.20, .20, .25)
+                * radial_falloff(
+                    _segment_distance(point, elbow, wrist), .08, .30
+                )
+            )
+            blend_joint_pair(
+                values,
+                side + "UpperArm", side + "UpperArmTwist",
+                side + "LowerArm", side + "LowerArmTwist",
+                .45 + .15 * _smoothstep((elbow_t + .10) / .75),
+                elbow_mask,
+            )
+
+            # Stabilize the hand/wrist seam on both sides of the wrist pivot.
+            wrist_hand_factor = (
+                soft_window(lower_t, 1.0, 1.45, .25)
+                * radial_falloff(
+                    lower_distance, lower_radius * .8, lower_radius * 2.0
+                )
+            )
+            if wrist_hand_factor > 1e-8:
+                total_weight = sum(values.values()) or 1.0
+                current_hand = values.get(side + "Hand", 0.0)
+                desired_hand = current_hand + (
+                    total_weight * .95 - current_hand
+                ) * wrist_hand_factor
+                delta = desired_hand - current_hand
+                if delta > 1e-8:
+                    other_total = max(total_weight - current_hand, 1e-8)
+                    for name, weight in list(values.items()):
+                        if name == side + "Hand":
+                            continue
+                        kept = max(0.0, weight - delta * weight / other_total)
+                        if kept > 1e-8:
+                            values[name] = kept
+                        else:
+                            values.pop(name, None)
+                    values[side + "Hand"] = desired_hand
+                elif delta < -1e-8:
+                    values[side + "Hand"] = desired_hand
+                    values[side + "LowerArm"] = (
+                        values.get(side + "LowerArm", 0.0) - delta
+                    )
+
             hip = Vector(spec.JOINTS[side + "Hip"])
             knee = Vector(spec.JOINTS[side + "Knee"])
             ankle = Vector(spec.JOINTS[side + "Ankle"])
@@ -956,23 +975,36 @@ def _create_armature_and_weights(body):
             blend_joint_pair(
                 values, side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg", None,
-                .35 + .30 * _smoothstep((knee_t + .15) / .55),
+                .45 + .15 * _smoothstep((knee_t + .15) / .75),
                 knee_mask,
             )
 
         smoothed[index] = values
 
-    # Strict leg ownership is a semantic invariant. Apply it after smoothing
-    # but before bilateral mirroring so the mirror pass restores exact pairs.
+    # Midline fade only affects upper-thigh groups; lower legs and feet must
+    # not be pulled toward Hips merely because their geometry approaches center.
     for index, vertex in enumerate(body.data.vertices):
         values = smoothed[index]
+        midline_factor = _smoothstep(abs(vertex.co.x) / .04)
         if vertex.co.x < -1e-5:
             forbidden = right_leg_groups
+            same_side = "Left"
         elif vertex.co.x > 1e-5:
             forbidden = left_leg_groups
+            same_side = "Right"
         else:
             forbidden = left_leg_groups | right_leg_groups
+            same_side = None
         transferred = sum(values.pop(name, 0.0) for name in forbidden)
+        if same_side is not None:
+            for name in (same_side + "UpperLeg", same_side + "UpperLegTwist"):
+                current = values.get(name, 0.0)
+                kept = current * midline_factor
+                transferred += current - kept
+                if kept > 1e-8:
+                    values[name] = kept
+                else:
+                    values.pop(name, None)
         if transferred > 1e-8:
             values["Hips"] = values.get("Hips", 0.0) + transferred
 
@@ -1070,7 +1102,7 @@ def _create_armature_and_weights(body):
             current_hand = values.get(hand_name, 0.0)
             transfer = min(
                 digit_total,
-                max(0.0, .80 - current_hand) * palm_band_factor,
+                max(0.0, .95 - current_hand) * palm_band_factor,
             )
             if transfer <= 1e-8 or digit_total <= 1e-8:
                 continue

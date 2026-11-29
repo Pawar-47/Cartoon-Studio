@@ -403,6 +403,7 @@ def test_foundry_joint_masks_use_continuous_falloff() -> None:
     assert "soft_window(elbow_t, -.12, .75, .25)" in body
     assert "soft_window(hip_t, -.18, .32, .12)" in body
     assert "soft_window(knee_t, -.15, .20, .22)" in body
+    assert "midline_factor = _smoothstep(abs(vertex.co.x) / .04)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
     assert body.index(
         "# Strict leg ownership is a semantic invariant"
@@ -443,7 +444,7 @@ def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
     assert "palm_band_factor = front_factor * height_factor" in body
     assert "front_factor = 1.0 - _smoothstep(((-point.y) - .22) / .10)" in body
     assert "height_factor = _smoothstep((point.z - .70) / .08)" in body
-    assert "max(0.0, .80 - current_hand) * palm_band_factor" in body
+    assert "max(0.0, .95 - current_hand) * palm_band_factor" in body
 
 
 
@@ -457,11 +458,13 @@ def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     assert "lower_end_falloff = _smoothstep((lower_t - 1.15) / .35)" in body
     assert "soft_window(upper_t, 0.0, 1.0, .35)" in body
     assert "soft_window(lower_t, 0.0, 1.15, .35)" in body
-    assert "neck_cap = total_weight * neck_lateral * neck_vertical" in body
+    assert "desired_neck = total_weight * neck_factor * (1.0 - head_factor)" in body
     assert "shoulder_zone = (" in body and "wrist_zone = (" in body
+    assert "wrist_hand_factor = (" in body
+    assert "elbow_mask = (" in body
     assert "head_lateral_factor = 1.0 - _smoothstep" in body
     assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body
-    assert ".35 + .30 * _smoothstep((knee_t + .15) / .55)" in body
+    assert .45 + .15 * _smoothstep((knee_t + .15) / .75) in body
     assert body.index("Final segment projection after topology smoothing") < body.index(
         "mirrored_pairs = 0"
     )

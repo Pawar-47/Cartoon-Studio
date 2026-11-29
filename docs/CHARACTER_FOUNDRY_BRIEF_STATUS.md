@@ -124,3 +124,19 @@ on the current source: the job crashed in the weight builder before any
 measurement or image existed. This batch fixes that crash and makes the
 generated pack visible in the repository. Batch 2 must not start until the
 owner has seen the Batch 1 pack.
+
+## Latest evidence — CI #729 (2026-11-29)
+
+The CI download/runtime issue is resolved and the Windows test job passes.
+CI #729 also passes all Blender topology, weight integrity, cross-side leg,
+mirror symmetry, centre-line and pivot gates. The male 42-case pose battery
+still fails the 1.8x edge-stretch gate: neck turn 7.242x, left hip flex 8.294x,
+hip abduction 6.084x, arm raise 4.157x, elbow flex 3.604x, T-pose 2.867x,
+fist 2.234x and knee flex 2.032x. Female output has not yet been generated.
+
+The next correction is measured from the failing vertices: combine the
+post-smoothing Head/Neck partition; set a continuous wrist/hand and palm
+transition; reblend the elbow after final segment projection; and apply a
+narrow upper-thigh midline fade without fading lower legs or feet. No
+acceptance thresholds are changed. Batch 1 remains active; user visual
+acceptance is pending.
