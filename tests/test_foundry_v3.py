@@ -433,7 +433,7 @@ def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     assert "z_min=" not in body and "z_max=" not in body and "x_limit" not in body
     assert '"LeftShoulder", "RightShoulder"' in body
     assert 'spec.JOINTS["Spine"], .30, passes=3, blend=.25' in body
-    assert 'spec.JOINTS["Neck"], .34, passes=4, blend=.28' in body
+    assert 'spec.JOINTS["Neck"], .42, passes=6, blend=.30' in body
     assert 'spec.JOINTS[side + "Shoulder"], .42, passes=4, blend=.30' in body
     assert 'spec.JOINTS[side + "Elbow"], .28, passes=3, blend=.25' in body
     assert 'spec.JOINTS[side + "Wrist"], .24, passes=3, blend=.25' in body

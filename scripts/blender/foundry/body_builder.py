@@ -507,18 +507,19 @@ def _create_skin_graph(gender: str):
             body, [spec.JOINTS[side + "Wrist"]], .17,
             iterations=10, factor=.50,
         )
-    # The Skin modifier leaves a few sub-millimetre edges where its cap fans
-    # meet. Such an edge is a fraction of a millimetre in the rest pose, so any
-    # weight difference across it is measured as a huge stretch even though
-    # nothing deforms; only the endpoints of those edges are welded.
+    # The Skin modifier leaves a few millimetre-scale edges where its cap fans
+    # meet. Such an edge is 1-3 mm in the rest pose, so any weight difference
+    # across it is measured as a huge stretch even though nothing deforms; only
+    # the endpoints of those edges are welded, which is well inside the 40 mm
+    # finger spacing and the 6 mm head ring spacing.
     tiny_mesh = bmesh.new()
     try:
         tiny_mesh.from_mesh(body.data)
-        tiny_edges = [edge for edge in tiny_mesh.edges if edge.calc_length() < 1e-3]
+        tiny_edges = [edge for edge in tiny_mesh.edges if edge.calc_length() < 4e-3]
         if tiny_edges:
             tiny_vertices = {vertex for edge in tiny_edges for vertex in edge.verts}
             bmesh.ops.remove_doubles(
-                tiny_mesh, verts=list(tiny_vertices), dist=1e-3,
+                tiny_mesh, verts=list(tiny_vertices), dist=4e-3,
             )
             tiny_mesh.to_mesh(body.data)
             body.data.update()
@@ -736,11 +737,16 @@ def _create_armature_and_weights(body):
             default=(1e9, "", "", 0, 0.0),
         )
         distance, side, digit, segment_index, segment_t = nearest
-        if distance > .045:
-            values = {
-                name: value for name, value in smoothed[index].items()
-                if name not in digit_bones
-            }
+        # The digit block fades into the palm instead of switching on at a fixed
+        # distance: a hard switch left the measured fist edge at 4x because the
+        # two ends of one edge were on opposite sides of the boundary.
+        settled = 1.0 - _smoothstep((distance - .025) / .025)
+        without_digits = {
+            name: value for name, value in smoothed[index].items()
+            if name not in digit_bones
+        }
+        if settled <= 1e-8:
+            values = without_digits
         else:
             allowed = {
                 name
@@ -791,6 +797,10 @@ def _create_armature_and_weights(body):
                     values[lower_name] = lower_share
             else:
                 values = {hand_name: 1.0}
+            if settled < 1.0:
+                values = blend_weight_maps(
+                    values, without_digits, 1.0 - settled,
+                )
         if not values:
             fallback = side + "Hand" if side else "Hips"
             values = {fallback: 1.0}
@@ -1091,7 +1101,7 @@ def _create_armature_and_weights(body):
     )
     smooth_weight_transition(
         ("Spine", "Chest", "Neck", "Head"),
-        spec.JOINTS["Neck"], .34, passes=4, blend=.28,
+        spec.JOINTS["Neck"], .42, passes=6, blend=.30,
     )
     for side in ("Left", "Right"):
         smooth_weight_transition(
@@ -1847,6 +1857,24 @@ def _create_armature_and_weights(body):
             }
             handled.add(mirror_index)
         handled.add(index)
+
+    # Welding the sub-millimetre cap edges leaves a matched pair with slightly
+    # different weights, and the isolation pass only mirrors the pairs that
+    # carry a digit. Every matched pair is mirrored here, so the two sides
+    # cannot disagree anywhere on the body.
+    for index, vertex in enumerate(body.data.vertices):
+        if vertex.co.x >= -1e-5:
+            continue
+        _co, mirror_index, mirror_distance = mirror_tree.find(
+            Vector((-vertex.co.x, vertex.co.y, vertex.co.z))
+        )
+        if mirror_index == index or mirror_distance > .02:
+            continue
+        own = smoothed[index]
+        total = sum(own.values()) or 1.0
+        smoothed[mirror_index] = {
+            mirror_group(name): weight / total for name, weight in own.items()
+        }
 
     # Paired vertices were already averaged, limited to four influences and
     # normalized above. The three passes before this point are topology
