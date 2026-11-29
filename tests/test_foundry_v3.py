@@ -170,3 +170,18 @@ def test_foundry_verifier_checks_female_godot_import_before_female_rig_access() 
     assert source.index("female_inspection = godot.inspect_glb(") < source.index(
         'if not female_inspection.get("ok")'
     ) < source.index("female_bones = {")
+
+
+def test_foundry_left_right_finger_joint_tables_are_mirrored() -> None:
+    for index in range(1, 5):
+        left = skeleton_spec.JOINTS[f"LeftKnuckle{index}"]
+        right = skeleton_spec.JOINTS[f"RightKnuckle{index}"]
+        assert right == (-left[0], left[1], left[2])
+    for side_key in skeleton_spec.JOINTS:
+        if not side_key.startswith("Left"):
+            continue
+        counterpart = "Right" + side_key[4:]
+        if counterpart in skeleton_spec.JOINTS:
+            left = skeleton_spec.JOINTS[side_key]
+            right = skeleton_spec.JOINTS[counterpart]
+            assert right == (-left[0], left[1], left[2]), side_key
