@@ -150,3 +150,80 @@ Unverified: the whole of Batch 2. No run has executed this code. The remaining
 correction-brief work is Batch 3 (body-derived kameez, shalwar, footwear and
 drape), Batch 4 (Sindhi topi, pakol, rooted hair, dupatta), Batch 5 (morph and
 viseme set with jaw and eye bones) and Batch 6 (modular kit, budgets, LOD).
+
+## 2026-11-29 — Pose battery evidence and active correction
+
+CI #729 completed both jobs successfully on the test side and executed the full
+male Blender pose battery. All topology/weight integrity gates passed:
+connected/manifold body, influence cap/normalization, finger isolation,
+twist-share, strict cross-side ownership, bilateral mirror error, limb
+centre-line (<=0.02) and pivot containment. The female pack remains blocked
+until the male pose gate passes.
+
+The male pose battery still fails the 1.8x stretch gate. Latest measured worst
+cases: T-pose 2.867x; wrist/arm raise 4.157x; elbow flex 3.604x; fist 2.234x;
+neck turn 7.242x; neck tilt 1.978x; left hip flex 8.294x; hip abduction
+6.084x; knee flex 2.032x. The current correction batch is based on the exact
+vertex coordinates and weight maps in CI #729:
+- The neck/head surface needs one combined post-smoothing Head/Neck partition,
+  not separate pre-smoothing masks.
+- Wrist/hand weights need a continuous 0.95 target through the wrist transition;
+  palm webbing uses a continuous front/height mask and 0.95 palm target.
+- Elbow weights need a final post-projection upper/lower reblend.
+- Upper-thigh weights need a narrow midline fade after final projection, while
+  lower-leg/foot/toe weights must not be faded toward Hips near the centreline.
+- Knee and hip blend shares remain smooth and the acceptance thresholds stay
+  unchanged.
+
+Do not proceed to Batch 2 or request visual acceptance yet. The male pose gate
+must pass and both male/female review packs must be generated first.
+
+
+## Resume checkpoint — CI #732 measured pose failures (2026-11-29)
+
+Branch: feature/cartoon-character-foundry only. Latest CI #732 produced artifact blender-generated-assets from Blender 4.5.17 / Godot 4.7.2. Integrity passed: 1 island, 0 non-manifold/wire/loose/zero-area, 0 zero weights, max 4 influences, normalized weights, 0 finger isolation, 0 cross-side and upper-body leg violations. Centre-line max .0132828 <= .02; pivot ratio max .11949 <= .25. Pose battery failed 21/42 poses at the unchanged 1.8 stretch limit; worst 4.11242. The failing edge maps identify elbow/wrist, shoulder/head, neck/shoulder, pelvis and knee transitions. The test job failed on two stale assertions: expected global six-pass smoothing and expected an obsolete ownership comment/order. Update those assertions to the current measured algorithm without weakening any acceptance check. Artifact contains male only; female output remains required. Do not proceed to Batch 2 or request visual acceptance until both genders and all technical gates pass. Keep main untouched.
+
+
+## Resume checkpoint — CI #735
+
+Branch remains feature/cartoon-character-foundry; main untouched. CI #735 pure-Python tests passed. Blender/Godot pose battery failed 21/42 poses at the unchanged 1.8 edge-stretch limit; worst 4.11562. Centre-line and pivot gates passed. The measured run showed broader elbow/knee masks and a wide pelvis midline band worsened deformation; roll them back/narrow them. The wider wrist-to-hand transition improved wrist-extension stretch from 2.9798 to 2.22058. The head/shoulder seam is tied to Head influence below the head profile's z=2.04 start and shoulder influence above the shoulder pivot. Female output is still missing. Do not proceed to Batch 2 or request visual acceptance.
+
+
+## Pending verification — measured seam correction
+
+Commit 34aaa621e0d179e610ef39529ccb76da1644352e restores the narrower elbow/knee transitions, constrains the pelvis correction to the measured crotch band, keeps the improved wrist handoff, starts Head influence at the lower head profile and strengthens the shoulder-root fade. The test expectations were updated to those exact rules; no acceptance threshold was changed. Run the existing CI once before any further push.
+
+
+## Resume checkpoint — CI #738
+
+Branch: feature/cartoon-character-foundry. CI #738 tested the owner-authored experimental joint pass. Blender/Godot failed 21/42 poses, worst 4.66705; centre-line and pivot gates passed. Failures concentrated at shoulder/chest, forearm, neck, hip and knee transitions. Pure-Python suite had one stale head-envelope assertion. Next correction restores narrow limb envelopes, localizes Shoulder to its bone segment, starts Head at z=1.98, tightens Neck to its canonical radius and restricts Hips transfer to the crotch band. Keep main untouched; female output and owner visual acceptance remain pending.
+
+
+## Resume checkpoint — CI #739
+
+Branch: feature/cartoon-character-foundry; main untouched. CI #739 pure-Python tests passed; Blender/Godot failed 21/42 poses while centre-line and pivot gates passed. Critical edges: head base .009819 to .0004079; shoulder-root .04/.52 Shoulder split; crotch .00/.96 Hips split. Next pass fully weights the first head ring to Head, widens the shoulder feather and smooths the crotch Hips transition. Elbow/wrist/knee/neck tilt remain open. Female output and owner visual acceptance are pending.
+
+
+## Resume checkpoint — CI #740
+
+Branch: feature/cartoon-character-foundry; main untouched. CI #740 generated the new head base but still failed 21/42 poses; centre-line and pivot gates passed. The pure-Python suite failed one stale pelvis assertion. The latest code correction implements the correction brief's neck/head bridge with bmesh.ops.bridge_loops and transition rings, restricts pelvis transfer to upper-thigh groups, and uses a 3D Neck radial envelope with a Chest-to-Neck vertical range. Female output and owner visual acceptance remain pending.
+
+
+## Resume checkpoint — CI #741
+
+Branch: feature/cartoon-character-foundry; main untouched. BMesh neck/head bridge executed without topology errors. CI #741 pose battery failed 21/42; worst arm raise 150 7.20593, neck turn 5.47595, hip flex 2.74744. Centre-line and pivot gates pass. Upper-thigh-only pelvis transfer improved hip flex from 4.43405 to 2.74744. Pure-Python job failed only three Ruff E501 lines in radial Neck math. Next pass widens shoulder/head transition feathers and fixes formatting. Female output and owner visual acceptance remain pending.
+
+
+## Resume checkpoint — CI #742 (2026-11-29)
+
+Branch: feature/cartoon-character-foundry; main untouched. CI #742 run 46243338280: test job PASS; Blender/Godot runtime FAIL only on the 42-pose battery (21/42). Integrity, centre-line and pivot gates pass; stretch threshold remains 1.8. Measured worst: arm raise 150 6.57807x across adjacent BMesh bridge rings z=2.00/1.98; neck turn 4.09666x; neck tilt 3.89374x; hip flex 2.68131x; knee flex 2.45794x; wrist flex 2.23634x; elbow flex 2.19609x. The previous CI #741 corrections (BMesh bridge, upper-thigh-only pelvis ownership) are retained. This patch implements D-015: head transition feather .08→.12 over bridge rings, shoulder window/radial feather widened, pelvis lateral/vertical feather softened. Next run once; inspect the new pose battery and address the largest remaining edge clusters. Female output still pending; do not ask for visual acceptance or begin Batch 2 until both gender packs and all technical gates pass.
+
+
+## Resume checkpoint — CI #743 (2026-11-29)
+
+Branch: feature/cartoon-character-foundry; main untouched. CI #743 run 46243695943: test PASS; Blender/Godot runtime FAIL on pose battery (21/42), centre-line and pivot gates pass, stretch limit 1.8 unchanged. Worst arm raise 150 8.54533x at adjacent bridge rings z=2.00/1.98; neck turn 3.36689x; neck tilt 3.27608x; hip flex 3.03176x; knee 2.45794x; wrist 2.23634x; elbow 2.19609x. The D-015 broad shoulder/pelvis feathers worsened the shoulder and hip metrics and have been reverted. Root cause identified: head builder cut at z=1.98, which intersects the broad upper torso/shoulder cross-section instead of the canonical neck opening. Next patch moves the neck cut to skeleton_spec.JOINTS[Neck][2] (2.16), bridges the isolated neck opening down to the head base at z=2.04 using the existing three BMesh transition rings, and starts Head weighting at the base ring. Update geometry tests to recognize the profile base below the neck opening. Next: run one CI, inspect topology and pose report. No visual acceptance or Batch 2 expansion until male and female outputs and all technical gates pass.
+
+
+## Resume checkpoint — CI #744 and structural correction (2026-11-29)
+
+CI #744 run 46244114123: test PASS; Blender/Godot generated the mesh but pose battery FAIL (21/42), centre-line and pivot gates pass, threshold 1.8 unchanged. Worst shoulder/head edge 9.92033x; neck turn 4.56978x; hip flex 2.68131x; knee 2.45794x; wrist 2.23634x; elbow 2.19609x. Moving the cut plane to the canonical Neck joint z=2.16 did not solve the issue: the Skin graph still included placeholder head branches, so the neck/head junction remained wide and the head bridge still touched shoulder-region geometry. The next structural fix preserves full SKIN_NODES/SKIN_EDGES for canonical skeleton compatibility but introduces BODY_SKIN_NODES/BODY_SKIN_EDGES excluding HeadBase, HeadMid and Head. The body Skin modifier ends at Neck; head_builder then cuts the neck tube at z=1.98 and grows the real head from that isolated neck opening to the first profile ring z=2.04. The canonical Neck/Head bones remain unchanged. Head weight transition starts at z=1.98 and completes across the three bridge rings. This is intended to remove the placeholder junction that created the shoulder/head edge, without changing head height or rig coordinates.

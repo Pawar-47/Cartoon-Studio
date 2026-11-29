@@ -25,21 +25,24 @@ JOINTS = {
     "LeftElbow": (-0.68, 0.0, 1.31),
     "LeftWrist": (-0.73, 0.0, 1.03),
     "LeftPalm": (-0.73, -0.015, 0.91),
-    "LeftKnuckle1": (-0.84, -0.025, 0.87),
-    "LeftKnuckle2": (-0.78, -0.025, 0.87),
-    "LeftKnuckle3": (-0.72, -0.025, 0.87),
-    "LeftKnuckle4": (-0.66, -0.025, 0.87),
-    "LeftThumbBase": (-0.66, -0.005, 0.91),
+    # The knuckle row sits forward of the palm centre so the fingers grow out of
+    # the front edge of the palm instead of out of its middle. Standing on the
+    # palm centre, the four digits read as a claw in the review renders.
+    "LeftKnuckle1": (-0.84, -0.085, 0.87),
+    "LeftKnuckle2": (-0.78, -0.085, 0.87),
+    "LeftKnuckle3": (-0.72, -0.085, 0.87),
+    "LeftKnuckle4": (-0.66, -0.085, 0.87),
+    "LeftThumbBase": (-0.655, -0.045, 0.905),
     "RightShoulder": (0.40, 0.0, 1.80),
     "RightUpperArm": (0.56, 0.0, 1.56),
     "RightElbow": (0.68, 0.0, 1.31),
     "RightWrist": (0.73, 0.0, 1.03),
     "RightPalm": (0.73, -0.015, 0.91),
-    "RightKnuckle1": (0.84, -0.025, 0.87),
-    "RightKnuckle2": (0.78, -0.025, 0.87),
-    "RightKnuckle3": (0.72, -0.025, 0.87),
-    "RightKnuckle4": (0.66, -0.025, 0.87),
-    "RightThumbBase": (0.66, -0.005, 0.91),
+    "RightKnuckle1": (0.84, -0.085, 0.87),
+    "RightKnuckle2": (0.78, -0.085, 0.87),
+    "RightKnuckle3": (0.72, -0.085, 0.87),
+    "RightKnuckle4": (0.66, -0.085, 0.87),
+    "RightThumbBase": (0.655, -0.045, 0.905),
     "LeftHip": (-0.19, 0.0, 0.95),
     "LeftKnee": (-0.19, 0.0, 0.50),
     "LeftAnkle": (-0.19, 0.0, 0.10),
@@ -278,3 +281,16 @@ def validate_spec() -> None:
         raise ValueError("Skin graph must be a tree (one edge fewer than nodes)")
 
 validate_spec()
+
+
+# The body skin stops at the top-of-neck opening. The detailed head is grown
+# from this opening by head_builder.attach_head(), not from placeholder Skin
+# nodes; keeping the placeholder edges here would widen the neck cut into the
+# shoulder/chest cross-section.
+_HEAD_PLACEHOLDER_NODES = {"HeadBase", "HeadMid", "Head"}
+BODY_SKIN_NODES = tuple(name for name in SKIN_NODES if name not in _HEAD_PLACEHOLDER_NODES)
+BODY_SKIN_EDGES = [
+    edge for edge in SKIN_EDGES
+    if edge[0] not in _HEAD_PLACEHOLDER_NODES
+    and edge[1] not in _HEAD_PLACEHOLDER_NODES
+]

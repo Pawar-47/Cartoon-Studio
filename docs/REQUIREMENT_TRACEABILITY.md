@@ -324,3 +324,33 @@ No numeric integrity, pose, clearance, stretch or budget results are available y
 The Batch 1 review generator now includes the 38 pose-case renders and six-panel contact sheet. Weight cleanup applies smoothstep fallback, finger-chain isolation and bilateral mirrored-weight averaging; diagnostics measure actual mirrored vertex-group deltas. Armature diagnostics measure joint endpoint error, hierarchy mismatches and left/right bone symmetry. All remain unverified until Blender executes.
 
 The pose battery now samples elbow, wrist and knee cross-sections in the evaluated posed mesh and gates each measured ratio at 70% of the rest radius. Sampling uses adaptive plane tolerance and records rest radii; actual values remain unavailable until Blender executes.
+
+
+## 2026-11-29 — Foundry Batch 1 execution evidence
+
+CI #732, commit b2924d766a17d195c570671bac586e20b4534475, ran Blender 4.5.17 and Godot 4.7.2 and produced the blender-generated-assets artifact. Integrity: 1 connected component; 0 non-manifold, wire, loose or zero-area geometry; 0 zero-weight vertices; max influences 4; max normalization error 9.3e-7; 0 finger-isolation violations; 0 cross-side/upper-body leg violations; 1,388 mirrored pairs; mirror weight error 3e-8. Centre-line maximum 0.0132828 (limit .02); maximum joint-pivot ratio .11949 (limit .25). Pose battery: 42 poses, 21 fail the unchanged 1.8 edge-stretch limit, maximum 4.11242. The test job failed on two stale source assertions (global smoothing iteration expectation and pre-mirror ownership comment), not on API or fallback behavior. The artifact contains a male proof only; female proof generation and user visual acceptance remain pending. No Batch 1 completion claim is made.
+
+
+## 2026-11-29 — CI #735 follow-up evidence
+
+CI #735 pure-Python tests passed. Blender 4.5.17 / Godot 4.7.2 still failed the 42-pose battery: 21 poses above the unchanged 1.8 limit; worst 4.11562. Centre-line maximum and joint-pivot gates passed. Endpoint maps show the widened elbow and knee masks increased edge stretch; the enlarged pelvis midline band shifted the failure to an outer-thigh edge. Those changes are reverted/narrowed in the next correction. The wrist transition improved extension stretch from 2.9798 to 2.22058 and remains. The artifact still represents one male proof; female generation and owner visual acceptance are open.
+
+
+## 2026-11-29 — CI #738 traceability
+
+CI #738 tested commit 8cf4d4e290152972072d49c6b6d3a39ed072df40. Blender 4.5.17 / Godot 4.7.2: centre-line and joint-pivot gates passed; pose battery failed 21/42 with worst edge stretch 4.66705. Failing edge maps: T-pose shoulder/chest 2.47364; arm raise 150 forearm transition 3.65598; neck turn 3.11955; hip flex 4.66705; knee flex 2.51931. Pure-Python suite had one stale source assertion for the head vertical factor. The next commit corrects the code envelope and test expectation without changing the 1.8 stretch threshold.
+
+
+## 2026-11-29 — CI #739 traceability
+
+CI #739, commit a6877c6ad235137e377566670d21d837d8b9011c, passed pure-Python tests. Blender 4.5.17 / Godot 4.7.2 pose battery failed 21/42 (centre-line and pivot gates passed). Key endpoint evidence: head-base edge rest .009819/current .0004079; shoulder-root adjacent weights .04 Shoulder vs .52 Shoulder; crotch seam weights .00048 Hips vs .95868 Hips. The next code change targets those measured transitions and preserves the 1.8 stretch limit.
+
+
+## 2026-11-29 — CI #740 traceability
+
+CI #740, commit 06a41f57a2baf7ec4a5b22f8892d258c64c1ab42, passed Blender geometry generation but failed the pose battery 21/42; centre-line and pivot gates passed. Worst neck-turn stretch 5.77573, hip flex 4.43405, arm-raise-150 3.65397. The pure-Python suite had one stale pelvis-mask assertion. Source review against correction brief Requirement A.3.1.5 found the pelvis midline loop transferred all leg groups (including LowerLeg/Foot/Toes) into Hips, and head_builder manually lofted rings instead of calling bmesh.ops.bridge_loops. This batch corrects both structural mismatches.
+
+
+## 2026-11-29 — CI #741 traceability
+
+CI #741 executed the BMesh head bridge without topology/runtime errors. Pose battery failed 21/42; centre-line and pivot gates passed. Worst: arm raise 150 7.20593; neck turn 5.47595; hip flex 2.74744. Restricting pelvis transfer to UpperLeg/UpperLegTwist improved hip flex from 4.43405 to 2.74744. The pure-Python job reported three Ruff E501 line-length errors only. Endpoint weights show the first head ring now transitions through intermediate rings, but the head factor and shoulder-root window still need smoothing. The next pass adjusts those envelopes and formatting only.

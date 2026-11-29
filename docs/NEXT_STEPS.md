@@ -101,3 +101,81 @@ Next action, in order:
 2. Present the male and female anatomy pack for owner visual acceptance.
 3. Only then start Batch 2: quad-loop head, grown facial features, eyeballs,
    teeth and tongue, neck bridge, neutral face for both genders.
+
+## Immediate continuation — Batch 1 (2026-11-29)
+
+Run one CI for the measured pose corrections:
+1. Reapply a combined continuous Head/Neck partition after graph smoothing.
+2. Smooth wrist/hand weights toward a shared 0.95 wrist target; use continuous
+   palm front/height falloff.
+3. Reblend upper/lower arm weights at the elbow after final segment projection.
+4. Fade only upper-thigh weights across a narrow pelvis midline; do not attenuate
+   lower-leg, Foot or Toes weights there.
+5. Keep the 1.8x pose, 0.02 centre-line and 0.25 pivot gates unchanged.
+
+Use the exact failing vertex/weight evidence from CI #729. If the male pose gate
+passes, continue the same run through female generation and Blender-to-Godot
+verification. Ask the owner for visual inspection only after both packs exist
+and all technical gates pass. Do not expand Batch 2 before approval.
+
+
+## 2026-11-29 — Exact continuation after CI #732
+
+1. Fix the measured arm-raise/head-shoulder, elbow, wrist, neck-turn, hip-flex and knee-flex deformation seams using the failing-edge coordinates and endpoint weight maps. Keep the 1.8 stretch and 70% cross-section thresholds unchanged.
+2. Correct only the two stale source assertions reported by the test job; preserve API/fallback behavior tests.
+3. Generate both male and female proof bodies and review packs in the existing Blender/Godot job; do not accept a male-only artifact as Batch 1 evidence.
+4. Require all integrity and pose gates plus successful Godot import before presenting the actual anatomy pack to the owner. The owner alone decides visual acceptance. Batch 2 remains blocked.
+
+
+## 2026-11-29 — Next measured Batch 1 correction
+
+1. Keep the passing pure-Python test suite and the strict 1.8 pose threshold.
+2. Roll back the widened elbow/knee masks and broad pelvis band, which worsened measured deformation; keep the improved wrist handoff.
+3. Reassert the Head lower boundary at the profile's z=2.04 start and fade shoulder weights above the canonical shoulder pivot.
+4. Generate male and female proof bodies/review packs in the same existing Blender/Godot job. Batch 1 stays blocked until all technical gates pass and the owner accepts both models visually.
+
+
+## 2026-11-29 — Next exact Batch 1 actions after CI #738
+
+1. Restore the narrow shoulder/elbow/hip/knee masks and 2-pass local smoothing based on the CI #738 endpoint maps.
+2. Keep the improved wrist handoff, localize Shoulder influence to its canonical shoulder-to-elbow segment, and constrain Head/Neck to the profile and skeleton envelopes.
+3. Narrow the Hips transfer to the measured crotch seam so it cannot pull lower-thigh vertices into Hips.
+4. Generate both male and female proof bodies/review packs in the same Blender/Godot job; do not request visual acceptance until all technical gates pass.
+
+
+## 2026-11-29 — Next measured actions after CI #739
+
+1. Re-run the 42-pose battery after making the first head profile ring fully Head-weighted.
+2. Feather Shoulder weights across the measured upper-shoulder edge instead of cutting them by a narrow projection window.
+3. Blend Hips influence across the measured crotch edge in both height and lateral distance; avoid a hard band edge.
+4. Continue only from actual failing-edge endpoint weights. Keep the stretch threshold unchanged; male/female proof generation and owner visual acceptance are still required.
+
+
+## 2026-11-29 — Next actions after CI #740
+
+1. Verify the new neck/head bridge remains one connected component with zero open edges and preserves the required head proportions.
+2. Re-run the full 42-pose battery after restricting pelvis midline transfer to UpperLeg and UpperLegTwist only.
+3. Measure neck turn/tilt after applying the 3D radial Neck envelope and Chest-to-Neck vertical bounds.
+4. Continue with male and female proof generation; do not request visual acceptance until all technical gates pass.
+
+
+## 2026-11-29 — Next actions after CI #741
+
+1. Smooth the head influence across the neck-to-head transition rings and keep the first head profile ring connected through the bridge.
+2. Widen the shoulder-root influence window to avoid a hard split across the upper shoulder edge.
+3. Continue restricting pelvis transfer to upper-thigh groups; tune only the lateral feather based on the measured hip edge.
+4. Fix Ruff line lengths, rerun CI once, then inspect the new pose endpoint map before further edits.
+
+
+
+## 2026-11-29 — After the joint, hand and pelvis surface correction
+
+1. Read the newly committed review pack and confirm the elbow, the hand and the
+   hip surface before any further weight work.
+2. Read the committed `pose-battery.json` for this batch: remaining failures are
+   weight gradients along an edge, not surface shape.
+3. If poses still exceed the 1.8 limit, replace the overlapping joint weight
+   overrides with one anatomical rule — nearest bone plus its parent and child
+   bones only — which makes cross-region leakage impossible by construction.
+4. Keep the 1.8 stretch limit, the male and female packs, and owner visual
+   acceptance unchanged.

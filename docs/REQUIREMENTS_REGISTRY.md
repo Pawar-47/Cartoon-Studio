@@ -337,3 +337,52 @@ These additions do not close Batch 1 until a real Blender-to-Godot run produces 
 | CHAR-V3-011 | 38 pose renders and six-panel contact sheet for male/female anatomy review | `asset_factory.py` | Implemented in source; render artifact pending |
 
 | CHAR-V3-012 | Measure elbow/wrist/knee cross-section retention during every body pose; minimum 70% of rest radius | `foundry/diagnostics.py:_joint_cross_section_radius`, `run_pose_battery` | Implemented in source; Blender execution pending |
+
+
+### 2026-11-29 — Foundry Batch 1 measured status update
+
+- Body connectivity and base weight integrity have real Blender evidence from CI #732: 1 island; 0 non-manifold, wire, loose or zero-area geometry; 0 zero-weight vertices; <=4 influences; normalized weights; 0 finger-isolation violations; 0 cross-side and upper-body leg violations.
+- Centre-line and joint-pivot gates pass (max centre-line offset 0.0132828 <= 0.02; max pivot ratio 0.11949 <= 0.25).
+- Pose acceptance remains FAIL: 21/42 poses exceed 1.8 edge stretch; worst 4.11242. Female review output is still absent from this artifact. All Batch 1 requirements remain open until a successful male/female Blender-to-Godot run and owner visual acceptance.
+
+
+### CI #735 follow-up — measured outcomes
+
+- Pure-Python test job: PASS (including API/fallback behavior tests).
+- Blender/Godot: FAIL, 21/42 poses above 1.8; worst 4.11562. Centre-line and pivot gates continue to pass.
+- Retained: broader wrist-to-hand handoff (wrist extension improved from 2.9798 to 2.22058).
+- Rolled back: broad elbow/knee blending and the oversized pelvis midline band because the measured run worsened those pose ratios.
+- Head/shoulder boundary and male/female generation remain open. No Batch 1 completion or visual acceptance.
+
+
+### CI #738 follow-up
+
+- Blender/Godot: FAIL, 21/42 poses above 1.8; worst 4.66705. Centre-line and pivot gates pass.
+- Pure-Python test: one stale assertion expected the prior head vertical envelope; no API/fallback behavior test failed.
+- Revert the broadened six-pass joint masks based on measured edge maps; localize Shoulder to its segment and narrow the pelvis seam band.
+- Male-only artifact remains insufficient; female output and owner visual review remain open.
+
+
+### CI #739 follow-up
+
+- Pure-Python test suite: PASS.
+- Blender/Godot pose battery: FAIL, 21/42; centre-line and pivot gates pass.
+- Measured critical edges: head-base collapse 0.009819 to 0.0004079; shoulder-root weight split .04/.52; crotch Hips split .00/.96.
+- Next pass targets those three exact seams; other elbow, wrist, knee and neck-tilt failures remain open. Female proof output and owner visual acceptance remain pending.
+
+
+### CI #740 follow-up
+
+- Blender/Godot: FAIL, 21/42; centre-line and pivot gates pass.
+- Pure-Python test: one stale assertion still expected the prior pelvis band; API/fallback behavior tests passed.
+- Correction-brief discrepancy found: pelvis midline was transferring LowerLeg/Foot/Toes to Hips; now restrict it to UpperLeg/UpperLegTwist only.
+- Head builder now follows the required neck-loop bridge construction with interpolated transition rings; female output and owner visual acceptance remain pending.
+
+
+### CI #741 follow-up
+
+- Blender topology/bridge generation: PASS; BMesh bridge loops executed, one connected body remained.
+- Pose battery: FAIL, 21/42; worst 7.20593 (arm raise 150), neck turn 5.47595, hip flex 2.74744. Centre-line and pivot gates pass.
+- Hip flex improved 4.43405 → 2.74744 after restricting pelvis transfer to upper-thigh groups.
+- Pure-Python job: Ruff only, three E501 line-length errors in the new radial Neck expression; fix formatting without changing behavior.
+- Head/shoulder transition and neck/limb pose gates remain open; no visual acceptance.

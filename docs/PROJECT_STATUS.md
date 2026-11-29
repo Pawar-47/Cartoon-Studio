@@ -158,3 +158,48 @@ battery fails the deformation gate in 15 of 38 poses (worst edge stretch 6.24 at
 150-degree arm raise) because the joint weight redistribution still uses hard
 region tests that create weight discontinuities. The generated male pack is at
 `docs/review-pack/male/`.
+
+## Current Foundry Batch 1 — 2026-11-29
+
+CI #729 confirms the CI runtime repair and all pre-pose integrity gates:
+topology, weight normalization/cap, finger isolation, twist share, cross-side
+leg ownership, mirror symmetry, centre-line alignment and pivot containment
+pass. The full male pose battery runs but fails the unchanged 1.8x stretch
+limit. Worst measured cases include neck turn 7.242x, left hip flex 8.294x,
+hip abduction 6.084x, wrist/arm raise 4.157x, elbow flex 3.604x, T-pose
+2.867x and fist 2.234x. Female generation is not yet reached.
+
+The current code batch addresses the measured post-smoothing Head/Neck,
+wrist/hand, elbow, thigh-midline and knee transition defects. It is not
+verified until CI #730 completes. Batch 1 remains open; no visual acceptance
+has occurred and Batch 2 remains parked.
+
+
+## 2026-11-29 — Latest measured Foundry Batch 1 checkpoint (CI #732)
+
+The existing Blender/Godot verification job generated a real male proof asset and review pack. Body integrity passed: one connected component, zero non-manifold edges, zero wire edges, zero loose vertices, zero zero-area faces, zero zero-weight vertices, four-influence maximum, normalized weights (max error 9.3e-7), zero finger-isolation violations, zero cross-side/upper-body leg violations. Limb centre-line and joint-pivot gates also passed (max .0132828 vs .02; max .11949 vs .25). The pose battery remains red: 21 of 42 poses exceed the 1.8 edge-stretch limit; worst ratio 4.11242. The test job found two outdated source assertions, which are being updated to the current algorithm without changing acceptance thresholds or API/fallback tests. The artifact contains male only; female generation is still missing. Batch 1 remains open; do not start Batch 2 or ask for visual acceptance yet.
+
+
+## 2026-11-29 — CI #735 deformation follow-up
+
+The pure-Python test suite now passes. The Blender pose battery remains red at 21/42 failures and worst stretch 4.11562 (limit 1.8); centre-line and pivot gates pass. The wider elbow/knee masks and expanded pelvis band worsened deformation, so they are being rolled back based on the actual endpoint weight maps. Wrist extension improved from 2.9798 to 2.22058 with the broader wrist-to-hand handoff. The next correction constrains Head weights to the actual lower head profile and fades shoulder weights above the shared shoulder pivot. Female review output is still missing; Batch 1 remains open.
+
+
+## 2026-11-29 — CI #738 deformation status
+
+The latest owner-authored experimental joint pass did not pass Blender pose acceptance: 21/42 failures, worst 4.66705. Centre-line and pivot gates passed. The broad smoothing/masks reduced the previous hip maximum from 5.46705 to 4.66705 but increased arm/forearm and neck failures; this is not an acceptable trade. The next pass restores narrower limb envelopes, confines shoulder influence to the shoulder segment, starts Head at z=1.98 and restricts the pelvis band to z=.66-.76. Female generation remains outstanding; Batch 1 remains open.
+
+
+## 2026-11-29 — CI #739 deformation status
+
+The pure-Python suite passes; Blender pose acceptance remains red at 21/42. The head-base edge collapses by over 24x because the first head ring receives only about 65% Head weight; shoulder-root and crotch seams still have abrupt influence splits. The next pass gives the first head ring full Head influence, widens the shoulder-root feather and blends the Hips transition over a controlled crotch band. Elbow, wrist, knee and neck-tilt failures remain open; no visual gate is passed.
+
+
+## 2026-11-29 — CI #740 deformation status
+
+The head-base ring is now rigid enough to avoid the previous 24x collapse, but the remaining head/shoulder transition still stretches during arm raise. Hip-flex failure was traced to a correction-brief violation: the midline transfer included lower-leg, foot and toe groups. Neck influence was also using x-only distance and extending below the Chest-to-Neck region. The next batch uses a real BMesh neck/head bridge, upper-thigh-only pelvis transfer and 3D neck envelope. Batch 1 remains open; no visual acceptance is claimed.
+
+
+## 2026-11-29 — CI #741 deformation status
+
+The neck/head BMesh bridge is now running in Blender and no topology/runtime error was raised. Restricting pelvis transfer to upper-thigh groups materially improved hip flex, but the pose battery remains red. The remaining dominant failures are the head/shoulder transition and neck turn; the shoulder window and head transition still change too abruptly between adjacent bridge rings. The next correction widens those two influence feathers and the pelvis lateral feather while retaining the upper-thigh-only transfer. Female generation and owner visual acceptance remain pending.

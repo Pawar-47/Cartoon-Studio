@@ -23,6 +23,7 @@ HEAD_HEIGHT = CROWN_Z - CHIN_Z
 # The neck cut loop is subdivided up to this many segments so the face surface
 # has enough resolution for a nose, lips and eyelids.
 HEAD_SEGMENT_TARGET = 72
+HEAD_BRIDGE_FRACTIONS = (1.0 / 3.0, 2.0 / 3.0, 1.0)
 
 # Landmarks as fractions of head height from chin (0) to crown (1); correction
 # brief section 4.1.
@@ -45,11 +46,11 @@ def landmark_z(name: str) -> float:
 # The face is flatter than the skull, so the front depth is consistently
 # smaller than the back depth and the whole head sits forward of the neck.
 HEAD_PROFILE = (
-    (2.04, .175, .175, .130, -.045),
-    (2.10, .215, .205, .150, -.050),
-    (2.17, .255, .225, .175, -.048),
-    (2.25, .295, .240, .205, -.040),
-    (2.33, .322, .252, .235, -.032),
+    (2.04, .175, .130, .175, -.045),
+    (2.10, .215, .150, .205, -.050),
+    (2.17, .255, .175, .225, -.048),
+    (2.25, .295, .205, .240, -.040),
+    (2.33, .322, .235, .252, -.032),
     (2.41, .342, .262, .262, -.024),
     (2.50, .355, .268, .285, -.016),
     (2.60, .360, .270, .300, -.010),
@@ -62,7 +63,10 @@ HEAD_PROFILE = (
 )
 
 EYE_RADIUS = {"male": .050, "female": .048}
-EYE_CENTRE = {"male": (-.145, -.232, 2.615), "female": (-.148, -.230, 2.617)}
+# The eyeball sits inside the socket the face surface is pushed into, so its
+# front pole is roughly flush with the lid opening. Placed further forward the
+# whole sphere reads as two balls stuck on the front of the head.
+EYE_CENTRE = {"male": (-.145, -.190, 2.615), "female": (-.148, -.188, 2.617)}
 EYE_LOOK = (0.0, -1.0, 0.0)
 # Sclera, iris and pupil bands as angles from the forward gaze direction.
 IRIS_CONE_DEGREES = 26.0
@@ -88,18 +92,22 @@ def feature_fields(gender: str = "male") -> tuple:
         unit = tuple(component / length for component in direction)
         fields.append(_field(centre, radii, unit, fem if female else male))
 
-    # Brow ridge.
+    # Brow ridge. The ridge has to lift the skin enough to read as a brow with no
+    # separate brow geometry, because no facial feature may carry its own object
+    # or its own skin material.
     for sign in (-1.0, 1.0):
-        add((sign * .150, -.260, 2.710), (.100, .090, .045),
-            (0.0, -1.0, .10), .014, .008)
-    # Eye sockets pushed inward, with a raised lid ridge above and below.
+        add((sign * .150, -.258, 2.706), (.104, .092, .046),
+            (0.0, -1.0, .10), .020, .011)
+    # Eye sockets pushed inward, with a raised lid ridge above and below. The
+    # socket is deep enough that the eyeball's front pole sits in it instead of
+    # bulging out of the face.
     for sign in (-1.0, 1.0):
-        add((sign * .145, -.270, 2.620), (.085, .075, .050),
-            (0.0, 1.0, 0.0), .030, .026)
-        add((sign * .145, -.282, 2.688), (.082, .040, .018),
-            (0.0, -1.0, 0.0), .007, .006)
-        add((sign * .145, -.280, 2.560), (.075, .040, .014),
-            (0.0, -1.0, 0.0), .005, .005)
+        add((sign * .145, -.268, 2.618), (.088, .078, .052),
+            (0.0, 1.0, 0.0), .042, .038)
+        add((sign * .145, -.280, 2.688), (.084, .042, .019),
+            (0.0, -1.0, 0.0), .012, .011)
+        add((sign * .145, -.278, 2.558), (.077, .042, .015),
+            (0.0, -1.0, 0.0), .009, .008)
     # Nose: bridge, tip, wings and nostril dimples.
     add((0.0, -.270, 2.520), (.042, .050, .110), (0.0, -1.0, 0.0), .022, .019)
     add((0.0, -.285, 2.435), (.052, .050, .045), (0.0, -1.0, .18), .045, .038)
@@ -108,11 +116,13 @@ def feature_fields(gender: str = "male") -> tuple:
             (sign * .35, -1.0, 0.0), .024, .020)
         add((sign * .030, -.290, 2.415), (.018, .020, .014),
             (0.0, 1.0, 0.0), .012, .011)
-    # Philtrum groove, lips and the mouth line between them.
-    add((0.0, -.286, 2.335), (.016, .028, .035), (0.0, 1.0, 0.0), .007, .006)
-    add((0.0, -.285, 2.278), (.070, .038, .020), (0.0, -1.0, 0.0), .014, .017)
-    add((0.0, -.282, 2.232), (.062, .038, .020), (0.0, -1.0, 0.0), .016, .020)
-    add((0.0, -.288, 2.252), (.068, .030, .009), (0.0, 1.0, 0.0), .011, .010)
+    # Philtrum groove, lips and the mouth line between them. The lips are volume
+    # raised out of the face surface, so mouth width and thickness survive any
+    # later smoothing of the head without extra geometry.
+    add((0.0, -.286, 2.335), (.016, .028, .035), (0.0, 1.0, 0.0), .009, .008)
+    add((0.0, -.285, 2.278), (.072, .040, .022), (0.0, -1.0, 0.0), .018, .021)
+    add((0.0, -.282, 2.230), (.064, .040, .022), (0.0, -1.0, 0.0), .019, .023)
+    add((0.0, -.288, 2.252), (.070, .032, .010), (0.0, 1.0, 0.0), .013, .012)
     # Cheekbones, jaw corners and chin.
     for sign in (-1.0, 1.0):
         add((sign * .215, -.215, 2.500), (.110, .090, .075),
@@ -193,10 +203,9 @@ def attach_head(body, gender: str = "male"):
             bmesh.ops.subdivide_edges(
                 bm, edges=boundary, cuts=cuts, use_grid_fill=False,
             )
+        neck_loop_edges = [edge for edge in bm.edges if edge.is_boundary]
         ring_zero = []
-        for edge in bm.edges:
-            if not edge.is_boundary:
-                continue
+        for edge in neck_loop_edges:
             for vertex in edge.verts:
                 if not any(vertex is existing for existing in ring_zero):
                     ring_zero.append(vertex)
@@ -205,36 +214,66 @@ def attach_head(body, gender: str = "male"):
             raise RuntimeError(
                 "Neck cut produced too few boundary vertices: %d" % len(ring_zero)
             )
-        angles = [math.atan2(vertex.co.y, vertex.co.x) for vertex in ring_zero]
         count = len(ring_zero)
+        if len(neck_loop_edges) != count:
+            raise RuntimeError("Neck opening is not one simple closed edge loop")
+        angles = [math.atan2(vertex.co.y, vertex.co.x) for vertex in ring_zero]
 
-        rings = [ring_zero]
-        for z, half_width, front, back, forward in HEAD_PROFILE:
+        first_z, first_width, first_front, first_back, first_forward = HEAD_PROFILE[0]
+        target_coords = []
+        for theta in angles:
+            radius = _ring_radius(theta, first_width, first_front, first_back)
+            target_coords.append(Vector((
+                radius * math.cos(theta),
+                radius * math.sin(theta) + first_forward,
+                first_z,
+            )))
+
+        def bridge_ring(lower_edges, ring, ring_label):
+            ring_edges = [
+                bm.edges.new((ring[index], ring[(index + 1) % count]))
+                for index in range(count)
+            ]
+            bridge = bmesh.ops.bridge_loops(
+                bm, edges=lower_edges + ring_edges, use_cyclic=True,
+            )
+            if len(bridge.get("faces", ())) != count:
+                raise RuntimeError(
+                    "Neck/head bridge %s created an unexpected face count" % ring_label
+                )
+            return ring_edges
+
+        head_rings = []
+        lower_edges = neck_loop_edges
+        for fraction in HEAD_BRIDGE_FRACTIONS:
+            ring = [
+                bm.verts.new(
+                    tuple(ring_zero[index].co.copy().lerp(target_coords[index], fraction))
+                )
+                for index in range(count)
+            ]
+            lower_edges = bridge_ring(lower_edges, ring, "transition")
+            head_rings.append(ring)
+
+        for z, half_width, front, back, forward in HEAD_PROFILE[1:]:
             ring = []
-            for index in range(count):
-                theta = angles[index]
+            for theta in angles:
                 radius = _ring_radius(theta, half_width, front, back)
                 ring.append(bm.verts.new((
                     radius * math.cos(theta),
                     radius * math.sin(theta) + forward,
                     z,
                 )))
-            rings.append(ring)
-
-        for lower, upper in zip(rings, rings[1:]):
-            for index in range(count):
-                following = (index + 1) % count
-                bm.faces.new((
-                    lower[index], lower[following], upper[following], upper[index],
-                ))
+            lower_edges = bridge_ring(lower_edges, ring, "profile")
+            head_rings.append(ring)
 
         apex = bm.verts.new((0.0, 0.0, CROWN_Z))
-        top = rings[-1]
+        top = head_rings[-1]
         for index in range(count):
             following = (index + 1) % count
             bm.faces.new((top[index], top[following], apex))
 
-        head_vertices = [vertex for ring in rings[1:] for vertex in ring]
+        head_vertices = [vertex for ring in head_rings for vertex in ring]
         head_vertices.append(apex)
         fields = feature_fields(gender)
         for vertex in head_vertices:
@@ -288,7 +327,7 @@ def build_eyes(gender: str = "male", armature=None):
     pieces = []
     for sign in (-1.0, 1.0):
         bpy.ops.mesh.primitive_uv_sphere_add(
-            segments=24, ring_count=16, radius=radius,
+            segments=48, ring_count=32, radius=radius,
             location=(sign * centre_x, centre_y, centre_z),
         )
         piece = bpy.context.object

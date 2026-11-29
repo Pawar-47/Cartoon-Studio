@@ -36,3 +36,37 @@ The body-first correction brief governs character anatomy, rigging, garments, he
 ## D-010 — Batch-gated Foundry correction implementation (2026-11-29)
 
 Follow the correction brief's six batches in order. Batch 1 includes a user visual review gate; do not start the head/face batch until the owner has seen and accepted the real male and female anatomy. Source-only code and static tests do not constitute completion. The body pose battery and review renders are diagnostics/review evidence, not product features. The correction brief remains additive to the shared Blender generation platform.
+
+
+## D-010 — Preserve deformation thresholds while fixing measured seams (2026-11-29)
+
+**Decision:** Keep the correction brief's body stretch limit (1.8), joint cross-section retention floor (70%), centre-line tolerance (.02) and pivot containment limit (.25 x radius) unchanged. Fix weight diffusion and joint envelopes from Blender's measured worst-edge coordinates and endpoint weight maps; do not hide failures by relaxing thresholds or deleting tests. Reapply head/neck, shoulder-root, palm and pelvis ownership after mirrored-weight averaging because that operation can restore influences that earlier cleanup removed.
+
+**Evidence:** CI #732 passed topology, base weight integrity, centre-line and pivot gates, but failed 21/42 poses with worst edge stretch 4.11242. User visual acceptance remains a separate mandatory gate.
+
+
+## D-011 — Revert over-broad joint envelopes from measured pose evidence (2026-11-29)
+
+**Decision:** Do not keep broader elbow/knee masks or the expanded pelvis midline band merely because they look smoother in code. CI #735 measured worse edge stretch (21/42 failures; worst 4.11562), so revert those changes and target the actual seam. Retain the expanded wrist-to-hand handoff because wrist-extension stretch improved from 2.9798 to 2.22058. Constrain Head weights to the actual head profile start and fade shoulder weights above the shared shoulder pivot.
+
+**Acceptance:** Keep the 1.8 stretch, 70% cross-section, .02 centre-line and .25 pivot thresholds unchanged. No visual acceptance is implied.
+
+
+## D-012 — Prefer anatomical joint envelopes over broad diffusion (2026-11-29)
+
+**Decision:** CI #738 shows that expanding all joint smoothing to six passes at .42 is not a valid global fix: hip stretch improved, but forearm, neck and shoulder failures worsened. Restore narrow segment-specific masks, keep the wrist handoff improvement, and constrain Shoulder/Head/Neck/Hips influences to their anatomical regions. Do not alter the 1.8 pose threshold or other acceptance gates.
+
+
+## D-013 — Smooth measured head, shoulder and crotch seams (2026-11-29)
+
+**Decision:** The CI #739 endpoint maps show that a partial Head weight on the first head ring collapses a short head-base edge, and narrow Shoulder/Hips masks create abrupt adjacent-vertex splits. Give the first head ring full Head influence, widen only the shoulder-root feather, and soften the pelvis transition across both dimensions. Preserve the 1.8 pose limit and all other acceptance gates.
+
+
+## D-014 — Enforce the correction brief's bridge and pelvis group scope (2026-11-29)
+
+**Decision:** Implement the neck/head connection as a BMesh bridge between the resampled neck loop and grown head-profile loops, with interpolated transition rings. Restrict pelvis midline transfer to UpperLeg and UpperLegTwist; never transfer LowerLeg, Foot or Toes to Hips. Bound Neck influence using the 3D cross-section and the canonical Chest-to-Neck vertical span. Keep all pose and topology thresholds unchanged.
+
+
+## D-015 — Tune transition rings from measured CI #741 edges (2026-11-29)
+
+**Decision:** Keep the BMesh bridge and upper-thigh-only pelvis transfer, both validated in Blender. Widen the head influence transition over the interpolated bridge rings, widen the shoulder-root window so it does not start at zero on the measured edge, and soften the pelvis lateral falloff. Fix lint formatting only; do not relax pose thresholds.

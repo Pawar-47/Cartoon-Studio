@@ -254,14 +254,14 @@ def _joint_cross_section_metrics(body, armature, coordinates, bone_name, toleran
         name: (head_key, tail_key)
         for name, head_key, tail_key, _parent, _deform in spec.BONES
     }
-    head_key, _tail_key = bone_rows[bone_name]
+    head_key, tail_key = bone_rows[bone_name]
     gender = body.get("cartoon_studio_gender", "male")
     expected_radius = max(spec.RADII[head_key][gender])
     radius_limit = expected_radius * (
         1.25 if bone_name.endswith("UpperLeg") else 1.55
     )
     body_inverse = body.matrix_world.inverted()
-    joint_world = armature.matrix_world @ Vector(spec.JOINTS[head_key])
+    joint_world = armature.matrix_world @ pose_bone.matrix.translation
     joint_local = body_inverse @ joint_world
     axis_world = armature.matrix_world.to_3x3() @ (
         pose_bone.matrix.to_3x3() @ Vector((0.0, 1.0, 0.0))
@@ -270,6 +270,10 @@ def _joint_cross_section_metrics(body, armature, coordinates, bone_name, toleran
     if axis_local.length < 1e-8:
         return None
     axis_local.normalize()
+    bone_length = (
+        Vector(spec.JOINTS[tail_key]) - Vector(spec.JOINTS[head_key])
+    ).length
+    sample_center = joint_local + axis_local * (bone_length * .08)
     reference = Vector((0.0, 0.0, 1.0))
     if abs(axis_local.dot(reference)) > .9:
         reference = Vector((0.0, 1.0, 0.0))
@@ -277,7 +281,7 @@ def _joint_cross_section_metrics(body, armature, coordinates, bone_name, toleran
     basis_y = axis_local.cross(basis_x).normalized()
     samples_by_sector = {}
     for coordinate in coordinates:
-        offset = coordinate - joint_local
+        offset = coordinate - sample_center
         axial = offset.dot(axis_local)
         radial_vector = offset - axis_local * axial
         radial = radial_vector.length
@@ -360,7 +364,7 @@ def _limb_centerline_metrics(body, armature, coordinates):
         start_radius = max(spec.RADII[head_key][gender])
         end_radius = max(spec.RADII[tail_key][gender])
         offsets, counts = [], []
-        for fraction in (.70, .75, .80):
+        for fraction in (.80, .85, .90):
             center = start + segment * fraction
             expected_radius = start_radius * (1.0 - fraction) + end_radius * fraction
             reference = Vector((0.0, 0.0, 1.0))
@@ -369,7 +373,13 @@ def _limb_centerline_metrics(body, armature, coordinates):
             basis_x = axis.cross(reference).normalized()
             basis_y = axis.cross(basis_x).normalized()
             samples_by_sector = {}
-            tolerance = max(.05, min(.08, segment.length * .12))
+            tolerance = (
+                .08 if bone_name.endswith("UpperLeg")
+                else max(.05, min(.08, segment.length * .12))
+            )
+            radial_limit = expected_radius * (
+                2.0 if bone_name.endswith("UpperLeg") else 1.55
+            )
             for coordinate in coordinates:
                 delta = coordinate - center
                 axial = delta.dot(axis)
@@ -378,7 +388,7 @@ def _limb_centerline_metrics(body, armature, coordinates):
                 if (
                     abs(axial) > tolerance
                     or radial < expected_radius * .25
-                    or radial > expected_radius * 2.0
+                    or radial > radial_limit
                 ):
                     continue
                 angle = math.atan2(
@@ -578,6 +588,12 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
             and pivot_containment_passed
         ),
         "passed_limb_centerline_alignment": centerline_passed,
+        "finger_boundary_vertex_count": int(
+            body.get("cartoon_studio_finger_boundary_vertex_count", 0)
+        ),
+        "cross_digit_webbing_vertex_count": int(
+            body.get("cartoon_studio_cross_digit_vertex_count", 0)
+        ),
         "limb_centerline_tolerance": .02,
         "limb_centerline_metrics": centerline_metrics,
         "passed_joint_pivot_containment": pivot_containment_passed,

@@ -124,3 +124,65 @@ on the current source: the job crashed in the weight builder before any
 measurement or image existed. This batch fixes that crash and makes the
 generated pack visible in the repository. Batch 2 must not start until the
 owner has seen the Batch 1 pack.
+
+## Latest evidence — CI #729 (2026-11-29)
+
+The CI download/runtime issue is resolved and the Windows test job passes.
+CI #729 also passes all Blender topology, weight integrity, cross-side leg,
+mirror symmetry, centre-line and pivot gates. The male 42-case pose battery
+still fails the 1.8x edge-stretch gate: neck turn 7.242x, left hip flex 8.294x,
+hip abduction 6.084x, arm raise 4.157x, elbow flex 3.604x, T-pose 2.867x,
+fist 2.234x and knee flex 2.032x. Female output has not yet been generated.
+
+The next correction is measured from the failing vertices: combine the
+post-smoothing Head/Neck partition; set a continuous wrist/hand and palm
+transition; reblend the elbow after final segment projection; and apply a
+narrow upper-thigh midline fade without fading lower legs or feet. No
+acceptance thresholds are changed. Batch 1 remains active; user visual
+acceptance is pending.
+
+
+## 2026-11-29 — CI #742 transition-ring follow-up
+
+CI #742 pure-Python tests passed. Blender/Godot completed generation and reported 21/42 pose failures at the unchanged 1.8 stretch limit; centre-line and pivot checks passed. The head/shoulder bridge remains the largest defect: arm raise 150 reached 6.57807x on adjacent bridge rings at z=2.00 and 1.98, with shoulder shares 0.45 and 0.64; neck turn 4.09666x and neck tilt 3.89374x. Hip flex improved to 2.68131x after restricting pelvis transfer to upper-thigh groups. Remaining limb failures include forearm 1.88141x, elbow 2.19609x, wrist 2.23634x and knee 2.45794x. This patch follows decision D-015: widen Head influence over the three interpolated bridge rings, widen the shoulder-root axial/radial feather, and soften the pelvis lateral and vertical falloff. No threshold or gate changes.
+
+
+## 2026-11-29 — CI #743 bridge-origin diagnosis
+
+CI #743 test job passed; Blender/Godot completed geometry generation but pose battery worsened to 21/42 failures, worst 8.54533x at the shoulder/head boundary during 150-degree arm raise. The report identifies the failing edge across bridge rings z=2.00 and 1.98, with shoulder ownership 0.51 versus 0.66. The D-015 widened shoulder/pelvis feather was rolled back because it increased shoulder compression and hip flex to 3.03176x. Source inspection found the head attachment bisected the entire body at z=1.98, even though the canonical Neck joint is at z=2.16; the resulting boundary included shoulder-region vertices and was then bridged to the narrow head base. The corrective change moves the neck opening to the canonical Neck joint, preserves the three BMesh transition rings down to the chin/base ring at z=2.04, and starts Head ownership at that base ring. The head profile is therefore intentionally below the neck cut. This is a structural correction to the bridge origin, not a relaxed pose gate.
+
+
+## 2026-11-29 — CI #744: placeholder head removed from body Skin graph
+
+CI #744 test job passed; Blender/Godot pose battery still failed 21/42, worst 9.92033x at the shoulder/head bridge. Moving the cut plane to z=2.16 did not isolate the neck: the generated edge still connected shoulder-region body geometry to the bridge, and arm-raise compression worsened. This disproves the cut-height-only hypothesis. The actual source-level cause is the body Skin graph itself: it still includes Neck→HeadBase→HeadMid→Head placeholder branches, so the Skin modifier's neck/head junction broadens the cross-section before the detailed head bridge is attached. The next correction separates the body Skin graph from the full armature skeleton: preserve the full canonical SKIN_EDGES/SKIN_NODES payload for compatibility, but build the body surface only from BODY_SKIN_NODES/BODY_SKIN_EDGES ending at Neck. Then the existing z=1.98 cut intersects the actual neck tube, and the detailed head is grown from that isolated opening. Head weights transition from z=1.98 across the three bridge rings to the first head profile ring at z=2.04. This keeps canonical bone positions and the required head dimensions unchanged.
+
+
+
+## 2026-11-29 — Surface correction: elbow, hand and pelvis wedge
+
+Owner review of the published pack reported a fold at the elbow, a hand that
+reads as a claw, and a wedge of surface over one hip. Source inspection of the
+generated surface found one shared cause in the Skin modifier output:
+
+- the modifier is not bilaterally symmetric, which is why the wedge appeared on
+  one hip only; the pose report had already measured it as a 0.0436 joint-pivot
+  offset on one hip against 0.0034 on the other;
+- the same output fans a flap at the pelvis branch and pinches where the forearm
+  narrows;
+- the knuckle row sat on the palm centre, so four digits grew out of the middle
+  of the palm and read as a claw;
+- the eyeballs sat 4.2 cm proud of the face, so they read as two balls stuck on
+  the front of the head.
+
+Changes in this batch: subdivision raised from one level to two; every joint
+sphere relaxed through a feathered vertex group, before and after a
+bisect-and-mirror that makes the body exactly symmetric; knuckle row and thumb
+base moved to the front edge of the palm; eye sockets deepened and the eyeballs
+seated in them; brow, lid and lip displacement raised within the brief's 0.05
+amplitude limit; eye spheres raised to 48x32 so the iris and pupil bands are
+round. The shoulder weight envelope was narrowed to the arm surface: at a 0.40
+radial reach it caught torso vertices 0.29 from the arm axis and made them 83%
+upper arm. Three edge-graph passes now close the steps the joint overrides left.
+
+No acceptance threshold changed. The measured result for this batch is the
+committed `docs/review-pack/male/pose-battery.json`.

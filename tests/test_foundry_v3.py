@@ -9,6 +9,7 @@ if str(BLENDER_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(BLENDER_SCRIPTS))
 
 from foundry import skeleton_spec  # noqa: E402
+from foundry.weights import radial_falloff, smooth_weight_maps, soft_window  # noqa: E402
 
 
 def test_foundry_skeleton_spec_is_deterministic_for_both_templates() -> None:
@@ -62,7 +63,8 @@ def test_foundry_weight_pipeline_prefers_bone_heat_and_has_deterministic_fallbac
     assert 'bpy.ops.object.parent_set(type="ARMATURE_AUTO")' in source
     assert 'weight_source = "segment_distance_fallback"' in source
     assert "[:4]" in source
-    assert "for _pass in range(6)" in source
+    assert "for _pass in range(2)" in source
+    assert ".82 * own.get(name, 0.0) + .18 * averaged.get(name, 0.0)" in source
 
 
 def test_foundry_face_control_bones_do_not_receive_body_skin_weights() -> None:
@@ -294,8 +296,11 @@ def test_pose_battery_uses_world_axis_quaternions_and_local_limb_samples() -> No
     assert 'pose_bone.rotation_mode = "QUATERNION"' in diagnostics
     assert "armature.data.bones[bone_name].matrix_local" in diagnostics
     assert "radial < expected_radius * .25" in diagnostics
-    assert "radial > expected_radius * 2.0" in diagnostics
-    assert "for fraction in (.70, .75, .80)" in diagnostics
+    assert "radial > radial_limit" in diagnostics
+    assert '2.0 if bone_name.endswith("UpperLeg") else 1.55' in diagnostics
+    assert '.08 if bone_name.endswith("UpperLeg")' in diagnostics
+    assert ".08 if bone_name.endswith(\"UpperLeg\")" in diagnostics
+    assert "for fraction in (.80, .85, .90)" in diagnostics
     assert "expected_radius = max(spec.RADII[head_key][gender])" in diagnostics
     assert "radius_limit = expected_radius * (" in diagnostics
 
@@ -343,13 +348,150 @@ def test_foundry_twist_share_leg_side_and_finger_palm_blending() -> None:
         ROOT / "scripts" / "verify_blender_assets.py"
     ).read_text(encoding="utf-8")
     assert "twist_share = .35 * ramp" in body_builder
-    assert "target_hand_share = .12 + .30 * (1.0 - smooth_progress)" in body_builder
+    assert "target_hand_share = (0.55, 0.12, 0.02)[segment_index]" in body_builder
     assert "right_leg_groups" in body_builder and "left_leg_groups" in body_builder
     assert "spread = (index - 2.5) * 0.012 * -sign" in skeleton
     assert "cross_side_leg_violations" in diagnostics
     assert "twist_weight_share_violations" in diagnostics
     assert '"cross_side_leg_violations"' in verifier
     assert '"twist_weight_share_violations"' in verifier
+
+
+
+
+
+def test_foundry_surface_is_symmetrized_before_weight_generation() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "def _symmetrize_surface(body" in body
+    assert "_symmetrize_surface(body)" in body
+    assert "cartoon_studio_geometry_mirror_pairs" in body
+
+
+def test_foundry_head_weight_mask_uses_grown_head_profile() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "from .head_builder import HEAD_PROFILE" in body
+    assert "def head_half_width(z)" in body
+    assert "head_lateral_factor" in body
+    assert "head_vertical_factor" in body
+
+
+
+
+
+def test_joint_pivot_measurement_samples_just_inside_the_joint() -> None:
+    diagnostics = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "pose_bone.matrix.translation" in diagnostics
+    assert "bone_length * .08" in diagnostics
+    assert "coordinate - sample_center" in diagnostics
+
+
+
+
+
+def test_foundry_foot_weights_are_reassigned_to_foot_and_toes() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "foot_factor = (" in body
+    assert "radial_falloff(point.z, .06, .24)" in body
+    assert "toe_share = _smoothstep" in body
+    assert "values[foot_name]" in body
+    assert "values[toe_name]" in body
+
+
+def test_foundry_joint_masks_use_continuous_falloff() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "soft_window(shoulder_t, -.80, .25, .40)" in body
+    assert "radial_falloff(shoulder_distance, .10, .60)" in body
+    assert "soft_window(elbow_t, -.12, .75, .25)" in body
+    assert "soft_window(hip_t, -.18, .32, .12)" in body
+    assert "soft_window(knee_t, -.15, .20, .22)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .06)" in body
+    assert "midline_factor = _smoothstep(abs(vertex.co.x) / .04)" in body
+    assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
+    assert body.index(
+        "# Midline fade only affects upper-thigh groups"
+    ) < body.index("mirrored_pairs = 0")
+    assert body.index("Reassert semantic ownership after mirroring") > body.index(
+        "mirrored_pairs += 1"
+    )
+    assert "pelvis_midline = (" in body
+
+
+def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "def smooth_weight_transition(" in body
+    assert '"Head"' in body
+    assert 'spec.JOINTS[side + "Elbow"]' in body
+    assert 'spec.JOINTS[side + "Wrist"]' in body
+    assert 'spec.JOINTS[side + "Hip"]' in body
+    assert 'spec.JOINTS[side + "Knee"]' in body
+    assert 'spec.JOINTS[side + "Ankle"]' in body
+    assert "soft_window" in body
+    assert "radial_falloff" in body
+    assert "smooth_weight_maps(" in body
+    assert "z_min=" not in body and "z_max=" not in body and "x_limit" not in body
+    assert '"LeftShoulder", "RightShoulder"' in body
+    assert 'spec.JOINTS["Neck"], .24, passes=2, blend=.18' in body
+    assert 'spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.18' in body
+    assert 'for _pass in range(2):' in body
+    assert '.82 * own.get(name, 0.0) + .18 * averaged.get(name, 0.0)' in body
+
+
+def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "cross_digit_vertices" in body
+    assert "finger_boundary_vertices" in body
+    assert "transfer_digit_weights_to_hand(index, 1.0)" in body
+    assert "transfer_digit_weights_to_hand(index, .95)" in body
+    assert 'left_hand >= .45 and right_digit_total >= .35' in body
+    assert 'right_hand >= .45 and left_digit_total >= .35' in body
+    assert body.index("# Finger webbing is shared hand surface") < body.index("mirrored_pairs = 0")
+    assert "for edge in body.data.edges:" in body
+    assert "cartoon_studio_finger_boundary_vertex_count" in body
+    assert "finger_boundary_vertex_count" in (
+        BLENDER_SCRIPTS / "foundry" / "diagnostics.py"
+    ).read_text(encoding="utf-8")
+    assert "for vertex in body.data.vertices:" in body
+    assert "palm_band_factor = front_factor * height_factor" in body
+    assert "front_factor = 1.0 - _smoothstep(((-point.y) - .22) / .10)" in body
+    assert "height_factor = _smoothstep((point.z - .70) / .08)" in body
+    assert "max(0.0, .95 - current_hand) * palm_band_factor" in body
+    assert body.index("Apply the adjacency-derived boundary correction last") > body.index(
+        "palm_band_factor = front_factor * height_factor"
+    )
+
+
+
+
+
+
+def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "Final segment projection after topology smoothing" in body
+    assert "upper_end_falloff = _smoothstep((upper_t - 1.0) / .35)" in body
+    assert "lower_end_falloff = _smoothstep((lower_t - 1.15) / .35)" in body
+    assert "soft_window(upper_t, 0.0, 1.0, .35)" in body
+    assert "soft_window(lower_t, 0.0, 1.15, .35)" in body
+    assert "desired_neck = total_weight * neck_factor * (1.0 - head_factor)" in body
+    assert "shoulder_zone = (" in body and "wrist_zone = (" in body
+    assert "wrist_hand_factor = (" in body
+    assert "soft_window(lower_t, .80, 1.45, .35)" in body
+    assert "elbow_mask = (" in body
+    assert "soft_window(elbow_t, -.20, .20, .25)" in body
+    assert "shoulder_keep = (" in body
+    assert "destination = " in body
+    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .06)" in body
+    assert "head_factor = head_lateral_factor * head_vertical_factor" in body
+    assert "head_lateral_factor = 1.0 - _smoothstep" in body
+    assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body
+    assert ".45 + .15 * _smoothstep((knee_t + .15) / .75)" in body
+    assert body.index("Final segment projection after topology smoothing") < body.index(
+        "mirrored_pairs = 0"
+    )
+
+
+def test_foundry_centerline_samples_use_interior_limb_sections() -> None:
+    diagnostics = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    assert "for fraction in (.80, .85, .90)" in diagnostics
 
 
 def test_foundry_verifier_rejects_cross_side_leg_and_twist_share_violations() -> None:
@@ -420,14 +562,22 @@ def test_foundry_leg_influences_fade_out_above_the_hip_cap() -> None:
 
 def test_foundry_joint_pivot_uses_canonical_skeleton_head() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
-    assert "joint_world = armature.matrix_world @ Vector(spec.JOINTS[head_key])" in source
+    assert "joint_world = armature.matrix_world @ pose_bone.matrix.translation" in source
 
 
 def test_foundry_leg_weights_leave_the_pelvis_midline_to_the_hips() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
     assert "for group in leg_group_names:" in source
     assert 'groups[name].add([index], weight, "REPLACE")' in source
-    assert "midline = _smoothstep((vertex.co.z - .78) / .20)" in source
+    assert "pelvis_midline = (" in source
+    pelvis = source[source.index("pelvis_midline = ("):source.index(
+        "# Enforce left/right leg ownership", source.index("pelvis_midline = (")
+    )]
+    assert "pelvis_upper_leg_groups = {" in source
+    assert "for name in pelvis_upper_leg_groups:" in pelvis
+    assert "soft_window(point.z, .78, 1.05, .20)" in pelvis
+    assert "radial_falloff(abs(point.x), .0, .24)" in pelvis
+    assert "for name in left_leg_groups | right_leg_groups:" not in pelvis
 
 
 def test_ci_publishes_the_generated_review_pack_into_the_repository() -> None:
@@ -503,7 +653,7 @@ def test_foundry_head_profile_rises_and_stays_inside_the_head_box() -> None:
     profile = head_builder.HEAD_PROFILE
     heights = [row[0] for row in profile]
     assert heights == sorted(heights)
-    assert heights[0] > head_builder.NECK_CUT_Z
+    assert head_builder.NECK_CUT_Z < heights[0] < heights[-1]
     assert heights[-1] < head_builder.CROWN_Z
     widths = [row[1] for row in profile]
     assert max(widths) == widths[7]
@@ -539,11 +689,15 @@ def test_foundry_head_is_wired_before_weighting_and_has_whitelisted_eyes() -> No
     foundry = (BLENDER_SCRIPTS / "foundry" / "__init__.py").read_text(encoding="utf-8")
     head = (BLENDER_SCRIPTS / "foundry" / "head_builder.py").read_text(encoding="utf-8")
     assert "from .head_builder import attach_head" in body
-    assert body.index("attach_head(body, gender)") < body.index(
-        "armature = _create_armature_and_weights(body)"
+    build_body = body[body.index("def build_body("):]
+    assert build_body.index("attach_head(body, gender)") < build_body.index(
+        "_create_armature_and_weights(body)"
     )
     assert "def attach_head(" in head
     assert "bmesh.ops.bisect_plane(" in head
+    assert "bmesh.ops.bridge_loops(" in head
+    assert "HEAD_BRIDGE_FRACTIONS = (1.0 / 3.0, 2.0 / 3.0, 1.0)" in head
+    assert "Neck opening is not one simple closed edge loop" in head
     assert "cartoon_studio_head_rule" in head
     assert "from .head_builder import build_eyes, head_landmarks" in foundry
     assert '"whitelisted_parts": whitelisted_parts' in foundry
@@ -561,3 +715,54 @@ def test_foundry_palm_radius_preserves_manifold_knuckle_branches() -> None:
     for side in ("Left", "Right"):
         assert skeleton_spec.RADII[side + "Palm"]["male"] == (.115, .075)
         assert skeleton_spec.RADII[side + "Palm"]["female"] == (.10, .065)
+
+
+
+
+def test_weight_falloffs_are_continuous_at_region_boundaries() -> None:
+    assert soft_window(-.38, -.20, .70, .18) == 0.0
+    assert soft_window(-.20, -.20, .70, .18) == 1.0
+    assert soft_window(.70, -.20, .70, .18) == 1.0
+    assert soft_window(.88, -.20, .70, .18) == 0.0
+    assert radial_falloff(.12, .12, .32) == 1.0
+    assert radial_falloff(.32, .12, .32) == 0.0
+
+
+def test_weight_graph_smoothing_preserves_each_vertex_group_total() -> None:
+    weights = [{"A": 1.0}, {"B": 1.0}, {"A": .25, "B": .75}]
+    adjacency = [{1, 2}, {0, 2}, {0, 1}]
+    result = smooth_weight_maps(
+        weights, adjacency, ("A", "B"), factor=.5, repeat=4
+    )
+    assert all(abs(sum(row.values()) - 1.0) < 1e-8 for row in result)
+    before = abs(weights[0].get("A", 0.0) - weights[1].get("A", 0.0))
+    after = abs(result[0].get("A", 0.0) - result[1].get("A", 0.0))
+    assert after < before
+
+
+def test_foundry_body_skin_ends_at_neck_and_head_is_built_from_opening() -> None:
+    from foundry import head_builder, skeleton_spec
+
+    placeholder = {"HeadBase", "HeadMid", "Head"}
+    assert not (set(skeleton_spec.BODY_SKIN_NODES) & placeholder)
+    assert ("Chest", "Neck") in skeleton_spec.BODY_SKIN_EDGES
+    assert all(not (set(edge) & placeholder) for edge in skeleton_spec.BODY_SKIN_EDGES)
+    assert head_builder.NECK_CUT_Z < head_builder.HEAD_PROFILE[0][0]
+    assert head_builder.HEAD_BRIDGE_FRACTIONS == (1.0 / 3.0, 2.0 / 3.0, 1.0)
+
+
+def test_foundry_body_skin_graph_remains_a_connected_tree() -> None:
+    nodes = set(skeleton_spec.BODY_SKIN_NODES)
+    adjacency = {node: set() for node in nodes}
+    for left, right in skeleton_spec.BODY_SKIN_EDGES:
+        adjacency[left].add(right)
+        adjacency[right].add(left)
+    seen, stack = set(), [next(iter(nodes))]
+    while stack:
+        current = stack.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        stack.extend(adjacency[current] - seen)
+    assert seen == nodes
+    assert len(skeleton_spec.BODY_SKIN_EDGES) == len(nodes) - 1
