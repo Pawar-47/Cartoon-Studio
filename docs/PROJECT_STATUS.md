@@ -173,3 +173,8 @@ The current code batch addresses the measured post-smoothing Head/Neck,
 wrist/hand, elbow, thigh-midline and knee transition defects. It is not
 verified until CI #730 completes. Batch 1 remains open; no visual acceptance
 has occurred and Batch 2 remains parked.
+
+
+## 2026-11-29 — Latest measured Foundry Batch 1 checkpoint (CI #732)
+
+The existing Blender/Godot verification job generated a real male proof asset and review pack. Body integrity passed: one connected component, zero non-manifold edges, zero wire edges, zero loose vertices, zero zero-area faces, zero zero-weight vertices, four-influence maximum, normalized weights (max error 9.3e-7), zero finger-isolation violations, zero cross-side/upper-body leg violations. Limb centre-line and joint-pivot gates also passed (max .0132828 vs .02; max .11949 vs .25). The pose battery remains red: 21 of 42 poses exceed the 1.8 edge-stretch limit; worst ratio 4.11242. The test job found two outdated source assertions, which are being updated to the current algorithm without changing acceptance thresholds or API/fallback tests. The artifact contains male only; female generation is still missing. Batch 1 remains open; do not start Batch 2 or ask for visual acceptance yet.

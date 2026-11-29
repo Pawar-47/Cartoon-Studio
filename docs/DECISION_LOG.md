@@ -36,3 +36,10 @@ The body-first correction brief governs character anatomy, rigging, garments, he
 ## D-010 — Batch-gated Foundry correction implementation (2026-11-29)
 
 Follow the correction brief's six batches in order. Batch 1 includes a user visual review gate; do not start the head/face batch until the owner has seen and accepted the real male and female anatomy. Source-only code and static tests do not constitute completion. The body pose battery and review renders are diagnostics/review evidence, not product features. The correction brief remains additive to the shared Blender generation platform.
+
+
+## D-010 — Preserve deformation thresholds while fixing measured seams (2026-11-29)
+
+**Decision:** Keep the correction brief's body stretch limit (1.8), joint cross-section retention floor (70%), centre-line tolerance (.02) and pivot containment limit (.25 x radius) unchanged. Fix weight diffusion and joint envelopes from Blender's measured worst-edge coordinates and endpoint weight maps; do not hide failures by relaxing thresholds or deleting tests. Reapply head/neck, shoulder-root, palm and pelvis ownership after mirrored-weight averaging because that operation can restore influences that earlier cleanup removed.
+
+**Evidence:** CI #732 passed topology, base weight integrity, centre-line and pivot gates, but failed 21/42 poses with worst edge stretch 4.11242. User visual acceptance remains a separate mandatory gate.

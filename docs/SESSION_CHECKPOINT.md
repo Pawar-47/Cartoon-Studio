@@ -177,3 +177,8 @@ vertex coordinates and weight maps in CI #729:
 
 Do not proceed to Batch 2 or request visual acceptance yet. The male pose gate
 must pass and both male/female review packs must be generated first.
+
+
+## Resume checkpoint — CI #732 measured pose failures (2026-11-29)
+
+Branch: feature/cartoon-character-foundry only. Latest CI #732 produced artifact blender-generated-assets from Blender 4.5.17 / Godot 4.7.2. Integrity passed: 1 island, 0 non-manifold/wire/loose/zero-area, 0 zero weights, max 4 influences, normalized weights, 0 finger isolation, 0 cross-side and upper-body leg violations. Centre-line max .0132828 <= .02; pivot ratio max .11949 <= .25. Pose battery failed 21/42 poses at the unchanged 1.8 stretch limit; worst 4.11242. The failing edge maps identify elbow/wrist, shoulder/head, neck/shoulder, pelvis and knee transitions. The test job failed on two stale assertions: expected global six-pass smoothing and expected an obsolete ownership comment/order. Update those assertions to the current measured algorithm without weakening any acceptance check. Artifact contains male only; female output remains required. Do not proceed to Batch 2 or request visual acceptance until both genders and all technical gates pass. Keep main untouched.

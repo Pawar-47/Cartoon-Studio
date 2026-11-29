@@ -337,3 +337,10 @@ These additions do not close Batch 1 until a real Blender-to-Godot run produces 
 | CHAR-V3-011 | 38 pose renders and six-panel contact sheet for male/female anatomy review | `asset_factory.py` | Implemented in source; render artifact pending |
 
 | CHAR-V3-012 | Measure elbow/wrist/knee cross-section retention during every body pose; minimum 70% of rest radius | `foundry/diagnostics.py:_joint_cross_section_radius`, `run_pose_battery` | Implemented in source; Blender execution pending |
+
+
+### 2026-11-29 — Foundry Batch 1 measured status update
+
+- Body connectivity and base weight integrity have real Blender evidence from CI #732: 1 island; 0 non-manifold, wire, loose or zero-area geometry; 0 zero-weight vertices; <=4 influences; normalized weights; 0 finger-isolation violations; 0 cross-side and upper-body leg violations.
+- Centre-line and joint-pivot gates pass (max centre-line offset 0.0132828 <= 0.02; max pivot ratio 0.11949 <= 0.25).
+- Pose acceptance remains FAIL: 21/42 poses exceed 1.8 edge stretch; worst 4.11242. Female review output is still absent from this artifact. All Batch 1 requirements remain open until a successful male/female Blender-to-Godot run and owner visual acceptance.

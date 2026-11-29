@@ -117,3 +117,11 @@ Use the exact failing vertex/weight evidence from CI #729. If the male pose gate
 passes, continue the same run through female generation and Blender-to-Godot
 verification. Ask the owner for visual inspection only after both packs exist
 and all technical gates pass. Do not expand Batch 2 before approval.
+
+
+## 2026-11-29 — Exact continuation after CI #732
+
+1. Fix the measured arm-raise/head-shoulder, elbow, wrist, neck-turn, hip-flex and knee-flex deformation seams using the failing-edge coordinates and endpoint weight maps. Keep the 1.8 stretch and 70% cross-section thresholds unchanged.
+2. Correct only the two stale source assertions reported by the test job; preserve API/fallback behavior tests.
+3. Generate both male and female proof bodies and review packs in the existing Blender/Godot job; do not accept a male-only artifact as Batch 1 evidence.
+4. Require all integrity and pose gates plus successful Godot import before presenting the actual anatomy pack to the owner. The owner alone decides visual acceptance. Batch 2 remains blocked.

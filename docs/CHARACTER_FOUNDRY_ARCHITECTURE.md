@@ -54,3 +54,8 @@ judges the real asset from those files; the Actions artifact keeps the `.blend`,
 `.glb` and the 38 individual pose renders. `scripts/publish_review_pack.py` is
 the only writer. Requirement-by-requirement status against the correction brief
 lives in `docs/CHARACTER_FOUNDRY_BRIEF_STATUS.md`.
+
+
+## 2026-11-29 — Batch 1 measured deformation status
+
+The first real Blender 4.5.17 / Godot 4.7.2 review artifact is available from Actions run #732 (artifact blender-generated-assets). Its body integrity report records 1 connected component, 0 non-manifold edges, 0 wire edges, 0 loose vertices, 0 zero-area faces, 0 zero-weight vertices, maximum 4 influences, normalization error below 1e-6, 0 finger-isolation violations, 0 cross-side leg violations and 0 upper-body leg violations. The measured limb centre-lines pass the 0.02 limit and joint-pivot ratios pass the 0.25 limit. The 42-pose battery still fails: 21 poses exceed the unchanged 1.8 edge-stretch limit, with a worst ratio of 4.11242. The run's test job also exposed two stale source assertions; these are being corrected to test the current algorithm, not to weaken its acceptance criteria. The artifact contains one male proof character only; female generation is still required before the Batch 1 user gate. No visual acceptance is claimed.
