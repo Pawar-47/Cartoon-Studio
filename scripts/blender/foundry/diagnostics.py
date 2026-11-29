@@ -373,7 +373,10 @@ def _limb_centerline_metrics(body, armature, coordinates):
             basis_x = axis.cross(reference).normalized()
             basis_y = axis.cross(basis_x).normalized()
             samples_by_sector = {}
-            tolerance = max(.05, min(.08, segment.length * .12))
+            tolerance = (
+                .08 if bone_name.endswith("UpperLeg")
+                else max(.05, min(.08, segment.length * .12))
+            )
             radial_limit = expected_radius * (
                 2.0 if bone_name.endswith("UpperLeg") else 1.55
             )
@@ -585,6 +588,12 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
             and pivot_containment_passed
         ),
         "passed_limb_centerline_alignment": centerline_passed,
+        "finger_boundary_vertex_count": int(
+            body.get("cartoon_studio_finger_boundary_vertex_count", 0)
+        ),
+        "cross_digit_webbing_vertex_count": int(
+            body.get("cartoon_studio_cross_digit_vertex_count", 0)
+        ),
         "limb_centerline_tolerance": .02,
         "limb_centerline_metrics": centerline_metrics,
         "passed_joint_pivot_containment": pivot_containment_passed,

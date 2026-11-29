@@ -607,14 +607,14 @@ def _create_armature_and_weights(body):
             values.pop("Head", None)
         if head_removed > 1e-8:
             target = (
-                "Neck" if point.z >= 1.90
+                "Neck" if 1.90 <= point.z <= 2.08 and abs(point.x) <= .32
                 else "Chest" if point.z > 1.55 else "Spine"
             )
             values[target] = values.get(target, 0.0) + head_removed
 
         neck_radius = max(spec.RADII["Neck"][gender])
         lateral_neck_factor = (
-            1.0 if 1.90 <= point.z <= 2.08
+            1.0 if 1.90 <= point.z <= 2.08 and abs(point.x) <= .32
             else 1.0 - _smoothstep(
                 (abs(point.x) - neck_radius * .75) / (neck_radius * .80)
             )
@@ -629,7 +629,7 @@ def _create_armature_and_weights(body):
         if neck_removed > 1e-8:
             target = "Chest" if point.z > 1.55 else "Spine"
             values[target] = values.get(target, 0.0) + neck_removed
-        if 1.90 <= point.z <= 2.08:
+        if 1.90 <= point.z <= 2.08 and abs(point.x) <= .32:
             # The neck/head attachment ring follows Neck/Head, not the clavicle
             # or upper arm. Bone-heat leakage here tears during arm raises.
             for side in ("Left", "Right"):
@@ -758,7 +758,10 @@ def _create_armature_and_weights(body):
     # measured pose battery exposed abrupt weight cliffs at shoulder, elbow,
     # wrist, hip, knee and ankle edges; preserve each vertex's local influence
     # total while blending only the anatomically adjacent groups.
-    def smooth_weight_transition(group_names, center, radius, passes=4, blend=.45, z_min=None, z_max=None):
+    def smooth_weight_transition(
+        group_names, center, radius, passes=6, blend=.50,
+        z_min=None, z_max=None, x_limit=None,
+    ):
         group_names = tuple(group_names)
         center = Vector(center)
         for _pass in range(passes):
@@ -769,6 +772,8 @@ def _create_armature_and_weights(body):
                 if z_min is not None and vertex.co.z < z_min:
                     continue
                 if z_max is not None and vertex.co.z > z_max:
+                    continue
+                if x_limit is not None and abs(vertex.co.x) > x_limit:
                     continue
                 adjacent = neighbours[index]
                 if not adjacent:
@@ -805,7 +810,7 @@ def _create_armature_and_weights(body):
     smooth_weight_transition(
         ("Spine", "Chest", "Neck", "Head"),
         spec.JOINTS["Neck"], .42,
-        passes=3, blend=.45, z_min=1.90, z_max=2.10,
+        passes=4, blend=.50, z_min=1.90, z_max=2.10, x_limit=.32,
     )
 
     for side in ("Left", "Right"):
@@ -815,7 +820,7 @@ def _create_armature_and_weights(body):
                 side + "UpperArm", side + "UpperArmTwist",
             ),
             spec.JOINTS[side + "Shoulder"], .42,
-            passes=4, blend=.45, z_max=1.90,
+            passes=6, blend=.50, z_max=1.90,
         )
         smooth_weight_transition(
             (
@@ -823,17 +828,17 @@ def _create_armature_and_weights(body):
                 side + "LowerArm", side + "LowerArmTwist",
             ),
             spec.JOINTS[side + "Elbow"], .25,
-            passes=4, blend=.45,
+            passes=6, blend=.50,
         )
         smooth_weight_transition(
             (side + "LowerArm", side + "LowerArmTwist", side + "Hand"),
             spec.JOINTS[side + "Wrist"], .18,
-            passes=4, blend=.45,
+            passes=6, blend=.50,
         )
         smooth_weight_transition(
             ("Hips", "Spine", side + "UpperLeg", side + "UpperLegTwist"),
             spec.JOINTS[side + "Hip"], .27,
-            passes=4, blend=.45,
+            passes=6, blend=.50,
         )
         smooth_weight_transition(
             (
@@ -841,12 +846,12 @@ def _create_armature_and_weights(body):
                 side + "LowerLeg",
             ),
             spec.JOINTS[side + "Knee"], .22,
-            passes=4, blend=.45,
+            passes=6, blend=.50,
         )
         smooth_weight_transition(
             (side + "LowerLeg", side + "Foot", side + "Toes"),
             spec.JOINTS[side + "Ankle"], .20,
-            passes=3, blend=.45,
+            passes=4, blend=.50,
         )
 
     # Reapply the glTF influence cap and normalization after joint redistribution.
@@ -929,23 +934,27 @@ def _create_armature_and_weights(body):
 
     cross_digit_vertices = set()
     finger_boundary_vertices = set()
-    for index, adjacent in enumerate(neighbours):
-        own_digits = vertex_digits(smoothed[index])
-        if not own_digits:
-            continue
-        for other in adjacent:
-            other_digits = vertex_digits(smoothed[other])
-            if other_digits and other_digits != own_digits:
-                cross_digit_vertices.update((index, other))
-            elif not other_digits:
-                finger_boundary_vertices.add(index)
+    for edge in body.data.edges:
+        left, right = edge.vertices
+        left_digits = vertex_digits(smoothed[left])
+        right_digits = vertex_digits(smoothed[right])
+        if left_digits and right_digits and left_digits != right_digits:
+            cross_digit_vertices.update((left, right))
+        elif left_digits and not right_digits:
+            finger_boundary_vertices.add(left)
+        elif right_digits and not left_digits:
+            finger_boundary_vertices.add(right)
+    body["cartoon_studio_cross_digit_vertex_count"] = len(cross_digit_vertices)
+    body["cartoon_studio_finger_boundary_vertex_count"] = len(finger_boundary_vertices)
 
     def transfer_digit_weights_to_hand(index, fraction):
         values = smoothed[index]
         for side in ("Left", "Right"):
             digit_names = [
-                name for name in digit_bones
-                if name.startswith(side) and values.get(name, 0.0) > 1e-8
+                name for name, weight in values.items()
+                if name.startswith(side)
+                and any(token in name for token in digit_tokens)
+                and weight > 1e-8
             ]
             moved = sum(values[name] * fraction for name in digit_names)
             if moved <= 1e-8:

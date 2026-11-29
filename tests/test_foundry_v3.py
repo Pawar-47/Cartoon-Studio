@@ -296,6 +296,7 @@ def test_pose_battery_uses_world_axis_quaternions_and_local_limb_samples() -> No
     assert "radial < expected_radius * .25" in diagnostics
     assert "radial > radial_limit" in diagnostics
     assert "2.0 if bone_name.endswith(\"UpperLeg\") else 1.55" in diagnostics
+    assert ".08 if bone_name.endswith(\"UpperLeg\")" in diagnostics
     assert "for fraction in (.70, .75, .80)" in diagnostics
     assert "expected_radius = max(spec.RADII[head_key][gender])" in diagnostics
     assert "radius_limit = expected_radius * (" in diagnostics
@@ -411,6 +412,8 @@ def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     assert "z_max=1.90" in body
     assert "z_min=1.90, z_max=2.10" in body
     assert 'values["Neck"] = values.get("Neck", 0.0) + removed' in body
+    assert "x_limit=.32" in body
+    assert "1.90 <= point.z <= 2.08 and abs(point.x) <= .32" in body
 
 
 def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
@@ -420,6 +423,11 @@ def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
     assert "transfer_digit_weights_to_hand(index, 1.0)" in body
     assert "transfer_digit_weights_to_hand(index, .85)" in body
     assert body.index("mirrored_pairs += 1") < body.index("# Finger webbing is shared hand surface")
+    assert "for edge in body.data.edges:" in body
+    assert "cartoon_studio_finger_boundary_vertex_count" in body
+    assert "finger_boundary_vertex_count" in (
+        BLENDER_SCRIPTS / "foundry" / "diagnostics.py"
+    ).read_text(encoding="utf-8")
 
 
 def test_foundry_verifier_rejects_cross_side_leg_and_twist_share_violations() -> None:
