@@ -470,7 +470,6 @@ def test_foundry_joint_pivot_sampling_is_sector_balanced() -> None:
     assert '"rest_joint_pivot_sample_counts":' in source
 
 
-
 def test_foundry_head_builder_is_pure_python_and_deterministic() -> None:
     from foundry import head_builder
 
@@ -554,3 +553,9 @@ def test_review_pack_carries_the_face_renders() -> None:
     for name in ("face-front", "face-three-quarter"):
         assert '"' + name + '"' in factory
         assert name + ".png" in publisher
+
+
+def test_foundry_palm_radius_preserves_manifold_knuckle_branches() -> None:
+    for side in ("Left", "Right"):
+        assert skeleton_spec.RADII[side + "Palm"]["male"] == (.115, .075)
+        assert skeleton_spec.RADII[side + "Palm"]["female"] == (.10, .065)
