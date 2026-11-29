@@ -406,7 +406,7 @@ def test_foundry_joint_masks_use_continuous_falloff() -> None:
     assert "soft_window(elbow_t, -.12, .75, .25)" in body
     assert "soft_window(hip_t, -.18, .32, .12)" in body
     assert "soft_window(knee_t, -.15, .20, .22)" in body
-    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .06)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 2.08) / .12)" in body
     assert "midline_factor = _smoothstep(abs(vertex.co.x) / .04)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
     assert body.index(
@@ -481,7 +481,7 @@ def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     assert "soft_window(elbow_t, -.20, .20, .25)" in body
     assert "shoulder_keep = (" in body
     assert "destination = " in body
-    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .06)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 2.08) / .12)" in body
     assert "head_factor = head_lateral_factor * head_vertical_factor" in body
     assert "head_lateral_factor = 1.0 - _smoothstep" in body
     assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body
@@ -789,3 +789,13 @@ def test_foundry_hand_knuckle_chain_remains_the_brief_required_row() -> None:
         assert f'(f"{side}Knuckle2", f"{side}Knuckle3")' in source
         assert f'(f"{side}Knuckle3", f"{side}Knuckle4")' in source
 
+
+
+def test_foundry_head_base_is_above_neck_opening_and_keeps_original_height() -> None:
+    from foundry import head_builder
+
+    assert head_builder.NECK_CUT_Z == 2.04
+    assert head_builder.CHIN_Z == 2.06
+    assert head_builder.HEAD_PROFILE[0][0] == 2.08
+    assert abs(head_builder.HEAD_HEIGHT - 1.03) < 1e-9
+    assert head_builder.HEAD_PROFILE[-1][0] < head_builder.CROWN_Z
