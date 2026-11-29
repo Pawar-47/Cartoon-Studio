@@ -197,3 +197,8 @@ Commit 34aaa621e0d179e610ef39529ccb76da1644352e restores the narrower elbow/knee
 ## Resume checkpoint — CI #738
 
 Branch: feature/cartoon-character-foundry. CI #738 tested the owner-authored experimental joint pass. Blender/Godot failed 21/42 poses, worst 4.66705; centre-line and pivot gates passed. Failures concentrated at shoulder/chest, forearm, neck, hip and knee transitions. Pure-Python suite had one stale head-envelope assertion. Next correction restores narrow limb envelopes, localizes Shoulder to its bone segment, starts Head at z=1.98, tightens Neck to its canonical radius and restricts Hips transfer to the crotch band. Keep main untouched; female output and owner visual acceptance remain pending.
+
+
+## Resume checkpoint — CI #739
+
+Branch: feature/cartoon-character-foundry; main untouched. CI #739 pure-Python tests passed; Blender/Godot failed 21/42 poses while centre-line and pivot gates passed. Critical edges: head base .009819 to .0004079; shoulder-root .04/.52 Shoulder split; crotch .00/.96 Hips split. Next pass fully weights the first head ring to Head, widens the shoulder feather and smooths the crotch Hips transition. Elbow/wrist/knee/neck tilt remain open. Female output and owner visual acceptance are pending.

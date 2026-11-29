@@ -55,3 +55,8 @@ Follow the correction brief's six batches in order. Batch 1 includes a user visu
 ## D-012 — Prefer anatomical joint envelopes over broad diffusion (2026-11-29)
 
 **Decision:** CI #738 shows that expanding all joint smoothing to six passes at .42 is not a valid global fix: hip stretch improved, but forearm, neck and shoulder failures worsened. Restore narrow segment-specific masks, keep the wrist handoff improvement, and constrain Shoulder/Head/Neck/Hips influences to their anatomical regions. Do not alter the 1.8 pose threshold or other acceptance gates.
+
+
+## D-013 — Smooth measured head, shoulder and crotch seams (2026-11-29)
+
+**Decision:** The CI #739 endpoint maps show that a partial Head weight on the first head ring collapses a short head-base edge, and narrow Shoulder/Hips masks create abrupt adjacent-vertex splits. Give the first head ring full Head influence, widen only the shoulder-root feather, and soften the pelvis transition across both dimensions. Preserve the 1.8 pose limit and all other acceptance gates.

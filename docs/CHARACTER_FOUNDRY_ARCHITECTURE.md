@@ -69,3 +69,8 @@ The pure-Python test job now passes after correcting stale source assertions; no
 ## 2026-11-29 — CI #738 follow-up
 
 The owner-authored experimental joint-envelope commit was tested unchanged in CI #738. Blender/Godot remained red: 21/42 poses failed, worst stretch 4.66705; centre-line and pivot gates passed. The wider shoulder/elbow/hip/knee masks and six-pass .42 smoothing moved failures into forearm, hip and neck boundaries. The head start at z=1.90 also left measurable Head influence at the z=1.98 neck-cut loop. The next correction restores narrower measured envelopes, starts Head at z=1.98, localizes Shoulder influence to its shoulder-to-elbow segment, tightens Neck to its canonical radius, and restricts pelvis transfer to the crotch band. No acceptance threshold is changed.
+
+
+## 2026-11-29 — CI #739 measured outcome
+
+CI #739 passed the pure-Python tests but failed the Blender pose battery (21/42 poses; centre-line and pivot gates passed). The endpoint maps show three specific remaining discontinuities: a short head-base edge collapses to 0.0004079 from 0.009819 at the first head ring; the shoulder-root edge at z=1.918-1.98 has a 0.04 vs 0.52 Shoulder-weight split; and the crotch edge at z=.597-.692 has a near-zero vs .96 Hips-weight split. The next pass makes the first head ring fully Head-weighted, broadens the shoulder-root feather, and softens the pelvis transfer across both z and lateral position. Other elbow/wrist/knee/neck-tilt issues remain open.

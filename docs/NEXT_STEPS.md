@@ -141,3 +141,11 @@ and all technical gates pass. Do not expand Batch 2 before approval.
 2. Keep the improved wrist handoff, localize Shoulder influence to its canonical shoulder-to-elbow segment, and constrain Head/Neck to the profile and skeleton envelopes.
 3. Narrow the Hips transfer to the measured crotch seam so it cannot pull lower-thigh vertices into Hips.
 4. Generate both male and female proof bodies/review packs in the same Blender/Godot job; do not request visual acceptance until all technical gates pass.
+
+
+## 2026-11-29 — Next measured actions after CI #739
+
+1. Re-run the 42-pose battery after making the first head profile ring fully Head-weighted.
+2. Feather Shoulder weights across the measured upper-shoulder edge instead of cutting them by a narrow projection window.
+3. Blend Hips influence across the measured crotch edge in both height and lateral distance; avoid a hard band edge.
+4. Continue only from actual failing-edge endpoint weights. Keep the stretch threshold unchanged; male/female proof generation and owner visual acceptance are still required.

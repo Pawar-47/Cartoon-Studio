@@ -188,3 +188,8 @@ The pure-Python test suite now passes. The Blender pose battery remains red at 2
 ## 2026-11-29 — CI #738 deformation status
 
 The latest owner-authored experimental joint pass did not pass Blender pose acceptance: 21/42 failures, worst 4.66705. Centre-line and pivot gates passed. The broad smoothing/masks reduced the previous hip maximum from 5.46705 to 4.66705 but increased arm/forearm and neck failures; this is not an acceptable trade. The next pass restores narrower limb envelopes, confines shoulder influence to the shoulder segment, starts Head at z=1.98 and restricts the pelvis band to z=.66-.76. Female generation remains outstanding; Batch 1 remains open.
+
+
+## 2026-11-29 — CI #739 deformation status
+
+The pure-Python suite passes; Blender pose acceptance remains red at 21/42. The head-base edge collapses by over 24x because the first head ring receives only about 65% Head weight; shoulder-root and crotch seams still have abrupt influence splits. The next pass gives the first head ring full Head influence, widens the shoulder-root feather and blends the Hips transition over a controlled crotch band. Elbow, wrist, knee and neck-tilt failures remain open; no visual gate is passed.

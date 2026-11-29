@@ -361,3 +361,11 @@ These additions do not close Batch 1 until a real Blender-to-Godot run produces 
 - Pure-Python test: one stale assertion expected the prior head vertical envelope; no API/fallback behavior test failed.
 - Revert the broadened six-pass joint masks based on measured edge maps; localize Shoulder to its segment and narrow the pelvis seam band.
 - Male-only artifact remains insufficient; female output and owner visual review remain open.
+
+
+### CI #739 follow-up
+
+- Pure-Python test suite: PASS.
+- Blender/Godot pose battery: FAIL, 21/42; centre-line and pivot gates pass.
+- Measured critical edges: head-base collapse 0.009819 to 0.0004079; shoulder-root weight split .04/.52; crotch Hips split .00/.96.
+- Next pass targets those three exact seams; other elbow, wrist, knee and neck-tilt failures remain open. Female proof output and owner visual acceptance remain pending.

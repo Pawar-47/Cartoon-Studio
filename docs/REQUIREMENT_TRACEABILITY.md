@@ -339,3 +339,8 @@ CI #735 pure-Python tests passed. Blender 4.5.17 / Godot 4.7.2 still failed the 
 ## 2026-11-29 — CI #738 traceability
 
 CI #738 tested commit 8cf4d4e290152972072d49c6b6d3a39ed072df40. Blender 4.5.17 / Godot 4.7.2: centre-line and joint-pivot gates passed; pose battery failed 21/42 with worst edge stretch 4.66705. Failing edge maps: T-pose shoulder/chest 2.47364; arm raise 150 forearm transition 3.65598; neck turn 3.11955; hip flex 4.66705; knee flex 2.51931. Pure-Python suite had one stale source assertion for the head vertical factor. The next commit corrects the code envelope and test expectation without changing the 1.8 stretch threshold.
+
+
+## 2026-11-29 — CI #739 traceability
+
+CI #739, commit a6877c6ad235137e377566670d21d837d8b9011c, passed pure-Python tests. Blender 4.5.17 / Godot 4.7.2 pose battery failed 21/42 (centre-line and pivot gates passed). Key endpoint evidence: head-base edge rest .009819/current .0004079; shoulder-root adjacent weights .04 Shoulder vs .52 Shoulder; crotch seam weights .00048 Hips vs .95868 Hips. The next code change targets those measured transitions and preserves the 1.8 stretch limit.
