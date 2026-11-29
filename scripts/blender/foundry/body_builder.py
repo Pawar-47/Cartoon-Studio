@@ -246,7 +246,7 @@ def _create_armature_and_weights(body):
         neighbours[left].add(right)
         neighbours[right].add(left)
     smoothed = initial_weights
-    for _pass in range(6):
+    for _pass in range(2):
         next_weights = []
         for index, own in enumerate(smoothed):
             adjacent = [smoothed[item] for item in neighbours[index]]
@@ -259,7 +259,7 @@ def _create_armature_and_weights(body):
                     averaged[name] = averaged.get(name, 0.0) + value / len(adjacent)
             names = set(own) | set(averaged)
             next_weights.append({
-                name: .5 * own.get(name, 0.0) + .5 * averaged.get(name, 0.0)
+                name: .82 * own.get(name, 0.0) + .18 * averaged.get(name, 0.0)
                 for name in names
             })
         smoothed = next_weights
@@ -696,52 +696,46 @@ def _create_armature_and_weights(body):
         )
 
     smooth_weight_transition(
-        (
-            "Spine", "Chest", "Neck", "Head",
-            "LeftShoulder", "RightShoulder",
-            "LeftUpperArm", "RightUpperArm",
-            "LeftUpperArmTwist", "RightUpperArmTwist",
-        ),
-        spec.JOINTS["Neck"], .58, passes=6, blend=.5,
+        ("Spine", "Chest", "Neck", "Head"),
+        spec.JOINTS["Neck"], .24, passes=2, blend=.18,
     )
     for side in ("Left", "Right"):
         smooth_weight_transition(
             (
-                "Spine", "Chest", "Neck", side + "Shoulder",
+                "Spine", "Chest", side + "Shoulder",
                 side + "UpperArm", side + "UpperArmTwist",
             ),
-            spec.JOINTS[side + "Shoulder"], .58, passes=6, blend=.5,
+            spec.JOINTS[side + "Shoulder"], .30, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (
                 side + "UpperArm", side + "UpperArmTwist",
                 side + "LowerArm", side + "LowerArmTwist",
             ),
-            spec.JOINTS[side + "Elbow"], .36, passes=6, blend=.5,
+            spec.JOINTS[side + "Elbow"], .22, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (
                 side + "LowerArm", side + "LowerArmTwist", side + "Hand",
-                "Spine", "Chest",
             ),
-            spec.JOINTS[side + "Wrist"], .30, passes=6, blend=.5,
+            spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.16,
         )
         smooth_weight_transition(
             (
                 "Hips", "Spine", side + "UpperLeg", side + "UpperLegTwist",
             ),
-            spec.JOINTS[side + "Hip"], .30, passes=6, blend=.5,
+            spec.JOINTS[side + "Hip"], .20, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (
                 side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg",
             ),
-            spec.JOINTS[side + "Knee"], .25, passes=6, blend=.5,
+            spec.JOINTS[side + "Knee"], .16, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (side + "LowerLeg", side + "Foot", side + "Toes"),
-            spec.JOINTS[side + "Ankle"], .22, passes=6, blend=.5,
+            spec.JOINTS[side + "Ankle"], .14, passes=2, blend=.16,
         )
 
     # Final segment projection after topology smoothing. These masks retain
@@ -1073,11 +1067,6 @@ def _create_armature_and_weights(body):
                     values.pop(name, None)
             values[side + "Hand"] = values.get(side + "Hand", 0.0) + moved
 
-    for index in cross_digit_vertices:
-        transfer_digit_weights_to_hand(index, 1.0)
-    for index in finger_boundary_vertices - cross_digit_vertices:
-        transfer_digit_weights_to_hand(index, .95)
-
     # The webbing band immediately in front of the palm follows the Hand bone.
     # It includes the thumb-to-little-finger web where graph adjacency alone can
     # miss a boundary vertex because both sides already carry digit weights.
@@ -1110,6 +1099,13 @@ def _create_armature_and_weights(body):
             for name in digit_names:
                 values[name] *= retained
             values[hand_name] = current_hand + transfer
+
+    # Apply the adjacency-derived boundary correction last, so palm-band
+    # blending cannot reintroduce the measured fist/webbing discontinuity.
+    for index in cross_digit_vertices:
+        transfer_digit_weights_to_hand(index, 1.0)
+    for index in finger_boundary_vertices - cross_digit_vertices:
+        transfer_digit_weights_to_hand(index, .95)
 
     # Reapply the glTF influence cap and normalization after joint redistribution.
     for index, weights in enumerate(smoothed):
@@ -1174,6 +1170,102 @@ def _create_armature_and_weights(body):
             mirror_group(name): value / total for name, value in ranked
         }
         mirrored_pairs += 1
+
+    # Reassert semantic ownership after mirroring. The mirrored-pair
+    # averaging above can otherwise restore cross-side pelvis weights.
+    left_leg_groups = {
+        "LeftUpperLeg", "LeftUpperLegTwist", "LeftLowerLeg", "LeftFoot", "LeftToes"
+    }
+    right_leg_groups = {
+        "RightUpperLeg", "RightUpperLegTwist", "RightLowerLeg", "RightFoot", "RightToes"
+    }
+    for index, vertex in enumerate(body.data.vertices):
+        point = vertex.co
+        values = smoothed[index]
+
+        # The narrow neck column belongs to the axial torso chain. Shoulder
+        # and upper-arm heat must not rotate the neck's central cross-section.
+        neck_region = (
+            soft_window(point.z, 1.70, 2.12, .20)
+            * radial_falloff(abs(point.x), .025, .20)
+        )
+        removed = 0.0
+        for name in (
+            "LeftShoulder", "RightShoulder",
+            "LeftUpperArm", "RightUpperArm",
+            "LeftUpperArmTwist", "RightUpperArmTwist",
+        ):
+            current = values.get(name, 0.0)
+            kept = current * (1.0 - neck_region)
+            removed += current - kept
+            if kept > 1e-8:
+                values[name] = kept
+            else:
+                values.pop(name, None)
+        if removed > 1e-8:
+            values["Chest"] = values.get("Chest", 0.0) + removed
+
+        # Palm vertices are close to the wrist-to-palm segment. Keep torso
+        # and shoulder groups out of that region; leave digit chains intact.
+        for side in ("Left", "Right"):
+            wrist = Vector(spec.JOINTS[side + "Wrist"])
+            palm = Vector(spec.JOINTS[side + "Palm"])
+            hand_t = _projection_parameter(point, wrist, palm)
+            hand_distance = _segment_distance(point, wrist, palm)
+            hand_region = (
+                soft_window(hand_t, -.12, 1.35, .25)
+                * radial_falloff(hand_distance, .12, .24)
+            )
+            forbidden_hand_groups = (
+                "Spine", "Chest", "Neck", "Head",
+                "LeftShoulder", "RightShoulder",
+                "LeftUpperArm", "RightUpperArm",
+                "LeftUpperArmTwist", "RightUpperArmTwist",
+            )
+            transferred = 0.0
+            for name in forbidden_hand_groups:
+                current = values.get(name, 0.0)
+                kept = current * (1.0 - hand_region)
+                transferred += current - kept
+                if kept > 1e-8:
+                    values[name] = kept
+                else:
+                    values.pop(name, None)
+            if transferred > 1e-8:
+                hand_name = side + "Hand"
+                values[hand_name] = values.get(hand_name, 0.0) + transferred
+
+        # The crotch/pelvis midline must stay with Hips, not either thigh.
+        pelvis_midline = (
+            soft_window(point.z, .78, 1.05, .20)
+            * radial_falloff(abs(point.x), .0, .13)
+        )
+        transferred = 0.0
+        for name in left_leg_groups | right_leg_groups:
+            current = values.get(name, 0.0)
+            kept = current * (1.0 - pelvis_midline)
+            transferred += current - kept
+            if kept > 1e-8:
+                values[name] = kept
+            else:
+                values.pop(name, None)
+        if transferred > 1e-8:
+            values["Hips"] = values.get("Hips", 0.0) + transferred
+
+        # Enforce left/right leg ownership only after the mirror pass.
+        if point.x < -1e-5:
+            forbidden = right_leg_groups
+        elif point.x > 1e-5:
+            forbidden = left_leg_groups
+        else:
+            forbidden = left_leg_groups | right_leg_groups
+        transferred = sum(values.pop(name, 0.0) for name in forbidden)
+        if transferred > 1e-8:
+            values["Hips"] = values.get("Hips", 0.0) + transferred
+
+        ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)[:4]
+        total = sum(value for _name, value in ranked) or 1.0
+        smoothed[index] = {name: value / total for name, value in ranked}
 
     # Paired vertices were already averaged, limited to four influences and
     # normalized above. Re-truncating here can break mirrored tie ordering.

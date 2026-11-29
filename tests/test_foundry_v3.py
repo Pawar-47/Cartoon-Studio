@@ -408,6 +408,10 @@ def test_foundry_joint_masks_use_continuous_falloff() -> None:
     assert body.index(
         "# Strict leg ownership is a semantic invariant"
     ) < body.index("mirrored_pairs = 0")
+    assert body.index("Reassert semantic ownership after mirroring") > body.index(
+        "mirrored_pairs += 1"
+    )
+    assert "pelvis_midline = (" in body
 
 
 def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
@@ -424,6 +428,10 @@ def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     assert "smooth_weight_maps(" in body
     assert "z_min=" not in body and "z_max=" not in body and "x_limit" not in body
     assert '"LeftShoulder", "RightShoulder"' in body
+    assert 'spec.JOINTS["Neck"], .24, passes=2, blend=.18' in body
+    assert 'spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.16' in body
+    assert 'for _pass in range(2):' in body
+    assert '.82 * own.get(name, 0.0) + .18 * averaged.get(name, 0.0)' in body
 
 
 def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
@@ -445,6 +453,9 @@ def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
     assert "front_factor = 1.0 - _smoothstep(((-point.y) - .22) / .10)" in body
     assert "height_factor = _smoothstep((point.z - .70) / .08)" in body
     assert "max(0.0, .95 - current_hand) * palm_band_factor" in body
+    assert body.index("Apply the adjacency-derived boundary correction last") > body.index(
+        "palm_band_factor = front_factor * height_factor"
+    )
 
 
 
