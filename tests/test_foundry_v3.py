@@ -399,12 +399,12 @@ def test_foundry_foot_weights_are_reassigned_to_foot_and_toes() -> None:
 
 def test_foundry_joint_masks_use_continuous_falloff() -> None:
     body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
-    assert "soft_window(shoulder_t, -.95, .35, .55)" in body
-    assert "radial_falloff(shoulder_distance, .10, .70)" in body
+    assert "soft_window(shoulder_t, -.80, .25, .40)" in body
+    assert "radial_falloff(shoulder_distance, .10, .60)" in body
     assert "soft_window(elbow_t, -.12, .75, .25)" in body
     assert "soft_window(hip_t, -.18, .32, .12)" in body
     assert "soft_window(knee_t, -.15, .20, .22)" in body
-    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .12)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 2.04) / .12)" in body
     assert "midline_factor = _smoothstep(abs(vertex.co.x) / .04)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
     assert body.index(
@@ -479,7 +479,7 @@ def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     assert "soft_window(elbow_t, -.20, .20, .25)" in body
     assert "shoulder_keep = (" in body
     assert "destination = " in body
-    assert "head_vertical_factor = _smoothstep((point.z - 1.98) / .12)" in body
+    assert "head_vertical_factor = _smoothstep((point.z - 2.04) / .12)" in body
     assert "head_factor = head_lateral_factor * head_vertical_factor" in body
     assert "head_lateral_factor = 1.0 - _smoothstep" in body
     assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body
@@ -575,8 +575,8 @@ def test_foundry_leg_weights_leave_the_pelvis_midline_to_the_hips() -> None:
     )]
     assert "pelvis_upper_leg_groups = {" in source
     assert "for name in pelvis_upper_leg_groups:" in pelvis
-    assert "soft_window(point.z, .78, 1.05, .28)" in pelvis
-    assert "radial_falloff(abs(point.x), .0, .32)" in pelvis
+    assert "soft_window(point.z, .78, 1.05, .20)" in pelvis
+    assert "radial_falloff(abs(point.x), .0, .24)" in pelvis
     assert "for name in left_leg_groups | right_leg_groups:" not in pelvis
 
 
@@ -653,7 +653,7 @@ def test_foundry_head_profile_rises_and_stays_inside_the_head_box() -> None:
     profile = head_builder.HEAD_PROFILE
     heights = [row[0] for row in profile]
     assert heights == sorted(heights)
-    assert heights[0] > head_builder.NECK_CUT_Z
+    assert head_builder.CHIN_Z < heights[0] < head_builder.NECK_CUT_Z < heights[-1]
     assert heights[-1] < head_builder.CROWN_Z
     widths = [row[1] for row in profile]
     assert max(widths) == widths[7]
@@ -678,7 +678,7 @@ def test_foundry_grown_features_are_bilateral_and_inside_the_head() -> None:
             for row in centres
         ), (x, _y, _z)
     for centre, _radii, _direction, amplitude in fields:
-        assert head_builder.NECK_CUT_Z < centre[2] < head_builder.CROWN_Z
+        assert head_builder.CHIN_Z < centre[2] < head_builder.CROWN_Z
         assert abs(amplitude) <= .05
 
 
@@ -736,3 +736,11 @@ def test_weight_graph_smoothing_preserves_each_vertex_group_total() -> None:
     before = abs(weights[0].get("A", 0.0) - weights[1].get("A", 0.0))
     after = abs(result[0].get("A", 0.0) - result[1].get("A", 0.0))
     assert after < before
+
+
+def test_foundry_head_bridge_starts_at_the_canonical_neck_joint() -> None:
+    from foundry import head_builder, skeleton_spec
+
+    assert head_builder.NECK_CUT_Z == skeleton_spec.JOINTS["Neck"][2]
+    assert head_builder.HEAD_PROFILE[0][0] < head_builder.NECK_CUT_Z
+    assert head_builder.HEAD_BRIDGE_FRACTIONS == (1.0 / 3.0, 2.0 / 3.0, 1.0)
