@@ -35,3 +35,13 @@ Batch 1: shared skeleton spec, continuous male/female body, v2 armature, surface
 Then proceed in order: Batch 2 head/face topology and grown features; Batch 3 body-derived kameez/shalwar/footwear and drape; Batch 4 Pakistani headwear/hair/facial hair/dupatta; Batch 5 expressions and Urdu visemes; Batch 6 modular export, performance/LOD and traceability closure. Do not skip a visual gate or mark a placeholder complete. Shared Blender services must remain reusable by every non-character asset domain.
 
 No CI workflow files are present after the user's cleanup. Do not recreate them without explicit authorization. The historical CI #630 log is unavailable; its failure cause remains unknown. Run available pure-Python checks first, then use an approved existing Blender/Godot runner when available.
+
+
+## Immediate continuation — correction brief Batch 1
+
+1. Execute male and female Foundry v3 generation in the existing Blender/Godot verification environment when an approved runner is available.
+2. Resolve any Blender Skin topology, weight, pose, GLB export or Godot import failures from actual logs.
+3. Capture actual integrity and pose metrics and the generated review files.
+4. Present the real male/female anatomy pack for owner visual acceptance. Do not start Batch 2 before that gate.
+
+The branch has no GitHub Actions workflow files after the requested storage cleanup. Do not recreate workflows. CI #630 raw logs are unavailable, so its failure cause remains unknown. The new tests and Blender-specific code have not been executed in this session.

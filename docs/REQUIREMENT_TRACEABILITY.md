@@ -312,3 +312,10 @@ The previous 171-row requirement inventory remains available in the repository h
 | Visual quality | Actual male/female review assets inspected by user | User visual acceptance | NOT STARTED |
 
 The branch has no Actions workflow files after the user's cleanup. CI #630 run 46106043505 is no longer retrievable. No cause is inferred and no workflow has been recreated.
+
+
+## Foundry v3 Batch 1 evidence status
+
+The generator now includes a pose battery and weight diagnostics in its manifest details. The factory is configured to render front/side/back/three-quarter turnarounds and hand/foot close-ups for both male and female verification runs. The verifier copies the review directory and pose JSON and fails if the Foundry v3 pose battery is absent or fails its edge-stretch gate.
+
+No numeric integrity, pose, clearance, stretch or budget results are available yet because Blender has not been executed. No review-pack artifact exists until that execution. The user has not visually approved the anatomy. Do not mark Batch 1 complete.

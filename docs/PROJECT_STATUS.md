@@ -70,3 +70,8 @@ These are foundations, not evidence that the complete production studio or episo
 The body-first character path has started on `feature/cartoon-character-foundry`. It is additive to the shared Blender asset platform: world, prop, building, vehicle and vegetation dispatch remains in the same factory. The old primitive character path is explicitly labelled as a prototype fallback, not the default generator.
 
 Implemented in source: a deterministic skeleton/radius table, Skin-modifier graph for one connected body including articulated hands and feet, v2 armature extension while retaining the 19 canonical names, bone-heat weights with deterministic segment-distance fallback and four-influence cleanup, and per-body integrity diagnostics. The verifier now distinguishes the v3 anatomy gate from legacy character checks. Tests were added but have not been run. Blender/Godot runtime verification and user visual review are pending; this is not a production-quality or Phase 2 completion claim.
+
+
+## 2026-11-29 — Foundry v3 Batch 1 instrumentation added
+
+Added source implementation for a body pose battery, normalized-weight/finger-isolation diagnostics, male/female turnaround render outputs, hand/foot close-ups, review index and pose JSON. The existing verifier copies the review directory and rejects missing/failed pose-battery results. Tests were added but not run. The branch has no Actions workflows following the owner's cleanup, so no CI run was triggered. Blender/Godot runtime and visual acceptance remain pending. Batch 1 remains open.

@@ -320,3 +320,14 @@ The previous 171-row requirement inventory remains available in the repository h
 | CHAR-V3-005 | Measured integrity report and v3-aware Blender/Godot verifier | `foundry/diagnostics.py`, `scripts/verify_blender_assets.py` | IMPLEMENTED IN SOURCE; not run |
 
 No item above is VERIFIED. This addendum does not close or replace any Master Brief row. The remaining brief batches (head/face, body-derived garments, headwear/hair, expressions, modular export) remain open. The shared Blender asset-generation scope remains unchanged.
+
+
+## Foundry v3 Batch 1 extension
+
+| ID | Requirement | Implementation | Status |
+|---|---|---|---|
+| CHAR-V3-006 | Body pose battery across major limb/spine/neck/finger movements | `foundry/diagnostics.py:run_pose_battery` | Implemented in source; Blender execution pending |
+| CHAR-V3-007 | Weight normalization, influence limit and finger isolation measurements | `foundry/diagnostics.py:weight_integrity` | Implemented in source; Blender execution pending |
+| CHAR-V3-008 | Male/female turnaround, hand/foot review images and pose JSON | `asset_factory.py`, `verify_blender_assets.py` | Implemented in source; render artifact pending |
+
+These additions do not close Batch 1 until a real Blender-to-Godot run produces valid reports and the owner visually accepts the male and female anatomy. They do not replace any Master Brief requirement.
