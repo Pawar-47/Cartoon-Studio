@@ -111,8 +111,9 @@ def _relax_joint_surface(body, centres, radius, iterations=6, factor=.5):
     """
     import bpy
 
+    group_name = "Foundry v3 | joint fillet"
     targets = [Vector(value) for value in centres]
-    group = body.vertex_groups.new(name="Foundry v3 | joint fillet")
+    group = body.vertex_groups.new(name=group_name)
     relaxed = 0
     for vertex in body.data.vertices:
         distance = min((vertex.co - point).length for point in targets)
@@ -121,21 +122,30 @@ def _relax_joint_surface(body, centres, radius, iterations=6, factor=.5):
         falloff = 1.0 - distance / radius
         group.add([vertex.index], falloff * falloff, "REPLACE")
         relaxed += 1
+
+    def clear_fillet_group():
+        # Applying a modifier rebuilds the object, so the handle taken above can
+        # be stale by the time the group is removed. Look it up by name on the
+        # live object instead of trusting the old reference.
+        for entry in list(body.vertex_groups):
+            if entry.name == group_name:
+                body.vertex_groups.remove(entry)
+
     if not relaxed:
-        body.vertex_groups.remove(group)
+        clear_fillet_group()
         return 0
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
     bpy.context.view_layer.objects.active = body
     modifier = body.modifiers.new("Foundry v3 | joint relaxation", "SMOOTH")
-    modifier.vertex_group = group.name
+    modifier.vertex_group = group_name
     modifier.factor = factor
     modifier.iterations = iterations
     modifier.use_x = True
     modifier.use_y = True
     modifier.use_z = True
     bpy.ops.object.modifier_apply(modifier=modifier.name)
-    body.vertex_groups.remove(group)
+    clear_fillet_group()
     body.data.update()
     return relaxed
 
@@ -174,7 +184,10 @@ def _bridge_wrist_hands(body) -> int:
             return sum((vertex.co for vertex in component), Vector()) / len(component)
 
         def closest_component(point, components):
-            return min(components, key=lambda component: (component_centre(component) - point).length)
+            return min(
+                components,
+                key=lambda component: (component_centre(component) - point).length,
+            )
 
         def boundary_loops_near(point, radius, component):
             remaining = {
@@ -268,7 +281,10 @@ def _bridge_wrist_hands(body) -> int:
             if len(components) <= 1:
                 continue
             body_component = max(components, key=len)
-            hand_candidates = [component for component in components if component is not body_component]
+            hand_candidates = [
+                component for component in components
+                if component is not body_component
+            ]
             if not hand_candidates:
                 raise RuntimeError(f"{side} wrist bridge has no separate hand component")
             hand_component = closest_component(palm, hand_candidates)
@@ -289,7 +305,10 @@ def _bridge_wrist_hands(body) -> int:
                 if palm_caps:
                     bmesh.ops.delete(bm, geom=palm_caps, context="FACES")
                     components = connected_components()
-                    hand_candidates = [component for component in components if component is not max(components, key=len)]
+                    hand_candidates = [
+                        component for component in components
+                        if component is not max(components, key=len)
+                    ]
                     if hand_candidates:
                         hand_component = closest_component(palm, hand_candidates)
                     palm_loop = closest_loop(palm, .22, hand_component)
@@ -321,7 +340,10 @@ def _bridge_wrist_hands(body) -> int:
 
             components = connected_components()
             body_component = max(components, key=len)
-            hand_candidates = [component for component in components if component is not body_component]
+            hand_candidates = [
+                component for component in components
+                if component is not body_component
+            ]
             hand_component = closest_component(palm, hand_candidates)
             arm_loop = closest_loop(wrist, .22, body_component)
             palm_loop = closest_loop(palm, .22, hand_component)
