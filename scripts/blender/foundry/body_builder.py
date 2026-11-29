@@ -99,8 +99,9 @@ def _symmetrize_surface(body, tolerance: float = 1e-4) -> int:
 
 def _bridge_wrist_hands(body) -> int:
     """Bridge Skin-modifier wrist and palm caps into one continuous surface."""
-    import bmesh
     import math
+
+    import bmesh
     from mathutils import Vector
 
     bm = bmesh.new()
@@ -109,12 +110,19 @@ def _bridge_wrist_hands(body) -> int:
         bm.from_mesh(body.data)
         bm.normal_update()
 
-        def nearby_cap_faces(point, axis, radius):
-            return [
-                face for face in bm.faces
-                if (face.calc_center_median() - point).length <= radius
-                and abs(face.normal.dot(axis)) >= 0.55
-            ]
+        def nearby_cap_faces(point, axis, axial_position, axial_tolerance):
+            candidates = []
+            for face in bm.faces:
+                centre = face.calc_center_median()
+                projection = (centre - wrist).dot(axis)
+                radial = (centre - (wrist + axis * projection)).length
+                if (
+                    abs(projection - axial_position) <= axial_tolerance
+                    and radial <= .16
+                    and abs(face.normal.dot(axis)) >= 0.55
+                ):
+                    candidates.append(face)
+            return candidates
 
         def boundary_loops_near(point, radius):
             remaining = {
@@ -160,14 +168,15 @@ def _bridge_wrist_hands(body) -> int:
             wrist = Vector(spec.JOINTS[side + "Wrist"])
             palm = Vector(spec.JOINTS[side + "Palm"])
             axis = (palm - wrist).normalized()
-            arm_caps = nearby_cap_faces(wrist, axis, .14)
-            palm_caps = nearby_cap_faces(palm, axis, .14)
+            arm_caps = nearby_cap_faces(wrist, axis, 0.0, .045)
+            palm_caps = nearby_cap_faces(palm, axis, (palm - wrist).length, .045)
             if not arm_caps or not palm_caps:
                 raise RuntimeError(
                     f"{side} wrist bridge could not identify both Skin caps: "
                     f"arm_caps={len(arm_caps)} palm_caps={len(palm_caps)}"
                 )
-            bmesh.ops.delete(bm, geom=arm_caps + palm_caps, context="FACES")
+            caps_to_remove = list(set(arm_caps) | set(palm_caps))
+            bmesh.ops.delete(bm, geom=caps_to_remove, context="FACES")
             arm_loop = closest_loop(wrist, .18)
             palm_loop = closest_loop(palm, .18)
             if not arm_loop or not palm_loop:

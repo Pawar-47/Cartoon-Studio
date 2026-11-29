@@ -827,3 +827,10 @@ def test_foundry_symmetry_cleanup_removes_wire_edges() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
     assert "wire_edges = [edge for edge in bm.edges if not edge.link_faces]" in source
     assert 'context="EDGES"' in source
+
+
+def test_foundry_wrist_bridge_selects_distinct_axial_caps() -> None:
+    source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "projection = (centre - wrist).dot(axis)" in source
+    assert "caps_to_remove = list(set(arm_caps) | set(palm_caps))" in source
+    assert "palm_caps = nearby_cap_faces(palm, axis, (palm - wrist).length, .045)" in source
