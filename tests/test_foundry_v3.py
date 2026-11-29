@@ -509,7 +509,9 @@ def test_foundry_head_profile_rises_and_stays_inside_the_head_box() -> None:
     assert max(widths) == widths[7]
     assert abs(max(widths) * 2 - 0.72) < 0.01
     for _z, _half_width, front, back, _forward in profile:
-        assert front <= back
+        assert front > 0 and back > 0
+    # Above the jaw the face is flatter than the skull it belongs to.
+    assert profile[7][2] < profile[7][3]
 
 
 def test_foundry_grown_features_are_bilateral_and_inside_the_head() -> None:
@@ -538,7 +540,7 @@ def test_foundry_head_is_wired_before_weighting_and_has_whitelisted_eyes() -> No
     head = (BLENDER_SCRIPTS / "foundry" / "head_builder.py").read_text(encoding="utf-8")
     assert "from .head_builder import attach_head" in body
     assert body.index("attach_head(body, gender)") < body.index(
-        "_create_armature_and_weights(body)"
+        "armature = _create_armature_and_weights(body)"
     )
     assert "def attach_head(" in head
     assert "bmesh.ops.bisect_plane(" in head

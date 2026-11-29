@@ -458,8 +458,15 @@ def _create_armature_and_weights(body):
 
             # Shoulder cap: remove neck/upper-arm leakage above the shoulder
             # pivot, then blend the clavicle into the upper arm along its shaft.
+            # The correction stops below the neck base: the grown head starts at
+            # the neck cut, and catching those vertices tore the neck when the
+            # head turned.
             shoulder_t = _projection_parameter(point, shoulder, elbow)
-            if -0.20 <= shoulder_t <= .70 and _segment_distance(point, shoulder, elbow) <= .30:
+            if (
+                -0.20 <= shoulder_t <= .70
+                and _segment_distance(point, shoulder, elbow) <= .30
+                and point.z < 1.95
+            ):
                 upper_name = side + "UpperArm"
                 shoulder_name = side + "Shoulder"
                 torso_names = ("Neck", "Spine", "Chest", "Hips")
@@ -507,6 +514,29 @@ def _create_armature_and_weights(body):
                     side + "LowerLeg", None,
                     .45 + .10 * _smoothstep((knee_t + .25) / .60),
                 )
+
+    # The joint corrections above rewrite weights inside a hard region test, so
+    # they leave a step at the region boundary. Two light passes over the real
+    # edge graph remove that step; digit vertices are skipped so finger chains
+    # stay isolated.
+    digit_tokens = ("Thumb", "Index", "Middle", "Ring", "Little")
+    for _pass in range(2):
+        blended = [dict(weights) for weights in smoothed]
+        for index, own in enumerate(smoothed):
+            if any(token in name for name in own for token in digit_tokens):
+                continue
+            adjacent = neighbours[index]
+            if not adjacent:
+                continue
+            averaged = {}
+            for neighbour in adjacent:
+                for name, value in smoothed[neighbour].items():
+                    averaged[name] = averaged.get(name, 0.0) + value / len(adjacent)
+            blended[index] = {
+                name: .6 * own.get(name, 0.0) + .4 * averaged.get(name, 0.0)
+                for name in set(own) | set(averaged)
+            }
+        smoothed = blended
 
     # Joint redistribution can hand a thigh group back to the opposite side of
     # the pelvis midline, so the anatomical side rule is enforced once more on

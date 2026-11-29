@@ -36,6 +36,20 @@ def build_character(recipe=None):
         "islands": 2,
         "material_slots": len(eyes.data.materials),
     }]
+    # Garments are body-derived and built last. A garment failure is recorded
+    # and printed; it never hides behind a passing character report.
+    garment_status = {"status": "not_attempted"}
+    garments = []
+    try:
+        from .garments import build_garments
+        garments = build_garments(body, gender, armature)
+        garment_status = {
+            "status": "built",
+            "parts": [garment.name for garment in garments],
+        }
+    except Exception as error:
+        garment_status = {"status": "failed", "error": repr(error)}
+        print("FOUNDRY_GARMENT_FAILURE " + repr(error))
     return {
         "generator_path": "blender_foundry_v3",
         "generator_version": GENERATOR_VERSION,
@@ -43,23 +57,24 @@ def build_character(recipe=None):
         "rig_profile_v2": RIG_PROFILE_ID,
         "rig": armature.name,
         "bone_count": len(armature.data.bones),
-        "mesh_count": 2,
+        "mesh_count": 2 + len(garments),
         "template_id": template_id,
         "gender_design": gender,
         "body_builder": "Blender Skin modifier graph + subdivision",
         "head_builder": "grown from the neck cut loop, features as displacement fields",
         "head_landmarks": head_landmarks(gender),
         "whitelisted_parts": whitelisted_parts,
+        "garment_status": garment_status,
         "weight_source": body.get("cartoon_studio_weight_source", "unknown"),
         "body_integrity": integrity,
         "pose_battery": pose_report,
         "rig_integrity": rig_report,
         "skeleton_spec": skeleton_payload(gender),
-        "status": "batch_2_grown_head_and_face_visual_acceptance_pending",
+        "status": "batch_3_body_derived_garments_visual_acceptance_pending",
         "not_yet_implemented": [
-            "body-derived garments and drape",
             "production hair and headwear",
             "full expression and Urdu viseme system",
             "modular kit review pack",
+            "cloth drape pass",
         ],
     }
