@@ -313,7 +313,7 @@ def _create_armature_and_weights(body):
             default=(1e9, "", "", 0, 0.0),
         )
         distance, side, digit, segment_index, segment_t = nearest
-        if distance > .075:
+        if distance > .045:
             values = {
                 name: value for name, value in smoothed[index].items()
                 if name not in digit_bones
@@ -354,7 +354,7 @@ def _create_armature_and_weights(body):
             }
             progress = (segment_index + segment_t) / 3.0
             smooth_progress = progress * progress * (3.0 - 2.0 * progress)
-            target_hand_share = .12 + .30 * (1.0 - smooth_progress)
+            target_hand_share = .15 + .70 * (1.0 - smooth_progress)
             hand_share = max(values.get(hand_name, 0.0), target_hand_share)
             lower_share = min(values.get(lower_name, 0.0), .08)
             lower_share = min(lower_share, max(0.0, 1.0 - hand_share))
@@ -481,11 +481,11 @@ def _create_armature_and_weights(body):
 
             # Hip socket: keep a broad, stable Hips/UpperLeg blend at the joint.
             hip_t = _projection_parameter(point, hip, knee)
-            if -.30 <= hip_t <= .72 and _segment_distance(point, hip, knee) <= .22:
+            if -.18 <= hip_t <= .32 and _segment_distance(point, hip, knee) <= .22:
                 _redistribute_joint_pair(
                     weights, "Hips", None,
                     side + "UpperLeg", side + "UpperLegTwist",
-                    .15 + .35 * _smoothstep((hip_t + .25) / .50),
+                    .08 + .84 * _smoothstep((hip_t + .10) / .32),
                 )
 
             # Elbow and knee: maintain a broad 45–60% opposing-bone blend
@@ -500,35 +500,107 @@ def _create_armature_and_weights(body):
                 )
 
             knee_t = _projection_parameter(point, knee, ankle)
-            if -.35 <= knee_t <= .35 and _segment_distance(point, knee, ankle) <= .18:
+            if -.15 <= knee_t <= .20 and _segment_distance(point, knee, ankle) <= .18:
                 _redistribute_joint_pair(
                     weights,
                     side + "UpperLeg", side + "UpperLegTwist",
                     side + "LowerLeg", None,
-                    .45 + .10 * _smoothstep((knee_t + .25) / .60),
+                    _smoothstep((knee_t + .08) / .20),
                 )
 
-    # Joint redistribution can hand a thigh group back to the opposite side of
-    # the pelvis midline, so the anatomical side rule is enforced once more on
-    # the final weights rather than only before the redistribution.
+    # Final anatomical envelope pass. Bone heat can paint nearby but unrelated
+    # surfaces (outer chest/neck, pelvis centre column) with limb/head groups.
+    # Re-project those weights onto the actual joint/segment envelopes before
+    # the final four-influence cap; removed influence is transferred, not lost.
+    gender = body.get("cartoon_studio_gender", "male")
     for index, vertex in enumerate(body.data.vertices):
-        if vertex.co.x < -.035:
-            blocked = right_leg_groups
-        elif vertex.co.x > .035:
-            blocked = left_leg_groups
-        else:
-            continue
+        point = vertex.co
         values = smoothed[index]
-        if not any(name in values for name in blocked):
-            continue
-        remaining = {
-            name: value for name, value in values.items() if name not in blocked
-        }
-        total = sum(remaining.values())
-        smoothed[index] = (
-            {name: value / total for name, value in remaining.items()}
-            if total > 1e-8 else {"Hips": 1.0}
+
+        # The grown head starts above the neck cut. Head weights below that cut
+        # are invalid; the lateral shoulder cap is not part of the neck.
+        if point.z < 2.02:
+            head_weight = values.pop("Head", 0.0)
+            if head_weight > 1e-8:
+                values["Neck"] = values.get("Neck", 0.0) + head_weight
+        neck_radius = max(spec.RADII["Neck"][gender])
+        lateral_neck_factor = 1.0 - _smoothstep(
+            (abs(point.x) - neck_radius * 1.25) / (neck_radius * .75)
         )
+        for group_name in ("Neck", "Head"):
+            current = values.get(group_name, 0.0)
+            kept = current * lateral_neck_factor
+            removed = current - kept
+            if kept > 1e-8:
+                values[group_name] = kept
+            else:
+                values.pop(group_name, None)
+            if removed > 1e-8:
+                target = (
+                    ("LeftShoulder" if point.x < 0 else "RightShoulder")
+                    if abs(point.x) > .24 and point.z > 1.55
+                    else "Chest" if point.z > 1.55 else "Spine"
+                )
+                values[target] = values.get(target, 0.0) + removed
+
+        for side in ("Left", "Right"):
+            shoulder = Vector(spec.JOINTS[side + "Shoulder"])
+            elbow = Vector(spec.JOINTS[side + "Elbow"])
+            upper_radius = max(
+                *spec.RADII[side + "Shoulder"][gender],
+                *spec.RADII[side + "UpperArm"][gender],
+                *spec.RADII[side + "Elbow"][gender],
+            )
+            if _segment_distance(point, shoulder, elbow) > upper_radius * 1.6:
+                removed = 0.0
+                for group_name in (side + "UpperArm", side + "UpperArmTwist"):
+                    removed += values.pop(group_name, 0.0)
+                if removed > 1e-8:
+                    target = "Chest" if point.z >= 1.55 else "Spine"
+                    values[target] = values.get(target, 0.0) + removed
+
+            # Keep the pelvis-to-thigh and thigh-to-shin transitions centred on
+            # their real joints. Bone-heat tails outside these envelopes are
+            # redistributed to the anatomically adjacent segment.
+            hip = Vector(spec.JOINTS[side + "Hip"])
+            knee = Vector(spec.JOINTS[side + "Knee"])
+            ankle = Vector(spec.JOINTS[side + "Ankle"])
+            hip_t = _projection_parameter(point, hip, knee)
+            if _segment_distance(point, hip, knee) <= .24:
+                _redistribute_joint_pair(
+                    values, "Hips", None,
+                    side + "UpperLeg", side + "UpperLegTwist",
+                    _smoothstep((hip_t + .10) / .25),
+                )
+            knee_t = _projection_parameter(point, knee, ankle)
+            if _segment_distance(point, knee, ankle) <= .22:
+                _redistribute_joint_pair(
+                    values, side + "UpperLeg", side + "UpperLegTwist",
+                    side + "LowerLeg", None,
+                    _smoothstep((knee_t + .08) / .20),
+                )
+
+            # The centre column belongs to the pelvis, never to both thighs.
+            side_coordinate = -point.x if side == "Left" else point.x
+            side_factor = _smoothstep((side_coordinate - .025) / .07)
+            transferred = 0.0
+            for group_name in (
+                side + "UpperLeg", side + "UpperLegTwist",
+                side + "LowerLeg", side + "Foot", side + "Toes",
+            ):
+                current = values.get(group_name, 0.0)
+                kept = current * side_factor
+                transferred += current - kept
+                if kept > 1e-8:
+                    values[group_name] = kept
+                else:
+                    values.pop(group_name, None)
+            if transferred > 1e-8:
+                values["Hips"] = values.get("Hips", 0.0) + transferred
+
+        if not values:
+            values = {"Hips": 1.0}
+        smoothed[index] = values
 
     # Reapply the glTF influence cap and normalization after joint redistribution.
     for index, weights in enumerate(smoothed):
