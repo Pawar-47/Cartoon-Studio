@@ -44,6 +44,22 @@ def _create_skin_graph(gender: str):
     subdiv.render_levels = 1
     bpy.ops.object.modifier_apply(modifier=skin.name)
     bpy.ops.object.modifier_apply(modifier=subdiv.name)
+
+    # Blender's Skin modifier can leave isolated graph-control vertices at
+    # multi-branch junctions. They are not part of the generated surface.
+    import bmesh
+
+    cleanup_mesh = bmesh.new()
+    try:
+        cleanup_mesh.from_mesh(body.data)
+        isolated = [vertex for vertex in cleanup_mesh.verts if not vertex.link_edges]
+        if isolated:
+            bmesh.ops.delete(cleanup_mesh, geom=isolated, context="VERTS")
+            cleanup_mesh.to_mesh(body.data)
+            body.data.update()
+    finally:
+        cleanup_mesh.free()
+
     for polygon in body.data.polygons:
         polygon.use_smooth = True
     return body
@@ -186,15 +202,28 @@ def _create_armature_and_weights(body):
             default=(1e9, "", ""),
         )
         distance, side, digit = nearest
+        digit_bones = {
+            name for _side, _digit, name, _start, _end in finger_segments
+        }
         if distance > .075:
-            continue
-        allowed = {
-            name for item_side, item_digit, name, _start, _end in finger_segments
-            if item_side == side and item_digit == digit
-        } | {side + "Hand", side + "LowerArm"}
-        values = {name: value for name, value in smoothed[index].items() if name in allowed}
+            values = {
+                name: value
+                for name, value in smoothed[index].items()
+                if name not in digit_bones
+            }
+        else:
+            allowed = {
+                name for item_side, item_digit, name, _start, _end in finger_segments
+                if item_side == side and item_digit == digit
+            } | {side + "Hand", side + "LowerArm"}
+            values = {
+                name: value
+                for name, value in smoothed[index].items()
+                if name in allowed
+            }
         if not values:
-            values = {side + "Hand": 1.0}
+            fallback = side + "Hand" if side else "Hips"
+            values = {fallback: 1.0}
         ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)[:4]
         total = sum(value for _name, value in ranked) or 1.0
         smoothed[index] = {name: value / total for name, value in ranked}
