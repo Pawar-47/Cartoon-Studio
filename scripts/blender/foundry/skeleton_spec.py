@@ -6,8 +6,6 @@ the single source used by both the generated skin graph and armature.
 """
 from __future__ import annotations
 
-from copy import deepcopy
-
 GENERATOR_VERSION = "3.0.0"
 RIG_PROFILE_ID = "cartoon-studio.humanoid.v2"
 
@@ -118,22 +116,43 @@ BONES = [
 for side in ("Left", "Right"):
     for finger in range(1, 5):
         previous = "LeftHand" if side == "Left" else "RightHand"
-        chain = (f"{side}Finger{finger}Intermediate", f"{side}Finger{finger}Distal", f"{side}Finger{finger}Tip")
+        chain = (
+            f"{side}Finger{finger}Intermediate",
+            f"{side}Finger{finger}Distal",
+            f"{side}Finger{finger}Tip",
+        )
         start = f"{side}Knuckle{finger}"
         for segment, endpoint in enumerate(chain):
-            name = f"{side}{('Index','Middle','Ring','Little')[finger-1]}{('Proximal','Intermediate','Distal')[segment]}"
+            digit_name = ("Index", "Middle", "Ring", "Little")[finger - 1]
+            segment_name = ("Proximal", "Intermediate", "Distal")[segment]
+            name = f"{side}{digit_name}{segment_name}"
             BONES.append((name, start, endpoint, previous, True))
             previous, start = name, endpoint
     previous = f"{side}Hand"
     start = f"{side}ThumbBase"
-    for segment, endpoint in enumerate((f"{side}ThumbIntermediate", f"{side}ThumbDistal", f"{side}ThumbTip")):
-        name = f"{side}Thumb{('Proximal','Intermediate','Distal')[segment]}"
+    thumb_chain = (
+        f"{side}ThumbIntermediate",
+        f"{side}ThumbDistal",
+        f"{side}ThumbTip",
+    )
+    for segment, endpoint in enumerate(thumb_chain):
+        segment_name = ("Proximal", "Intermediate", "Distal")[segment]
+        name = f"{side}Thumb{segment_name}"
         BONES.append((name, start, endpoint, previous, True))
         previous, start = name, endpoint
     BONES.extend([
-        (f"{side}UpperArmTwist", f"{side}UpperArmTwistHead", f"{side}UpperArmTwistTail", f"{side}UpperArm", True),
-        (f"{side}LowerArmTwist", f"{side}LowerArmTwistHead", f"{side}LowerArmTwistTail", f"{side}LowerArm", True),
-        (f"{side}UpperLegTwist", f"{side}UpperLegTwistHead", f"{side}UpperLegTwistTail", f"{side}UpperLeg", True),
+        (
+            f"{side}UpperArmTwist", f"{side}UpperArmTwistHead",
+            f"{side}UpperArmTwistTail", f"{side}UpperArm", True,
+        ),
+        (
+            f"{side}LowerArmTwist", f"{side}LowerArmTwistHead",
+            f"{side}LowerArmTwistTail", f"{side}LowerArm", True,
+        ),
+        (
+            f"{side}UpperLegTwist", f"{side}UpperLegTwistHead",
+            f"{side}UpperLegTwistTail", f"{side}UpperLeg", True,
+        ),
     ])
 
 # Tree graph for the Blender Skin modifier. The same joint coordinates drive
@@ -172,8 +191,10 @@ def _radius_pair(rx: float, ry: float, female_scale: float = 1.0):
     return {"male": (rx, ry), "female": (rx * female_scale, ry * female_scale)}
 
 RADII = {
-    "HipsStart": _radius_pair(.28, .20), "Hips": {"male": (.30,.22), "female": (.33,.23)},
-    "Spine": {"male": (.30,.20), "female": (.26,.18)}, "Chest": {"male": (.42,.26), "female": (.37,.24)},
+    "HipsStart": _radius_pair(.28, .20),
+    "Hips": {"male": (.30, .22), "female": (.33, .23)},
+    "Spine": {"male": (.30, .20), "female": (.26, .18)},
+    "Chest": {"male": (.42, .26), "female": (.37, .24)},
     "Neck": {"male": (.13,.12), "female": (.105,.10)},
     "HeadBase": {"male": (.19,.20), "female": (.185,.195)},
     "HeadMid": {"male": (.36,.34), "female": (.35,.33)},
@@ -241,12 +262,15 @@ def validate_spec() -> None:
     # Graph must be a single tree: connected and acyclic.
     adjacency = {name: set() for name in SKIN_NODES}
     for left, right in SKIN_EDGES:
-        adjacency[left].add(right); adjacency[right].add(left)
+        adjacency[left].add(right)
+        adjacency[right].add(left)
     seen, stack = set(), [SKIN_NODES[0]]
     while stack:
         node = stack.pop()
-        if node in seen: continue
-        seen.add(node); stack.extend(adjacency[node] - seen)
+        if node in seen:
+            continue
+        seen.add(node)
+        stack.extend(adjacency[node] - seen)
     if seen != set(SKIN_NODES):
         missing = sorted(set(SKIN_NODES) - seen)
         raise ValueError("Skin graph is disconnected: " + ", ".join(missing))
