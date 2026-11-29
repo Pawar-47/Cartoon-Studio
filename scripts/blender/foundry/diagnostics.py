@@ -373,7 +373,7 @@ def _limb_centerline_metrics(body, armature, coordinates):
             basis_x = axis.cross(reference).normalized()
             basis_y = axis.cross(basis_x).normalized()
             samples_by_sector = {}
-            tolerance = max(.025, min(.04, segment.length * .06))
+            tolerance = max(.05, min(.08, segment.length * .12))
             for coordinate in coordinates:
                 delta = coordinate - center
                 axial = delta.dot(axis)

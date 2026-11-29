@@ -294,7 +294,7 @@ def test_pose_battery_uses_world_axis_quaternions_and_local_limb_samples() -> No
     assert 'pose_bone.rotation_mode = "QUATERNION"' in diagnostics
     assert "armature.data.bones[bone_name].matrix_local" in diagnostics
     assert "radial < expected_radius * .25" in diagnostics
-    assert "radial > expected_radius * 2.0" in diagnostics
+    assert "radial > expected_radius * 1.55" in diagnostics
     assert "for fraction in (.70, .75, .80)" in diagnostics
     assert "expected_radius = max(spec.RADII[head_key][gender])" in diagnostics
     assert "radius_limit = expected_radius * (" in diagnostics
@@ -343,7 +343,7 @@ def test_foundry_twist_share_leg_side_and_finger_palm_blending() -> None:
         ROOT / "scripts" / "verify_blender_assets.py"
     ).read_text(encoding="utf-8")
     assert "twist_share = .35 * ramp" in body_builder
-    assert "target_hand_share = .15 + .70 * (1.0 - smooth_progress)" in body_builder
+    assert "target_hand_share = (0.55, 0.12, 0.02)[segment_index]" in body_builder
     assert "right_leg_groups" in body_builder and "left_leg_groups" in body_builder
     assert "spread = (index - 2.5) * 0.012 * -sign" in skeleton
     assert "cross_side_leg_violations" in diagnostics
@@ -378,6 +378,31 @@ def test_joint_pivot_measurement_samples_just_inside_the_joint() -> None:
     assert "pose_bone.matrix.translation" in diagnostics
     assert "bone_length * .08" in diagnostics
     assert "coordinate - sample_center" in diagnostics
+
+
+
+
+
+def test_foundry_foot_weights_are_reassigned_to_foot_and_toes() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "foot_region_factor = _smoothstep" in body
+    assert "toe_share = _smoothstep" in body
+    assert "values[foot_name]" in body
+    assert "values[toe_name]" in body
+
+
+def test_foundry_arm_weights_are_limited_to_their_actual_segments() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "upper_radius * 1.15" in body
+    assert "lower_radius * 1.6" in body
+    assert "elif lower_t < .88" in body
+
+
+def test_foundry_neck_shoulder_weights_are_smoothed_locally() -> None:
+    body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
+    assert "transition_groups =" in body
+    assert "for _pass in range(2)" in body
+    assert "1.90 <= vertex.co.z <= 2.10" in body
 
 
 def test_foundry_verifier_rejects_cross_side_leg_and_twist_share_violations() -> None:
@@ -448,7 +473,7 @@ def test_foundry_leg_influences_fade_out_above_the_hip_cap() -> None:
 
 def test_foundry_joint_pivot_uses_canonical_skeleton_head() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
-    assert "joint_world = armature.matrix_world @ Vector(spec.JOINTS[head_key])" in source
+    assert "joint_world = armature.matrix_world @ pose_bone.matrix.translation" in source
 
 
 def test_foundry_leg_weights_leave_the_pelvis_midline_to_the_hips() -> None:
