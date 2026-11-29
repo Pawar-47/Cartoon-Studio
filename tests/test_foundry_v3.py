@@ -450,11 +450,16 @@ def test_foundry_finger_webbing_and_palm_boundaries_use_hand_weights() -> None:
 
 def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     body = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
-    assert "Joint smoothing can reintroduce small amounts" in body
-    assert "upper_t > 1.0" in body
-    assert "lower_t > 1.15" in body
+    assert "Final segment projection after topology smoothing" in body
+    assert "upper_end_falloff = _smoothstep((upper_t - 1.0) / .15)" in body
+    assert "lower_end_falloff = _smoothstep((lower_t - 1.15) / .15)" in body
+    assert "soft_window(upper_t, 0.0, 1.0, .14)" in body
+    assert "soft_window(lower_t, 0.0, 1.15, .16)" in body
     assert "max(0.0, min(1.0, hip_t + .45))" in body
     assert "max(0.0, min(1.0, (knee_t + .25) / .55))" in body
+    assert body.index("Final segment projection after topology smoothing") < body.index(
+        "mirrored_pairs = 0"
+    )
 
 
 def test_foundry_centerline_samples_use_interior_limb_sections() -> None:
@@ -690,4 +695,4 @@ def test_weight_graph_smoothing_preserves_each_vertex_group_total() -> None:
         weights, adjacency, ("A", "B"), factor=.5, repeat=4
     )
     assert all(abs(sum(row.values()) - 1.0) < 1e-8 for row in result)
-    assert abs(result[0]["A"] - result[1]["A"]) < abs(weights[0]["A"] - weights[1]["A"])
+    assert abs(result[0].get("A", 0.0) - result[1].get("A", 0.0)) < abs(weights[0].get("A", 0.0) - weights[1].get("A", 0.0))

@@ -760,6 +760,152 @@ def _create_armature_and_weights(body):
             spec.JOINTS[side + "Ankle"], .22, passes=4, blend=.5,
         )
 
+    # Final segment projection after topology smoothing. These masks retain
+    # influence only around the actual limb segments and taper continuously
+    # beyond the segment ends, rather than creating another hard boundary.
+    for index, vertex in enumerate(body.data.vertices):
+        point = vertex.co
+        values = smoothed[index]
+
+        def attenuate_groups(group_names, keep, destinations):
+            group_names = tuple(group_names)
+            original = {name: values.get(name, 0.0) for name in group_names}
+            total = sum(original.values())
+            if total <= 1e-8:
+                return
+            keep = max(0.0, min(1.0, keep))
+            removed = total * (1.0 - keep)
+            for name, weight in original.items():
+                retained = weight * keep
+                if retained > 1e-8:
+                    values[name] = retained
+                else:
+                    values.pop(name, None)
+            shares = {name: max(0.0, share) for name, share in destinations.items()}
+            share_total = sum(shares.values())
+            if share_total <= 1e-8:
+                shares = {"Chest": 1.0}
+                share_total = 1.0
+            for name, share in shares.items():
+                if share > 1e-8:
+                    values[name] = values.get(name, 0.0) + removed * share / share_total
+
+        for side in ("Left", "Right"):
+            shoulder = Vector(spec.JOINTS[side + "Shoulder"])
+            elbow = Vector(spec.JOINTS[side + "Elbow"])
+            wrist = Vector(spec.JOINTS[side + "Wrist"])
+            upper_t = _projection_parameter(point, shoulder, elbow)
+            upper_distance = _segment_distance(point, shoulder, elbow)
+            upper_radius = max(
+                *spec.RADII[side + "Shoulder"][gender],
+                *spec.RADII[side + "UpperArm"][gender],
+                *spec.RADII[side + "Elbow"][gender],
+            )
+            lower_t = _projection_parameter(point, elbow, wrist)
+            lower_distance = _segment_distance(point, elbow, wrist)
+            lower_radius = max(
+                *spec.RADII[side + "Elbow"][gender],
+                *spec.RADII[side + "Wrist"][gender],
+            )
+
+            upper_end_falloff = _smoothstep((upper_t - 1.0) / .15)
+            lower_end_falloff = _smoothstep((lower_t - 1.15) / .15)
+            upper_mask = (
+                soft_window(upper_t, 0.0, 1.0, .14)
+                * radial_falloff(upper_distance, upper_radius * .75, upper_radius * 1.55)
+            )
+            lower_mask = (
+                soft_window(lower_t, 0.0, 1.15, .16)
+                * radial_falloff(lower_distance, lower_radius * .75, lower_radius * 1.65)
+            )
+            upper_keep = upper_mask * (1.0 - upper_end_falloff)
+            lower_keep = lower_mask * (1.0 - lower_end_falloff)
+
+            lower_destination = (
+                lower_mask * _smoothstep((lower_t + .05) / .25)
+            )
+            shoulder_destination = (
+                radial_falloff(upper_distance, upper_radius * .75, upper_radius * 1.55)
+                * (1.0 - _smoothstep((upper_t + .05) / .25))
+            )
+            torso_destination = max(
+                0.0, 1.0 - lower_destination - shoulder_destination
+            )
+            attenuate_groups(
+                (side + "UpperArm", side + "UpperArmTwist"),
+                upper_keep,
+                {
+                    side + "LowerArm": lower_destination,
+                    side + "Shoulder": shoulder_destination,
+                    "Chest": torso_destination * _smoothstep((point.z - 1.45) / .35),
+                    "Spine": torso_destination * (
+                        1.0 - _smoothstep((point.z - 1.45) / .35)
+                    ),
+                },
+            )
+
+            upper_destination = (
+                upper_mask * (1.0 - _smoothstep((lower_t + .05) / .25))
+            )
+            hand_destination = lower_end_falloff
+            lower_torso_destination = max(
+                0.0, 1.0 - upper_destination - hand_destination
+            )
+            attenuate_groups(
+                (side + "LowerArm", side + "LowerArmTwist"),
+                lower_keep,
+                {
+                    side + "UpperArm": upper_destination,
+                    side + "Hand": hand_destination,
+                    "Chest": lower_torso_destination
+                    * _smoothstep((point.z - 1.45) / .35),
+                    "Spine": lower_torso_destination
+                    * (1.0 - _smoothstep((point.z - 1.45) / .35)),
+                },
+            )
+
+            hip = Vector(spec.JOINTS[side + "Hip"])
+            knee = Vector(spec.JOINTS[side + "Knee"])
+            ankle = Vector(spec.JOINTS[side + "Ankle"])
+            hip_t = _projection_parameter(point, hip, knee)
+            hip_mask = (
+                soft_window(hip_t, -.18, .32, .12)
+                * radial_falloff(_segment_distance(point, hip, knee), .10, .24)
+            )
+            blend_joint_pair(
+                values, "Hips", None,
+                side + "UpperLeg", side + "UpperLegTwist",
+                max(0.0, min(1.0, hip_t + .45)),
+                hip_mask,
+            )
+            knee_t = _projection_parameter(point, knee, ankle)
+            knee_mask = (
+                soft_window(knee_t, -.15, .20, .12)
+                * radial_falloff(_segment_distance(point, knee, ankle), .08, .20)
+            )
+            blend_joint_pair(
+                values, side + "UpperLeg", side + "UpperLegTwist",
+                side + "LowerLeg", None,
+                max(0.0, min(1.0, (knee_t + .25) / .55)),
+                knee_mask,
+            )
+
+        smoothed[index] = values
+
+    # Strict leg ownership is a semantic invariant. Apply it after smoothing
+    # but before bilateral mirroring so the mirror pass restores exact pairs.
+    for index, vertex in enumerate(body.data.vertices):
+        values = smoothed[index]
+        if vertex.co.x < -1e-5:
+            forbidden = right_leg_groups
+        elif vertex.co.x > 1e-5:
+            forbidden = left_leg_groups
+        else:
+            forbidden = left_leg_groups | right_leg_groups
+        transferred = sum(values.pop(name, 0.0) for name in forbidden)
+        if transferred > 1e-8:
+            values["Hips"] = values.get("Hips", 0.0) + transferred
+
     # Reapply the glTF influence cap and normalization after joint redistribution.
     for index, weights in enumerate(smoothed):
         ranked = sorted(weights.items(), key=lambda item: item[1], reverse=True)[:4]
@@ -823,19 +969,6 @@ def _create_armature_and_weights(body):
             mirror_group(name): value / total for name, value in ranked
         }
         mirrored_pairs += 1
-
-    # Reapply strict side ownership after all topology smoothing and symmetry.
-    for index, vertex in enumerate(body.data.vertices):
-        values = smoothed[index]
-        if vertex.co.x < -.035:
-            forbidden = right_leg_groups
-        elif vertex.co.x > .035:
-            forbidden = left_leg_groups
-        else:
-            forbidden = left_leg_groups | right_leg_groups
-        transferred = sum(values.pop(name, 0.0) for name in forbidden)
-        if transferred > 1e-8:
-            values["Hips"] = values.get("Hips", 0.0) + transferred
 
     # Finger webbing is shared hand surface. The edge diagnostics found
     # adjacent vertices assigned to different digit chains, and abrupt
