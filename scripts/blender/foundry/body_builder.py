@@ -378,7 +378,7 @@ def _create_armature_and_weights(body):
                 name: value for name, value in digit_values.items()
                 if value > 1e-8
             }
-            target_hand_share = (0.55, 0.12, 0.02)[segment_index]
+            target_hand_share = (0.55, 0.12, 0.18)[segment_index]
             hand_share = max(values.get(hand_name, 0.0), target_hand_share)
             lower_share = min(values.get(lower_name, 0.0), .08)
             lower_share = min(lower_share, max(0.0, 1.0 - hand_share))
@@ -680,9 +680,15 @@ def _create_armature_and_weights(body):
             factor=blend, repeat=passes, influence=influence,
         )
 
+    # A measured spine-bend/twist edge crossed from Spine into Hips on only
+    # one side of the centre line; smooth that torso junction on its own band.
+    smooth_weight_transition(
+        ("Hips", "Spine", "Chest"),
+        spec.JOINTS["Spine"], .30, passes=3, blend=.25,
+    )
     smooth_weight_transition(
         ("Spine", "Chest", "Neck", "Head"),
-        spec.JOINTS["Neck"], .24, passes=2, blend=.18,
+        spec.JOINTS["Neck"], .34, passes=4, blend=.28,
     )
     for side in ("Left", "Right"):
         smooth_weight_transition(
@@ -690,33 +696,33 @@ def _create_armature_and_weights(body):
                 "Spine", "Chest", side + "Shoulder",
                 side + "UpperArm", side + "UpperArmTwist",
             ),
-            spec.JOINTS[side + "Shoulder"], .30, passes=2, blend=.18,
+            spec.JOINTS[side + "Shoulder"], .42, passes=4, blend=.30,
         )
         smooth_weight_transition(
             (
                 side + "UpperArm", side + "UpperArmTwist",
                 side + "LowerArm", side + "LowerArmTwist",
             ),
-            spec.JOINTS[side + "Elbow"], .22, passes=2, blend=.18,
+            spec.JOINTS[side + "Elbow"], .28, passes=3, blend=.25,
         )
         smooth_weight_transition(
             (
                 side + "LowerArm", side + "LowerArmTwist", side + "Hand",
             ),
-            spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.18,
+            spec.JOINTS[side + "Wrist"], .24, passes=3, blend=.25,
         )
         smooth_weight_transition(
             (
                 "Hips", "Spine", side + "UpperLeg", side + "UpperLegTwist",
             ),
-            spec.JOINTS[side + "Hip"], .20, passes=2, blend=.18,
+            spec.JOINTS[side + "Hip"], .25, passes=3, blend=.25,
         )
         smooth_weight_transition(
             (
                 side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg",
             ),
-            spec.JOINTS[side + "Knee"], .16, passes=2, blend=.18,
+            spec.JOINTS[side + "Knee"], .22, passes=3, blend=.25,
         )
         smooth_weight_transition(
             (side + "LowerLeg", side + "Foot", side + "Toes"),

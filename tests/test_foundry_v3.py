@@ -348,7 +348,7 @@ def test_foundry_twist_share_leg_side_and_finger_palm_blending() -> None:
         ROOT / "scripts" / "verify_blender_assets.py"
     ).read_text(encoding="utf-8")
     assert "twist_share = .35 * ramp" in body_builder
-    assert "target_hand_share = (0.55, 0.12, 0.02)[segment_index]" in body_builder
+    assert "target_hand_share = (0.55, 0.12, 0.18)[segment_index]" in body_builder
     assert "right_leg_groups" in body_builder and "left_leg_groups" in body_builder
     assert "spread = (index - 2.5) * 0.008 * sign" in skeleton
     assert "cross_side_leg_violations" in diagnostics
@@ -432,8 +432,13 @@ def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     assert "smooth_weight_maps(" in body
     assert "z_min=" not in body and "z_max=" not in body and "x_limit" not in body
     assert '"LeftShoulder", "RightShoulder"' in body
-    assert 'spec.JOINTS["Neck"], .24, passes=2, blend=.18' in body
-    assert 'spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.18' in body
+    assert 'spec.JOINTS["Spine"], .30, passes=3, blend=.25' in body
+    assert 'spec.JOINTS["Neck"], .34, passes=4, blend=.28' in body
+    assert 'spec.JOINTS[side + "Shoulder"], .42, passes=4, blend=.30' in body
+    assert 'spec.JOINTS[side + "Elbow"], .28, passes=3, blend=.25' in body
+    assert 'spec.JOINTS[side + "Wrist"], .24, passes=3, blend=.25' in body
+    assert 'spec.JOINTS[side + "Hip"], .25, passes=3, blend=.25' in body
+    assert 'spec.JOINTS[side + "Knee"], .22, passes=3, blend=.25' in body
     assert 'for _pass in range(2):' in body
     assert '.82 * own.get(name, 0.0) + .18 * averaged.get(name, 0.0)' in body
 
@@ -697,7 +702,10 @@ def test_foundry_head_is_wired_before_weighting_and_has_whitelisted_eyes() -> No
     assert "def attach_head(" in head
     assert "bmesh.ops.bisect_plane(" in head
     assert "bmesh.ops.bridge_loops(" in head
-    assert "HEAD_BRIDGE_FRACTIONS = (1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, 4.0 / 6.0, 5.0 / 6.0, 1.0)" in head
+    assert (
+        "HEAD_BRIDGE_FRACTIONS = (1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, "
+        "4.0 / 6.0, 5.0 / 6.0, 1.0)" in head
+    )
     assert "Neck opening is not one simple closed edge loop" in head
     assert "cartoon_studio_head_rule" in head
     assert "from .head_builder import build_eyes, head_landmarks" in foundry
@@ -749,7 +757,8 @@ def test_foundry_body_skin_ends_at_neck_and_head_is_built_from_opening() -> None
     assert ("Chest", "Neck") in skeleton_spec.BODY_SKIN_EDGES
     assert all(not (set(edge) & placeholder) for edge in skeleton_spec.BODY_SKIN_EDGES)
     assert head_builder.NECK_CUT_Z < head_builder.HEAD_PROFILE[0][0]
-    assert head_builder.HEAD_BRIDGE_FRACTIONS == (1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, 4.0 / 6.0, 5.0 / 6.0, 1.0)
+    expected_bridge = (1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, 4.0 / 6.0, 5.0 / 6.0, 1.0)
+    assert head_builder.HEAD_BRIDGE_FRACTIONS == expected_bridge
 
 
 def test_foundry_body_skin_graph_remains_a_connected_tree() -> None:
