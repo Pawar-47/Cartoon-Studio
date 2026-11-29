@@ -136,3 +136,14 @@ def test_blender_review_pack_renders_pose_cases_and_contact_sheet() -> None:
     assert "review/poses/" in factory
     assert "contact-sheet.png" in factory
     assert "image.pixels.foreach_get(tile_pixels)" in factory
+
+
+def test_foundry_rig_integrity_measures_shared_joint_endpoints_hierarchy_and_symmetry() -> None:
+    diagnostics = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
+    foundry = (BLENDER_SCRIPTS / "foundry" / "__init__.py").read_text(encoding="utf-8")
+    verifier = (ROOT / "scripts" / "verify_blender_assets.py").read_text(encoding="utf-8")
+    assert "def rig_integrity(" in diagnostics
+    assert "joint_endpoint_max_error" in diagnostics
+    assert "rig_symmetry_max_error" in diagnostics
+    assert "rig_report = rig_integrity(armature)" in foundry
+    assert "passed_rig_structure" in verifier

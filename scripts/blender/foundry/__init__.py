@@ -1,7 +1,7 @@
 """Shared Blender character foundry package, version 3."""
 from __future__ import annotations
 
-from .diagnostics import mesh_integrity, run_pose_battery, weight_integrity
+from .diagnostics import mesh_integrity, rig_integrity, run_pose_battery, weight_integrity
 from .skeleton_spec import GENERATOR_VERSION, RIG_PROFILE_ID, skeleton_payload
 
 
@@ -27,6 +27,7 @@ def build_character(recipe=None):
     integrity = mesh_integrity(body)
     integrity.update(weight_integrity(body))
     pose_report = run_pose_battery(body, armature)
+    rig_report = rig_integrity(armature)
     return {
         "generator_path": "blender_foundry_v3",
         "generator_version": GENERATOR_VERSION,
@@ -41,6 +42,7 @@ def build_character(recipe=None):
         "weight_source": body.get("cartoon_studio_weight_source", "unknown"),
         "body_integrity": integrity,
         "pose_battery": pose_report,
+        "rig_integrity": rig_report,
         "skeleton_spec": skeleton_payload(gender),
         "status": "batch_1_pose_battery_generated_visual_acceptance_pending",
         "not_yet_implemented": [

@@ -254,3 +254,59 @@ def weight_integrity(obj):
         "vertices_without_mirror": mirror_unmatched,
         "mirror_weight_max_error": round(mirror_max_error, 8),
     }
+
+
+def rig_integrity(armature, endpoint_tolerance=1e-4, symmetry_tolerance=.02):
+    """Check the generated armature against the same joint table as the body."""
+    from mathutils import Vector
+    from . import skeleton_spec as spec
+    missing = []
+    hierarchy_errors = []
+    endpoint_error = 0.0
+    symmetry_error = 0.0
+    ignored_degenerate = {"LeftEye", "RightEye", "Jaw"}
+    for name, head_key, tail_key, parent_name, _deform in spec.BONES:
+        bone = armature.data.bones.get(name)
+        if bone is None:
+            missing.append(name)
+            continue
+        if (bone.head_local - Vector(spec.JOINTS[head_key])).length > endpoint_error:
+            endpoint_error = (bone.head_local - Vector(spec.JOINTS[head_key])).length
+        if name not in ignored_degenerate:
+            error = (bone.tail_local - Vector(spec.JOINTS[tail_key])).length
+            endpoint_error = max(endpoint_error, error)
+        actual_parent = bone.parent.name if bone.parent else None
+        if actual_parent != parent_name:
+            hierarchy_errors.append({
+                "bone": name, "expected_parent": parent_name,
+                "actual_parent": actual_parent,
+            })
+    for bone in armature.data.bones:
+        if not bone.name.startswith(("Left", "Right")):
+            continue
+        if bone.name.startswith("Left"):
+            counterpart_name = "Right" + bone.name[4:]
+        else:
+            counterpart_name = "Left" + bone.name[5:]
+        counterpart = armature.data.bones.get(counterpart_name)
+        if counterpart is None:
+            continue
+        expected_head = Vector((-bone.head_local.x, bone.head_local.y, bone.head_local.z))
+        expected_tail = Vector((-bone.tail_local.x, bone.tail_local.y, bone.tail_local.z))
+        symmetry_error = max(
+            symmetry_error,
+            (expected_head - counterpart.head_local).length,
+            (expected_tail - counterpart.tail_local).length,
+        )
+    return {
+        "bone_count": len(armature.data.bones),
+        "missing_bones": sorted(missing),
+        "hierarchy_errors": hierarchy_errors,
+        "joint_endpoint_max_error": round(endpoint_error, 8),
+        "rig_symmetry_max_error": round(symmetry_error, 8),
+        "passed_rig_structure": (
+            not missing and not hierarchy_errors
+            and endpoint_error <= endpoint_tolerance
+            and symmetry_error <= symmetry_tolerance
+        ),
+    }

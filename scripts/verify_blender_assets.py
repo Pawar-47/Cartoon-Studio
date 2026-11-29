@@ -87,6 +87,9 @@ def main() -> int:
                             )) or integrity.get("max_weight_sum_error", 1.0) > 1e-4
                             or integrity.get("mirror_weight_max_error", 1.0) > .02):
                         raise RuntimeError("character: Foundry v3 skin or four-influence limit failed")
+                    rig_report = result.manifest.get("details", {}).get("rig_integrity", {})
+                    if not rig_report.get("passed_rig_structure"):
+                        raise RuntimeError("character: Foundry v3 armature endpoint/hierarchy/symmetry failed: " + json.dumps(rig_report))
                     pose_report = result.manifest.get("details", {}).get("pose_battery", {})
                     if not pose_report.get("poses") or not pose_report.get("passed"):
                         raise RuntimeError("character: Foundry v3 pose battery missing or failed")
@@ -196,6 +199,9 @@ def main() -> int:
                     )) or integrity.get("max_weight_sum_error", 1.0) > 1e-4
                     or integrity.get("mirror_weight_max_error", 1.0) > .02):
                 raise RuntimeError("female character: Foundry v3 skin or four-influence limit failed")
+            female_rig_report = female_result.manifest.get("details", {}).get("rig_integrity", {})
+            if not female_rig_report.get("passed_rig_structure"):
+                raise RuntimeError("female character: Foundry v3 armature endpoint/hierarchy/symmetry failed: " + json.dumps(female_rig_report))
             female_pose_report = female_result.manifest.get("details", {}).get("pose_battery", {})
             if not female_pose_report.get("poses") or not female_pose_report.get("passed"):
                 raise RuntimeError("female character: Foundry v3 pose battery missing or failed")
