@@ -53,7 +53,9 @@ def verify_foundry_v3(gltf: dict, inspection: dict, manifest: dict, label: str) 
     details = manifest.get("details", {})
     integrity = details.get("body_integrity", {})
     if not integrity.get("passed_body_connectivity") or integrity.get("island_count") != 1:
-        raise RuntimeError(f"{label}: Foundry v3 body connectivity failed: " + json.dumps(integrity))
+        raise RuntimeError(
+            f"{label}: Foundry v3 body connectivity failed: " + json.dumps(integrity)
+        )
     invalid_counts = (
         "non_manifold_edges", "loose_vertices", "zero_area_faces",
         "zero_weight_vertices", "vertices_over_four_influences",
@@ -61,19 +63,30 @@ def verify_foundry_v3(gltf: dict, inspection: dict, manifest: dict, label: str) 
         "vertices_without_mirror",
     )
     if any(integrity.get(key, 0) for key in invalid_counts):
-        raise RuntimeError(f"{label}: Foundry v3 topology/weight integrity failed: " + json.dumps(integrity))
+        raise RuntimeError(
+            f"{label}: Foundry v3 topology/weight integrity failed: "
+            + json.dumps(integrity)
+        )
     if (integrity.get("max_influences", 99) > 4
             or integrity.get("max_weight_sum_error", 1.0) > 1e-4
             or integrity.get("mirror_weight_max_error", 1.0) > .02
             or integrity.get("mirrored_vertex_pairs", 0) < 1
             or not gltf.get("skins")):
-        raise RuntimeError(f"{label}: Foundry v3 skin, symmetry or influence gate failed: " + json.dumps(integrity))
+        raise RuntimeError(
+            f"{label}: Foundry v3 skin, symmetry or influence gate failed: "
+            + json.dumps(integrity)
+        )
     rig = details.get("rig_integrity", {})
     if not rig.get("passed_rig_structure"):
-        raise RuntimeError(f"{label}: Foundry v3 armature endpoint/hierarchy/symmetry failed: " + json.dumps(rig))
+        raise RuntimeError(
+            f"{label}: Foundry v3 armature endpoint/hierarchy/symmetry failed: "
+            + json.dumps(rig)
+        )
     pose = details.get("pose_battery", {})
     if not pose.get("poses") or not pose.get("passed"):
-        raise RuntimeError(f"{label}: Foundry v3 pose battery missing or failed: " + json.dumps(pose))
+        raise RuntimeError(
+            f"{label}: Foundry v3 pose battery missing or failed: " + json.dumps(pose)
+        )
     if inspection.get("skeleton_count", 0) != 1:
         raise RuntimeError(f"{label}: Godot did not import exactly one Foundry v3 skeleton")
     imported_bones = {
@@ -83,7 +96,10 @@ def verify_foundry_v3(gltf: dict, inspection: dict, manifest: dict, label: str) 
     }
     missing = set(REQUIRED_HUMANOID_BONES) - imported_bones
     if missing:
-        raise RuntimeError(f"{label}: Godot rig is missing canonical bones " + ", ".join(sorted(missing)))
+        raise RuntimeError(
+            f"{label}: Godot rig is missing canonical bones "
+            + ", ".join(sorted(missing))
+        )
     if not any(mesh.get("skin_bound") for mesh in inspection.get("mesh_inventory", [])):
         raise RuntimeError(f"{label}: Godot imported no Foundry v3 skinned mesh")
     return {"integrity": integrity, "rig": rig, "pose_battery": pose}
@@ -242,7 +258,10 @@ def main() -> int:
                 "godot_morph_target_count": godot_inspection.get("morph_target_count", 0),
                 "rig_ready": True,
                 "rig_hierarchy_verified": True,
-                "foundry_v3_pose_count": len(foundry_v3_report["pose_battery"]["poses"]) if foundry_v3_report else 0,
+                "foundry_v3_pose_count": (
+                    len(foundry_v3_report["pose_battery"]["poses"])
+                    if foundry_v3_report else 0
+                ),
                 "review_file_count": len(result.manifest.get("review_files", [])),
             })
         female_recipe = default_character_recipe(
@@ -262,7 +281,10 @@ def main() -> int:
             female_result.glb_path, allowed_root=project, timeout_seconds=180
         )
         if not female_inspection.get("ok"):
-            raise RuntimeError("female character: Godot 4.7.2 could not import the Blender GLB: " + str(female_inspection))
+            raise RuntimeError(
+                "female character: Godot 4.7.2 could not import the Blender GLB: "
+                + str(female_inspection)
+            )
         female_path = female_result.manifest.get("details", {}).get("generator_path")
         female_foundry_v3_report = None
         if female_path == "blender_foundry_v3":
@@ -333,7 +355,10 @@ def main() -> int:
             "godot_morph_target_count": female_inspection.get("morph_target_count", 0),
             "rig_ready": True,
             "rig_hierarchy_verified": True,
-            "foundry_v3_pose_count": len(female_foundry_v3_report["pose_battery"]["poses"]) if female_foundry_v3_report else 0,
+            "foundry_v3_pose_count": (
+                len(female_foundry_v3_report["pose_battery"]["poses"])
+                if female_foundry_v3_report else 0
+            ),
             "review_file_count": len(female_result.manifest.get("review_files", [])),
             "matched_bone_count": female_rig_analysis.get("matched_bone_count", 0),
             "required_bone_count": female_rig_analysis.get("required_bone_count", 0),
