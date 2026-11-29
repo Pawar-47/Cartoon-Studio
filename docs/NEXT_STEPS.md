@@ -67,3 +67,8 @@ The latest run passed body connectivity and weight integrity, including the four
 ## Pose renderer compatibility correction
 
 The latest run exposed a call-site mismatch: the numeric pose battery used the new world-axis quaternion format, but the Blender review renderer still interpreted pose values as XYZ Euler triples. A shared `apply_pose_case` helper now drives both the numeric measurements and the rendered pose images. The next full Blender run will test the shared implementation.
+
+
+## Latest technical findings
+
+The pose sampler now correctly isolates elbow/wrist/knee cross-sections: pivot containment passes all six joints, with maximum offset ratio below 0.07 against the 0.25 limit. Limb centre-line samples still need more robust ring selection; the sampler now ranks local vertices by proximity to the skeleton's expected gender-specific radius. The pose battery adds worst-edge endpoint weights and per-bone coverage diagnostics, and the verifier stages actual Blender review files before failing a technical gate. Preserve-volume armature deformation is enabled. The next run should expose the exact weight/joint responsible for remaining edge-stretch failures.

@@ -307,3 +307,17 @@ def test_review_pack_uses_the_same_world_axis_pose_applier_as_numeric_battery() 
     assert "apply_pose_case(armature, case)" in diagnostics
     assert "apply_pose_case(rig_object, case)" in factory
     assert "rotation_euler = tuple(math.radians(value) for value in degrees)" not in factory
+
+
+
+def test_pose_battery_reports_worst_edge_and_bone_weight_coverage() -> None:
+    diagnostics = (
+        BLENDER_SCRIPTS / "foundry" / "diagnostics.py"
+    ).read_text(encoding="utf-8")
+    verifier = (
+        ROOT / "scripts" / "verify_blender_assets.py"
+    ).read_text(encoding="utf-8")
+    assert '"worst_edge": worst_edge' in diagnostics
+    assert '"bone_weight_coverage"' in diagnostics
+    assert "early_review" in verifier
+    assert "early_female_review" in verifier

@@ -291,17 +291,19 @@ def _limb_centerline_metrics(body, armature, coordinates):
             expected_radius = start_radius * (1.0 - fraction) + end_radius * fraction
             inner_radius = expected_radius * .70
             outer_radius = expected_radius * 1.40
-            tolerance = max(.025, min(.045, segment.length * .04))
-            samples = []
+            tolerance = max(.05, min(.08, segment.length * .12))
+            candidates = []
             for coordinate in coordinates:
                 delta = coordinate - center
                 axial = delta.dot(axis)
                 radial = (delta - axis * axial).length
                 if (
                     abs(axial) <= tolerance
-                    and inner_radius <= radial <= outer_radius
+                    and expected_radius * .25 <= radial <= expected_radius * 2.0
                 ):
-                    samples.append(coordinate)
+                    candidates.append((abs(radial - expected_radius), coordinate))
+            candidates.sort(key=lambda item: item[0])
+            samples = [coordinate for _deviation, coordinate in candidates[:16]]
             counts.append(len(samples))
             if len(samples) < 6:
                 offsets.append(None)
@@ -388,13 +390,30 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
             coordinates, _edges, area, volume = _evaluated_surface(body)
             stretch = []
             min_ratio = 1.0
-            for (a, b), rest_length in zip(rest_edges, rest_lengths):
+            worst_edge = None
+            for edge_index, ((a, b), rest_length) in enumerate(zip(rest_edges, rest_lengths)):
                 if rest_length <= 1e-9:
                     continue
                 current = (coordinates[a] - coordinates[b]).length
                 ratio = current / rest_length
                 min_ratio = min(min_ratio, ratio)
-                stretch.append(max(ratio, 1.0 / max(ratio, 1e-9)))
+                stretch_ratio = max(ratio, 1.0 / max(ratio, 1e-9))
+                stretch.append(stretch_ratio)
+                if worst_edge is None or stretch_ratio > worst_edge["stretch_ratio"]:
+                    def weights_for(vertex_index):
+                        vertex = body.data.vertices[vertex_index]
+                        return {
+                            body.vertex_groups[item.group].name: round(item.weight, 5)
+                            for item in vertex.groups
+                        }
+                    worst_edge = {
+                        "edge_index": edge_index,
+                        "vertices": [a, b],
+                        "rest_length": round(rest_length, 7),
+                        "current_length": round(current, 7),
+                        "stretch_ratio": round(stretch_ratio, 5),
+                        "vertex_weights": [weights_for(a), weights_for(b)],
+                    }
             max_stretch = max(stretch, default=1.0)
             cross_section_ratios = {}
             for bone_name in joint_bones:
@@ -424,6 +443,7 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
                 "name": case["name"],
                 "max_edge_stretch_ratio": round(max_stretch, 5),
                 "min_edge_length_ratio": round(min_ratio, 5),
+                "worst_edge": worst_edge,
                 "surface_area_ratio": round(area / rest_area, 5) if rest_area else None,
                 "volume_ratio": round(volume_ratio, 5) if volume_ratio is not None else None,
                 "passed_edge_stretch": max_stretch <= stretch_limit,
@@ -443,7 +463,7 @@ def run_pose_battery(body, armature, stretch_limit=1.8):
     return {
         "pose_count": len(results),
         "stretch_limit": stretch_limit,
-        "rotation_units": "degrees_in_local_XYZ_euler",
+        "rotation_units": "world_axis_degrees_via_bone_local_quaternions",
         "passed": (
             all(
                 row["passed_edge_stretch"] and row["passed_cross_section_retention"]
@@ -501,6 +521,10 @@ def weight_integrity(obj):
     mirror_tree.balance()
     mirror_unmatched = 0
     mirror_max_error = 0.0
+    bone_coverage = {
+        group.name: {"weighted_vertices": 0, "total_weight": 0.0}
+        for group in obj.vertex_groups
+    }
     mirror_pairs = 0
     for vertex in obj.data.vertices:
         active = {
@@ -574,6 +598,13 @@ def weight_integrity(obj):
             (2.0 * mirror_pairs) / len(obj.data.vertices), 6
         ) if obj.data.vertices else 1.0,
         "mirror_weight_max_error": round(mirror_max_error, 8),
+        "bone_weight_coverage": {
+            name: {
+                "weighted_vertices": value["weighted_vertices"],
+                "total_weight": round(value["total_weight"], 5),
+            }
+            for name, value in bone_coverage.items()
+        },
         "mirror_pair_match_policy": "mutual_nearest_within_0.02",
     }
 

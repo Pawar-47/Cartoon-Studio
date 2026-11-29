@@ -154,6 +154,20 @@ def main() -> int:
                 project_root=project, asset_id=asset_id,
                 asset_kind=kind, name=name, recipe=recipe, timeout_seconds=900
             )
+            target = args.output / kind
+            target.mkdir(parents=True, exist_ok=True)
+            early_sources = [
+                result.source_path, result.glb_path,
+                result.manifest_path, result.preview_path,
+            ]
+            early_recipe = result.glb_path.parent / "recipe-input.json"
+            if early_recipe.is_file():
+                early_sources.append(early_recipe)
+            for source in early_sources:
+                shutil.copy2(source, target / source.name)
+            early_review = result.glb_path.parent / "review"
+            if early_review.is_dir():
+                shutil.copytree(early_review, target / "review", dirs_exist_ok=True)
             gltf = read_glb(result.glb_path)
             if result.manifest.get("culture_profile") != "pakistani_storybook_v1":
                 raise RuntimeError(f"{kind}: Pakistani culture profile was not recorded")
@@ -239,24 +253,10 @@ def main() -> int:
                     ):
                         raise RuntimeError("character: Godot imported no skinned mesh")
     
-            target = args.output / kind
-            target.mkdir(parents=True, exist_ok=True)
-            sources = [
-                result.source_path, result.glb_path,
-                result.manifest_path, result.preview_path,
-            ]
-            recipe_input = result.glb_path.parent / "recipe-input.json"
-            if recipe_input.is_file():
-                sources.append(recipe_input)
             for extra_name in ("integrity.json", "pose-battery.json"):
                 extra_file = result.glb_path.parent / extra_name
                 if extra_file.is_file():
-                    sources.append(extra_file)
-            for source in sources:
-                shutil.copy2(source, target / source.name)
-            review_source = result.glb_path.parent / "review"
-            if review_source.is_dir():
-                shutil.copytree(review_source, target / "review", dirs_exist_ok=True)
+                    shutil.copy2(extra_file, target / extra_name)
             summary.append({
                 "kind": kind, "name": name, "blender_version": result.blender_version,
                 "elapsed_seconds": result.elapsed_seconds, "mesh_count": len(meshes),
@@ -285,6 +285,21 @@ def main() -> int:
             asset_kind="character", name="Pakistani Female Character",
             recipe=female_recipe, timeout_seconds=900,
         )
+        female_target = args.output / "character-female"
+        female_target.mkdir(parents=True, exist_ok=True)
+        early_female_sources = (
+            female_result.source_path, female_result.glb_path,
+            female_result.manifest_path, female_result.preview_path,
+            female_result.glb_path.parent / "recipe-input.json",
+        )
+        for source in early_female_sources:
+            if source.is_file():
+                shutil.copy2(source, female_target / source.name)
+        early_female_review = female_result.glb_path.parent / "review"
+        if early_female_review.is_dir():
+            shutil.copytree(
+                early_female_review, female_target / "review", dirs_exist_ok=True
+            )
         female_gltf = read_glb(female_result.glb_path)
         female_inspection = godot.inspect_glb(
             female_result.glb_path, allowed_root=project, timeout_seconds=180
@@ -342,20 +357,10 @@ def main() -> int:
             if imported_morph_count < expected_morph_count:
                 raise RuntimeError("female character: complete facial morph set failed import")
     
-        female_target = args.output / "character-female"
-        female_target.mkdir(parents=True, exist_ok=True)
-        for source in (
-            female_result.source_path, female_result.glb_path,
-            female_result.manifest_path, female_result.preview_path,
-            female_result.glb_path.parent / "recipe-input.json",
-            female_result.glb_path.parent / "integrity.json",
-            female_result.glb_path.parent / "pose-battery.json",
-        ):
-            if source.is_file():
-                shutil.copy2(source, female_target / source.name)
-        female_review_source = female_result.glb_path.parent / "review"
-        if female_review_source.is_dir():
-            shutil.copytree(female_review_source, female_target / "review", dirs_exist_ok=True)
+        for extra_name in ("integrity.json", "pose-battery.json"):
+            extra_file = female_result.glb_path.parent / extra_name
+            if extra_file.is_file():
+                shutil.copy2(extra_file, female_target / extra_name)
         summary.append({
             "kind": "character-female", "name": "Pakistani Female Character",
             "blender_version": female_result.blender_version,

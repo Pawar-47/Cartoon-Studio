@@ -107,3 +107,8 @@ The latest Blender execution cleared body topology and weight integrity after th
 ## 2026-11-29 — Shared pose applier
 
 The first run with world-axis quaternion pose cases reached the Blender review renderer but failed because the renderer still expected the old Euler tuple format. The numeric pose battery and the Blender review pack now share one `apply_pose_case` function, so the exact same world-axis quaternion transforms are used for measurements and rendered previews. The latest Blender attempt did not yet reach the corrected pose battery; a fresh run is required.
+
+
+## 2026-11-29 — Pose diagnostics and failure artifact staging
+
+The latest run showed joint-pivot containment now passes (all six measured offsets are within 0.07 radius, below the 0.25 limit). Limb centre-line sampling still misses some cross-sections because the selected ring is too sparse; it now selects the vertices nearest the expected gender-specific radius and expands the axial slice tolerance. The pose battery records the worst stretched edge and its two endpoint weight maps, plus per-bone weight coverage, to identify the remaining deformation cause. The verifier now stages real .blend, GLB, preview and review images before strict gates so failed technical runs can be inspected without pretending visual acceptance passed. Armature deformation now enables preserve-volume mode.

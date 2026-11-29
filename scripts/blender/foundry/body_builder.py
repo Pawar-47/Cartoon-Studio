@@ -321,6 +321,7 @@ def _create_armature_and_weights(body):
     if modifier is None:
         modifier = body.modifiers.new("Foundry v3 | shared skeleton skin", "ARMATURE")
         modifier.object = arm
+    modifier.use_deform_preserve_volume = True
     body.parent = arm
     body["cartoon_studio_body_role"] = "single_connected_body_skin"
     body["cartoon_studio_skeleton_profile"] = spec.RIG_PROFILE_ID
