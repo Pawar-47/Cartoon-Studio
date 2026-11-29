@@ -508,7 +508,7 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.02) / max(head_width * .22, .02)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.90) / .20)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .10)
         head_factor = head_lateral_factor * head_vertical_factor
         current_head = values.get("Head", 0.0)
         desired_head = total_weight * head_factor
@@ -541,7 +541,7 @@ def _create_armature_and_weights(body):
         # continuous lateral fade rather than the former x/z seam gate.
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_lateral = 1.0 - _smoothstep(
-            (abs(point.x) - neck_radius * .70) / (neck_radius * 1.35)
+            (abs(point.x) - neck_radius * .85) / max(neck_radius * .45, .02)
         )
         neck_vertical = (
             _smoothstep((point.z - 1.62) / .24)
@@ -573,8 +573,8 @@ def _create_armature_and_weights(body):
             shoulder_t = _projection_parameter(point, shoulder, elbow)
             shoulder_distance = _segment_distance(point, shoulder, elbow)
             shoulder_mask = (
-                soft_window(shoulder_t, -.30, .78, .30)
-                * radial_falloff(shoulder_distance, .14, .50)
+                soft_window(shoulder_t, -.20, .70, .25)
+                * radial_falloff(shoulder_distance, .10, .40)
             )
             upper_name = side + "UpperArm"
             upper_twist = side + "UpperArmTwist"
@@ -585,7 +585,7 @@ def _create_armature_and_weights(body):
             )
             shoulder_total = sum(values.get(name, 0.0) for name in shoulder_names)
             if shoulder_total > 1e-8 and shoulder_mask > 1e-8:
-                upper_share = .20 + .80 * _smoothstep((shoulder_t + .15) / 1.05)
+                upper_share = .20 + .80 * _smoothstep((shoulder_t + .15) / .90)
                 twist_ratio = min(
                     .25,
                     values.get(upper_twist, 0.0)
@@ -611,22 +611,22 @@ def _create_armature_and_weights(body):
             # axial falloff, preserving the original local influence total.
             elbow_t = _projection_parameter(point, elbow, wrist)
             elbow_mask = (
-                soft_window(elbow_t, -.20, .95, .30)
-                * radial_falloff(_segment_distance(point, elbow, wrist), .08, .34)
+                soft_window(elbow_t, -.12, .75, .25)
+                * radial_falloff(_segment_distance(point, elbow, wrist), .06, .28)
             )
             blend_joint_pair(
                 values,
                 side + "UpperArm", side + "UpperArmTwist",
                 side + "LowerArm", side + "LowerArmTwist",
-                .35 + .30 * _smoothstep((elbow_t + .10) / .90),
+                .50 + .10 * _smoothstep((elbow_t + .10) / .80),
                 elbow_mask,
             )
 
             # Hip socket and knee hinge use the same continuous treatment.
             hip_t = _projection_parameter(point, hip, knee)
             hip_mask = (
-                soft_window(hip_t, -.20, 1.00, .22)
-                * radial_falloff(_segment_distance(point, hip, knee), .12, .42)
+                soft_window(hip_t, -.18, .32, .12)
+                * radial_falloff(_segment_distance(point, hip, knee), .10, .35)
             )
             blend_joint_pair(
                 values, "Hips", None,
@@ -636,13 +636,13 @@ def _create_armature_and_weights(body):
             )
             knee_t = _projection_parameter(point, knee, ankle)
             knee_mask = (
-                soft_window(knee_t, -.20, .42, .28)
-                * radial_falloff(_segment_distance(point, knee, ankle), .10, .36)
+                soft_window(knee_t, -.15, .20, .22)
+                * radial_falloff(_segment_distance(point, knee, ankle), .08, .30)
             )
             blend_joint_pair(
                 values, side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg", None,
-                .35 + .30 * _smoothstep((knee_t + .20) / .80),
+                .45 + .15 * _smoothstep((knee_t + .15) / .75),
                 knee_mask,
             )
 
@@ -705,33 +705,33 @@ def _create_armature_and_weights(body):
                 "Spine", "Chest", side + "Shoulder",
                 side + "UpperArm", side + "UpperArmTwist",
             ),
-            spec.JOINTS[side + "Shoulder"], .42, passes=6, blend=.42,
+            spec.JOINTS[side + "Shoulder"], .30, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (
                 side + "UpperArm", side + "UpperArmTwist",
                 side + "LowerArm", side + "LowerArmTwist",
             ),
-            spec.JOINTS[side + "Elbow"], .34, passes=6, blend=.42,
+            spec.JOINTS[side + "Elbow"], .22, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (
                 side + "LowerArm", side + "LowerArmTwist", side + "Hand",
             ),
-            spec.JOINTS[side + "Wrist"], .28, passes=6, blend=.42,
+            spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (
                 "Hips", "Spine", side + "UpperLeg", side + "UpperLegTwist",
             ),
-            spec.JOINTS[side + "Hip"], .36, passes=6, blend=.42,
+            spec.JOINTS[side + "Hip"], .20, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (
                 side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg",
             ),
-            spec.JOINTS[side + "Knee"], .30, passes=6, blend=.42,
+            spec.JOINTS[side + "Knee"], .16, passes=2, blend=.18,
         )
         smooth_weight_transition(
             (side + "LowerLeg", side + "Foot", side + "Toes"),
@@ -753,12 +753,12 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.90) / .20)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .10)
         head_factor = head_lateral_factor * head_vertical_factor
 
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_lateral = 1.0 - _smoothstep(
-            (abs(point.x) - neck_radius * .70) / (neck_radius * 1.35)
+            (abs(point.x) - neck_radius * .85) / max(neck_radius * .45, .02)
         )
         neck_vertical = (
             _smoothstep((point.z - 1.62) / .24)
@@ -963,13 +963,13 @@ def _create_armature_and_weights(body):
             )
             knee_t = _projection_parameter(point, knee, ankle)
             knee_mask = (
-                soft_window(knee_t, -.20, .42, .28)
-                * radial_falloff(_segment_distance(point, knee, ankle), .10, .36)
+                soft_window(knee_t, -.15, .20, .22)
+                * radial_falloff(_segment_distance(point, knee, ankle), .08, .30)
             )
             blend_joint_pair(
                 values, side + "UpperLeg", side + "UpperLegTwist",
                 side + "LowerLeg", None,
-                .35 + .30 * _smoothstep((knee_t + .20) / .80),
+                .45 + .15 * _smoothstep((knee_t + .15) / .75),
                 knee_mask,
             )
 
@@ -1190,11 +1190,11 @@ def _create_armature_and_weights(body):
         head_lateral_factor = 1.0 - _smoothstep(
             (abs(point.x) - head_width * 1.40) / max(head_width * .35, .025)
         )
-        head_vertical_factor = _smoothstep((point.z - 1.90) / .20)
+        head_vertical_factor = _smoothstep((point.z - 1.98) / .10)
         head_factor = head_lateral_factor * head_vertical_factor
         neck_radius = max(spec.RADII["Neck"][gender])
         neck_lateral = 1.0 - _smoothstep(
-            (abs(point.x) - neck_radius * .70) / (neck_radius * 1.35)
+            (abs(point.x) - neck_radius * .85) / max(neck_radius * .45, .02)
         )
         neck_vertical = (
             _smoothstep((point.z - 1.62) / .24)
@@ -1226,24 +1226,28 @@ def _create_armature_and_weights(body):
         if desired_neck > 1e-8:
             values["Neck"] = desired_neck
 
-        # Vertices above the shoulder pivot belong to the upper torso, not the
-        # rotating arm. This addresses the measured 1.98-z arm-raise seam.
+        # Keep the Shoulder bone localized to its canonical joint segment.
+        # Its distal heat belongs to UpperArm; above-pivot influence returns to Chest.
         for side in ("Left", "Right"):
-            shoulder_z = spec.JOINTS[side + "Shoulder"][2]
-            shoulder_top_fade = _smoothstep((point.z - shoulder_z - .01) / .07)
-            removed = 0.0
-            for name in (
-                side + "Shoulder", side + "UpperArm", side + "UpperArmTwist",
-            ):
-                current = values.get(name, 0.0)
-                kept = current * (1.0 - shoulder_top_fade)
-                removed += current - kept
-                if kept > 1e-8:
-                    values[name] = kept
-                else:
-                    values.pop(name, None)
+            shoulder = Vector(spec.JOINTS[side + "Shoulder"])
+            elbow = Vector(spec.JOINTS[side + "Elbow"])
+            shoulder_t = _projection_parameter(point, shoulder, elbow)
+            shoulder_distance = _segment_distance(point, shoulder, elbow)
+            shoulder_keep = (
+                soft_window(shoulder_t, -.20, .20, .25)
+                * radial_falloff(shoulder_distance, .10, .40)
+            )
+            shoulder_name = side + "Shoulder"
+            current = values.get(shoulder_name, 0.0)
+            kept = current * shoulder_keep
+            removed = current - kept
+            if kept > 1e-8:
+                values[shoulder_name] = kept
+            else:
+                values.pop(shoulder_name, None)
             if removed > 1e-8:
-                values["Chest"] = values.get("Chest", 0.0) + removed
+                destination = "Chest" if shoulder_t < 0.0 else side + "UpperArm"
+                values[destination] = values.get(destination, 0.0) + removed
 
         # The narrow neck column belongs to the axial torso chain. Shoulder
         # and upper-arm heat must not rotate the neck's central cross-section.
@@ -1299,7 +1303,7 @@ def _create_armature_and_weights(body):
 
         # The crotch/pelvis midline must stay with Hips, not either thigh.
         pelvis_midline = (
-            soft_window(point.z, .62, .78, .10)
+            soft_window(point.z, .66, .76, .04)
             * radial_falloff(abs(point.x), .08, .15)
         )
         transferred = 0.0

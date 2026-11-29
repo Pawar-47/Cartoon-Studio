@@ -64,3 +64,8 @@ The first real Blender 4.5.17 / Godot 4.7.2 review artifact is available from Ac
 ## 2026-11-29 — CI #735 follow-up
 
 The pure-Python test job now passes after correcting stale source assertions; no API/fallback tests or acceptance thresholds were removed. Blender/Godot still fails the unchanged 1.8 pose gate: 21/42 poses fail, worst 4.11562. The latest endpoint maps show the broad elbow/knee masks and expanded pelvis band made those transitions worse; those particular envelopes are being rolled back. The wrist handoff expansion improved wrist-extension stretch from 2.9798 to 2.22058 and is retained. The measured head/shoulder seam points to head influence below the actual head start at z=2.04 and shoulder influence above the shoulder pivot; the next pass constrains those boundaries from the shared skeleton/profile. Male-only artifact remains insufficient for the user gate.
+
+
+## 2026-11-29 — CI #738 follow-up
+
+The owner-authored experimental joint-envelope commit was tested unchanged in CI #738. Blender/Godot remained red: 21/42 poses failed, worst stretch 4.66705; centre-line and pivot gates passed. The wider shoulder/elbow/hip/knee masks and six-pass .42 smoothing moved failures into forearm, hip and neck boundaries. The head start at z=1.90 also left measurable Head influence at the z=1.98 neck-cut loop. The next correction restores narrower measured envelopes, starts Head at z=1.98, localizes Shoulder influence to its shoulder-to-elbow segment, tightens Neck to its canonical radius, and restricts pelvis transfer to the crotch band. No acceptance threshold is changed.

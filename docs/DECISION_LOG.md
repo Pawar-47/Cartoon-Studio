@@ -50,3 +50,8 @@ Follow the correction brief's six batches in order. Batch 1 includes a user visu
 **Decision:** Do not keep broader elbow/knee masks or the expanded pelvis midline band merely because they look smoother in code. CI #735 measured worse edge stretch (21/42 failures; worst 4.11562), so revert those changes and target the actual seam. Retain the expanded wrist-to-hand handoff because wrist-extension stretch improved from 2.9798 to 2.22058. Constrain Head weights to the actual head profile start and fade shoulder weights above the shared shoulder pivot.
 
 **Acceptance:** Keep the 1.8 stretch, 70% cross-section, .02 centre-line and .25 pivot thresholds unchanged. No visual acceptance is implied.
+
+
+## D-012 — Prefer anatomical joint envelopes over broad diffusion (2026-11-29)
+
+**Decision:** CI #738 shows that expanding all joint smoothing to six passes at .42 is not a valid global fix: hip stretch improved, but forearm, neck and shoulder failures worsened. Restore narrow segment-specific masks, keep the wrist handoff improvement, and constrain Shoulder/Head/Neck/Hips influences to their anatomical regions. Do not alter the 1.8 pose threshold or other acceptance gates.

@@ -183,3 +183,8 @@ The existing Blender/Godot verification job generated a real male proof asset an
 ## 2026-11-29 — CI #735 deformation follow-up
 
 The pure-Python test suite now passes. The Blender pose battery remains red at 21/42 failures and worst stretch 4.11562 (limit 1.8); centre-line and pivot gates pass. The wider elbow/knee masks and expanded pelvis band worsened deformation, so they are being rolled back based on the actual endpoint weight maps. Wrist extension improved from 2.9798 to 2.22058 with the broader wrist-to-hand handoff. The next correction constrains Head weights to the actual lower head profile and fades shoulder weights above the shared shoulder pivot. Female review output is still missing; Batch 1 remains open.
+
+
+## 2026-11-29 — CI #738 deformation status
+
+The latest owner-authored experimental joint pass did not pass Blender pose acceptance: 21/42 failures, worst 4.66705. Centre-line and pivot gates passed. The broad smoothing/masks reduced the previous hip maximum from 5.46705 to 4.66705 but increased arm/forearm and neck failures; this is not an acceptable trade. The next pass restores narrower limb envelopes, confines shoulder influence to the shoulder segment, starts Head at z=1.98 and restricts the pelvis band to z=.66-.76. Female generation remains outstanding; Batch 1 remains open.

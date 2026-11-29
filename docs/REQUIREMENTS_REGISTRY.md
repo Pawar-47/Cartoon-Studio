@@ -353,3 +353,11 @@ These additions do not close Batch 1 until a real Blender-to-Godot run produces 
 - Retained: broader wrist-to-hand handoff (wrist extension improved from 2.9798 to 2.22058).
 - Rolled back: broad elbow/knee blending and the oversized pelvis midline band because the measured run worsened those pose ratios.
 - Head/shoulder boundary and male/female generation remain open. No Batch 1 completion or visual acceptance.
+
+
+### CI #738 follow-up
+
+- Blender/Godot: FAIL, 21/42 poses above 1.8; worst 4.66705. Centre-line and pivot gates pass.
+- Pure-Python test: one stale assertion expected the prior head vertical envelope; no API/fallback behavior test failed.
+- Revert the broadened six-pass joint masks based on measured edge maps; localize Shoulder to its segment and narrow the pelvis seam band.
+- Male-only artifact remains insufficient; female output and owner visual review remain open.

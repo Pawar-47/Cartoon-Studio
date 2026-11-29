@@ -133,3 +133,11 @@ and all technical gates pass. Do not expand Batch 2 before approval.
 2. Roll back the widened elbow/knee masks and broad pelvis band, which worsened measured deformation; keep the improved wrist handoff.
 3. Reassert the Head lower boundary at the profile's z=2.04 start and fade shoulder weights above the canonical shoulder pivot.
 4. Generate male and female proof bodies/review packs in the same existing Blender/Godot job. Batch 1 stays blocked until all technical gates pass and the owner accepts both models visually.
+
+
+## 2026-11-29 — Next exact Batch 1 actions after CI #738
+
+1. Restore the narrow shoulder/elbow/hip/knee masks and 2-pass local smoothing based on the CI #738 endpoint maps.
+2. Keep the improved wrist handoff, localize Shoulder influence to its canonical shoulder-to-elbow segment, and constrain Head/Neck to the profile and skeleton envelopes.
+3. Narrow the Hips transfer to the measured crotch seam so it cannot pull lower-thigh vertices into Hips.
+4. Generate both male and female proof bodies/review packs in the same Blender/Godot job; do not request visual acceptance until all technical gates pass.

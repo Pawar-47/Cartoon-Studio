@@ -334,3 +334,8 @@ CI #732, commit b2924d766a17d195c570671bac586e20b4534475, ran Blender 4.5.17 and
 ## 2026-11-29 — CI #735 follow-up evidence
 
 CI #735 pure-Python tests passed. Blender 4.5.17 / Godot 4.7.2 still failed the 42-pose battery: 21 poses above the unchanged 1.8 limit; worst 4.11562. Centre-line maximum and joint-pivot gates passed. Endpoint maps show the widened elbow and knee masks increased edge stretch; the enlarged pelvis midline band shifted the failure to an outer-thigh edge. Those changes are reverted/narrowed in the next correction. The wrist transition improved extension stretch from 2.9798 to 2.22058 and remains. The artifact still represents one male proof; female generation and owner visual acceptance are open.
+
+
+## 2026-11-29 — CI #738 traceability
+
+CI #738 tested commit 8cf4d4e290152972072d49c6b6d3a39ed072df40. Blender 4.5.17 / Godot 4.7.2: centre-line and joint-pivot gates passed; pose battery failed 21/42 with worst edge stretch 4.66705. Failing edge maps: T-pose shoulder/chest 2.47364; arm raise 150 forearm transition 3.65598; neck turn 3.11955; hip flex 4.66705; knee flex 2.51931. Pure-Python suite had one stale source assertion for the head vertical factor. The next commit corrects the code envelope and test expectation without changing the 1.8 stretch threshold.

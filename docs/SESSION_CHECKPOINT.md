@@ -192,3 +192,8 @@ Branch remains feature/cartoon-character-foundry; main untouched. CI #735 pure-P
 ## Pending verification — measured seam correction
 
 Commit 34aaa621e0d179e610ef39529ccb76da1644352e restores the narrower elbow/knee transitions, constrains the pelvis correction to the measured crotch band, keeps the improved wrist handoff, starts Head influence at the lower head profile and strengthens the shoulder-root fade. The test expectations were updated to those exact rules; no acceptance threshold was changed. Run the existing CI once before any further push.
+
+
+## Resume checkpoint — CI #738
+
+Branch: feature/cartoon-character-foundry. CI #738 tested the owner-authored experimental joint pass. Blender/Godot failed 21/42 poses, worst 4.66705; centre-line and pivot gates passed. Failures concentrated at shoulder/chest, forearm, neck, hip and knee transitions. Pure-Python suite had one stale head-envelope assertion. Next correction restores narrow limb envelopes, localizes Shoulder to its bone segment, starts Head at z=1.98, tightens Neck to its canonical radius and restricts Hips transfer to the crotch band. Keep main untouched; female output and owner visual acceptance remain pending.
