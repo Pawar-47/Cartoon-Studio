@@ -396,7 +396,10 @@ def test_foundry_pose_battery_measures_volume_with_bmesh() -> None:
 
 def test_foundry_joint_pivot_containment_covers_shoulders_hips_and_ankles() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "diagnostics.py").read_text(encoding="utf-8")
-    for bone in ("LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg", "LeftFoot", "RightFoot"):
+    for bone in (
+        "LeftUpperArm", "RightUpperArm", "LeftUpperLeg",
+        "RightUpperLeg", "LeftFoot", "RightFoot",
+    ):
         assert '"' + bone + '"' in source
 
 
