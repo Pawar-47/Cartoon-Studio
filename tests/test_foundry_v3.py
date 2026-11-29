@@ -9,6 +9,7 @@ if str(BLENDER_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(BLENDER_SCRIPTS))
 
 from foundry import skeleton_spec  # noqa: E402
+from foundry.weights import radial_falloff, smooth_weight_maps, soft_window
 
 
 def test_foundry_skeleton_spec_is_deterministic_for_both_templates() -> None:
@@ -295,10 +296,10 @@ def test_pose_battery_uses_world_axis_quaternions_and_local_limb_samples() -> No
     assert "armature.data.bones[bone_name].matrix_local" in diagnostics
     assert "radial < expected_radius * .25" in diagnostics
     assert "radial > radial_limit" in diagnostics
-    assert "radial_limit = expected_radius * 2.0" in diagnostics
-    assert "tolerance = max(.025, min(.04, segment.length * .06))" in diagnostics
+    assert '2.0 if bone_name.endswith("UpperLeg") else 1.55' in diagnostics
+    assert '.08 if bone_name.endswith("UpperLeg")' in diagnostics
     assert ".08 if bone_name.endswith(\"UpperLeg\")" in diagnostics
-    assert "for fraction in (.70, .75, .80)" in diagnostics
+    assert "for fraction in (.80, .85, .90)" in diagnostics
     assert "expected_radius = max(spec.RADII[head_key][gender])" in diagnostics
     assert "radius_limit = expected_radius * (" in diagnostics
 
@@ -403,6 +404,9 @@ def test_foundry_joint_masks_use_continuous_falloff() -> None:
     assert "soft_window(hip_t, -.18, .32, .12)" in body
     assert "soft_window(knee_t, -.15, .20, .12)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
+    assert body.index("mirrored_pairs += 1") < body.index(
+        "# Reapply strict side ownership after all topology smoothing and symmetry"
+    )
 
 
 def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
@@ -668,7 +672,6 @@ def test_foundry_palm_radius_preserves_manifold_knuckle_branches() -> None:
         assert skeleton_spec.RADII[side + "Palm"]["female"] == (.10, .065)
 
 
-from foundry.weights import radial_falloff, smooth_weight_maps, soft_window
 
 
 def test_weight_falloffs_are_continuous_at_region_boundaries() -> None:

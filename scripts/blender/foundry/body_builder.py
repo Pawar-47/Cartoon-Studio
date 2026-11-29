@@ -597,10 +597,15 @@ def _create_armature_and_weights(body):
                 target[upper_name] = shoulder_total * upper_share * (1.0 - twist_ratio)
                 target[upper_twist] = shoulder_total * upper_share * twist_ratio
                 target[shoulder_name] = shoulder_total * (1.0 - upper_share)
-                values.update(blend_weight_maps(
+                blended_shoulder = blend_weight_maps(
                     {name: values.get(name, 0.0) for name in shoulder_names},
                     target, shoulder_mask,
-                ))
+                )
+                for name in shoulder_names:
+                    if name in blended_shoulder:
+                        values[name] = blended_shoulder[name]
+                    else:
+                        values.pop(name, None)
 
             # Elbow and wrist blend the adjacent segments with soft radial and
             # axial falloff, preserving the original local influence total.
@@ -818,6 +823,19 @@ def _create_armature_and_weights(body):
             mirror_group(name): value / total for name, value in ranked
         }
         mirrored_pairs += 1
+
+    # Reapply strict side ownership after all topology smoothing and symmetry.
+    for index, vertex in enumerate(body.data.vertices):
+        values = smoothed[index]
+        if vertex.co.x < -.035:
+            forbidden = right_leg_groups
+        elif vertex.co.x > .035:
+            forbidden = left_leg_groups
+        else:
+            forbidden = left_leg_groups | right_leg_groups
+        transferred = sum(values.pop(name, 0.0) for name in forbidden)
+        if transferred > 1e-8:
+            values["Hips"] = values.get("Hips", 0.0) + transferred
 
     # Finger webbing is shared hand surface. The edge diagnostics found
     # adjacent vertices assigned to different digit chains, and abrupt

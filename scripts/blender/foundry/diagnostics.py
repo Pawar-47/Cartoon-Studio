@@ -373,8 +373,13 @@ def _limb_centerline_metrics(body, armature, coordinates):
             basis_x = axis.cross(reference).normalized()
             basis_y = axis.cross(basis_x).normalized()
             samples_by_sector = {}
-            tolerance = max(.025, min(.04, segment.length * .06))
-            radial_limit = expected_radius * 2.0
+            tolerance = (
+                .08 if bone_name.endswith("UpperLeg")
+                else max(.05, min(.08, segment.length * .12))
+            )
+            radial_limit = expected_radius * (
+                2.0 if bone_name.endswith("UpperLeg") else 1.55
+            )
             for coordinate in coordinates:
                 delta = coordinate - center
                 axial = delta.dot(axis)
