@@ -331,3 +331,7 @@ No item above is VERIFIED. This addendum does not close or replace any Master Br
 | CHAR-V3-008 | Male/female turnaround, hand/foot review images and pose JSON | `asset_factory.py`, `verify_blender_assets.py` | Implemented in source; render artifact pending |
 
 These additions do not close Batch 1 until a real Blender-to-Godot run produces valid reports and the owner visually accepts the male and female anatomy. They do not replace any Master Brief requirement.
+
+| CHAR-V3-009 | Smoothstep fallback, finger-chain isolation, bilateral weight mirroring and measured symmetry | `foundry/body_builder.py`, `foundry/diagnostics.py` | Implemented in source; Blender execution pending |
+| CHAR-V3-010 | Armature joint endpoints, parent hierarchy and bilateral bone symmetry | `foundry/diagnostics.py:rig_integrity` | Implemented in source; Blender execution pending |
+| CHAR-V3-011 | 33 pose renders and six-panel contact sheet for male/female anatomy review | `asset_factory.py` | Implemented in source; render artifact pending |

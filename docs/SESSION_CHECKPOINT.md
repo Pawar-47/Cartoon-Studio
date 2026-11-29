@@ -35,6 +35,9 @@ Not yet tested: pytest, Blender generation, Blender topology/weights, Godot impo
 
 ## Resume checkpoint — 2026-11-29
 
-Feature branch head at this checkpoint: `b0004162335a27a7d8c70cd86e044af81fd2217e`. Batch 1 now includes the body graph/armature/weight path, mesh integrity report, pose-battery measurement source, weight integrity measurements and configured male/female review renders (four turnarounds plus hand/foot close-ups). The verifier copies review directories and pose JSON and checks the pose battery. Test additions exist.
+Feature branch head at this checkpoint: `5d0d919b10c470fef30815cc1c7560b125ebe343`. Batch 1 now includes the body graph/armature/weight path, mesh integrity report, pose-battery measurement source, weight integrity measurements and configured male/female review renders (four turnarounds plus hand/foot close-ups). The verifier copies review directories and pose JSON and checks the pose battery. Test additions exist.
 
 Still unverified: Python test execution, Blender generation, actual mesh manifold/island counts, bone-heat success/fallback, pose measurements, GLB export, Godot 4.7.2 import, review images, target hardware budgets and user visual approval. No workflows were recreated and no CI was run. Continue with Batch 1 runtime validation; Batch 2 is gated on owner review.
+
+
+Latest Batch 1 source additions: smoothstep fallback; finger-chain isolation; bilateral weight mirroring and actual mirrored-weight error; armature endpoint, hierarchy and bilateral symmetry metrics; 33 rendered pose cases; six-panel contact sheet. Tests are source assertions only and remain unexecuted. No Blender or Godot runtime is available in this session, and no Actions workflows have been recreated.

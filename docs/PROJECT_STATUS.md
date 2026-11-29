@@ -75,3 +75,8 @@ Implemented in source: a deterministic skeleton/radius table, Skin-modifier grap
 ## 2026-11-29 — Foundry v3 Batch 1 instrumentation added
 
 Added source implementation for a body pose battery, normalized-weight/finger-isolation diagnostics, male/female turnaround render outputs, hand/foot close-ups, review index and pose JSON. The existing verifier copies the review directory and rejects missing/failed pose-battery results. Tests were added but not run. The branch has no Actions workflows following the owner's cleanup, so no CI run was triggered. Blender/Godot runtime and visual acceptance remain pending. Batch 1 remains open.
+
+
+## 2026-11-29 — Batch 1 rig and review-pack extension
+
+Added finger-chain weight isolation, smoothstep distance fallback, mirrored weight averaging, actual mirrored-weight diagnostics, rig endpoint/hierarchy/symmetry diagnostics, all 33 pose-case renders and a six-panel contact sheet. The verifier now gates these measured rig/weight conditions. These are source changes only; no runtime results or generated images exist yet. Batch 1 remains open.

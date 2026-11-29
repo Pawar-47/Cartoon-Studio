@@ -319,3 +319,6 @@ The branch has no Actions workflow files after the user's cleanup. CI #630 run 4
 The generator now includes a pose battery and weight diagnostics in its manifest details. The factory is configured to render front/side/back/three-quarter turnarounds and hand/foot close-ups for both male and female verification runs. The verifier copies the review directory and pose JSON and fails if the Foundry v3 pose battery is absent or fails its edge-stretch gate.
 
 No numeric integrity, pose, clearance, stretch or budget results are available yet because Blender has not been executed. No review-pack artifact exists until that execution. The user has not visually approved the anatomy. Do not mark Batch 1 complete.
+
+
+The Batch 1 review generator now includes the 33 pose-case renders and six-panel contact sheet. Weight cleanup applies smoothstep fallback, finger-chain isolation and bilateral mirrored-weight averaging; diagnostics measure actual mirrored vertex-group deltas. Armature diagnostics measure joint endpoint error, hierarchy mismatches and left/right bone symmetry. All remain unverified until Blender executes.
