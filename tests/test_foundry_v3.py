@@ -63,7 +63,8 @@ def test_foundry_weight_pipeline_prefers_bone_heat_and_has_deterministic_fallbac
     assert 'bpy.ops.object.parent_set(type="ARMATURE_AUTO")' in source
     assert 'weight_source = "segment_distance_fallback"' in source
     assert "[:4]" in source
-    assert "for _pass in range(6)" in source
+    assert "for _pass in range(2)" in source
+    assert ".82 * own.get(name, 0.0) + .18 * averaged.get(name, 0.0)" in source
 
 
 def test_foundry_face_control_bones_do_not_receive_body_skin_weights() -> None:
@@ -402,11 +403,11 @@ def test_foundry_joint_masks_use_continuous_falloff() -> None:
     assert "radial_falloff(shoulder_distance, .10, .40)" in body
     assert "soft_window(elbow_t, -.12, .75, .25)" in body
     assert "soft_window(hip_t, -.18, .32, .12)" in body
-    assert "soft_window(knee_t, -.15, .20, .22)" in body
+    assert "soft_window(knee_t, -.15, .45, .35)" in body
     assert "midline_factor = _smoothstep(abs(vertex.co.x) / .04)" in body
     assert "x_limit" not in body and "z_min=" not in body and "z_max=" not in body
     assert body.index(
-        "# Strict leg ownership is a semantic invariant"
+        "# Midline fade only affects upper-thigh groups"
     ) < body.index("mirrored_pairs = 0")
     assert body.index("Reassert semantic ownership after mirroring") > body.index(
         "mirrored_pairs += 1"
@@ -428,8 +429,8 @@ def test_foundry_joint_transitions_are_smoothed_on_the_mesh_graph() -> None:
     assert "smooth_weight_maps(" in body
     assert "z_min=" not in body and "z_max=" not in body and "x_limit" not in body
     assert '"LeftShoulder", "RightShoulder"' in body
-    assert 'spec.JOINTS["Neck"], .24, passes=2, blend=.18' in body
-    assert 'spec.JOINTS[side + "Wrist"], .18, passes=2, blend=.16' in body
+    assert 'spec.JOINTS["Neck"], .24, passes=3, blend=.5' in body
+    assert 'spec.JOINTS[side + "Wrist"], .18, passes=3, blend=.5' in body
     assert 'for _pass in range(2):' in body
     assert '.82 * own.get(name, 0.0) + .18 * averaged.get(name, 0.0)' in body
 
@@ -472,10 +473,14 @@ def test_foundry_final_segment_projection_runs_after_joint_smoothing() -> None:
     assert "desired_neck = total_weight * neck_factor * (1.0 - head_factor)" in body
     assert "shoulder_zone = (" in body and "wrist_zone = (" in body
     assert "wrist_hand_factor = (" in body
+    assert "soft_window(lower_t, .80, 1.45, .35)" in body
     assert "elbow_mask = (" in body
+    assert "soft_window(elbow_t, -.25, .28, .32)" in body
+    assert "shoulder_top_fade = _smoothstep" in body
+    assert "head_factor = head_lateral_factor * head_vertical_factor" in body
     assert "head_lateral_factor = 1.0 - _smoothstep" in body
     assert ".20 + .55 * _smoothstep((hip_t + .10) / .80)" in body
-    assert ".45 + .15 * _smoothstep((knee_t + .15) / .75)" in body
+    assert ".45 + .40 * _smoothstep((knee_t + .15) / .55)" in body
     assert body.index("Final segment projection after topology smoothing") < body.index(
         "mirrored_pairs = 0"
     )
@@ -561,7 +566,8 @@ def test_foundry_leg_weights_leave_the_pelvis_midline_to_the_hips() -> None:
     source = (BLENDER_SCRIPTS / "foundry" / "body_builder.py").read_text(encoding="utf-8")
     assert "for group in leg_group_names:" in source
     assert 'groups[name].add([index], weight, "REPLACE")' in source
-    assert "midline = _smoothstep((vertex.co.z - .78) / .20)" in source
+    assert "pelvis_midline = (" in source
+    assert "soft_window(point.z, .62, .92, .22)" in source
 
 
 def test_ci_publishes_the_generated_review_pack_into_the_repository() -> None:
