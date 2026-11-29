@@ -244,7 +244,7 @@ def test_foundry_weights_distribute_twist_bones_and_enforce_finger_chains() -> N
 
 
 
-def test_browser_acceptance_preserves_canonical_rig_without_requiring_exact_bone_count() -> None:
+def test_browser_acceptance_preserves_canonical_rig_with_extended_bone_count() -> None:
     source = (
         ROOT / "scripts" / "character_studio_visual_acceptance.mjs"
     ).read_text(encoding="utf-8")
