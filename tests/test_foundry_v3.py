@@ -282,7 +282,8 @@ def test_foundry_mirror_diagnostics_require_mutual_nearest_vertex_pairs() -> Non
     ).read_text(encoding="utf-8")
     assert "reverse_index != vertex.index" in body_builder
     assert "reverse_index != vertex.index" in diagnostics
-    assert '"mirror_pair_match_policy": "mutual_nearest_within_0.02"' in diagnostics
+    assert '"mirror_pair_match_policy"' in diagnostics
+    assert "mutual_nearest_within_0.02" in diagnostics
 
 
 
@@ -295,7 +296,8 @@ def test_pose_battery_uses_world_axis_quaternions_and_local_limb_samples() -> No
     assert "radial < expected_radius * .25" in diagnostics
     assert "radial > expected_radius * 2.0" in diagnostics
     assert "for fraction in (.70, .75, .80)" in diagnostics
-    assert 'radius_limit = max(spec.RADII[head_key][gender]) * 1.55' in diagnostics
+    assert "expected_radius = max(spec.RADII[head_key][gender])" in diagnostics
+    assert "radius_limit = expected_radius * (" in diagnostics
 
 
 
@@ -341,7 +343,7 @@ def test_foundry_twist_share_leg_side_and_finger_palm_blending() -> None:
         ROOT / "scripts" / "verify_blender_assets.py"
     ).read_text(encoding="utf-8")
     assert "twist_share = .35 * ramp" in body_builder
-    assert "target_hand_share = .55 * (1.0 - smooth_progress)" in body_builder
+    assert "target_hand_share = .12 + .30 * (1.0 - smooth_progress)" in body_builder
     assert "right_leg_groups" in body_builder and "left_leg_groups" in body_builder
     assert "spread = (index - 2.5) * 0.012 * -sign" in skeleton
     assert "cross_side_leg_violations" in diagnostics

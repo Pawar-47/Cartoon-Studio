@@ -508,6 +508,28 @@ def _create_armature_and_weights(body):
                     .45 + .10 * _smoothstep((knee_t + .25) / .60),
                 )
 
+    # Joint redistribution can hand a thigh group back to the opposite side of
+    # the pelvis midline, so the anatomical side rule is enforced once more on
+    # the final weights rather than only before the redistribution.
+    for index, vertex in enumerate(body.data.vertices):
+        if vertex.co.x < -.035:
+            blocked = right_leg_groups
+        elif vertex.co.x > .035:
+            blocked = left_leg_groups
+        else:
+            continue
+        values = smoothed[index]
+        if not any(name in values for name in blocked):
+            continue
+        remaining = {
+            name: value for name, value in values.items() if name not in blocked
+        }
+        total = sum(remaining.values())
+        smoothed[index] = (
+            {name: value / total for name, value in remaining.items()}
+            if total > 1e-8 else {"Hips": 1.0}
+        )
+
     # Reapply the glTF influence cap and normalization after joint redistribution.
     for index, weights in enumerate(smoothed):
         ranked = sorted(weights.items(), key=lambda item: item[1], reverse=True)[:4]

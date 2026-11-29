@@ -1502,14 +1502,14 @@ def main():
     bpy.ops.object.light_add(type="AREA",location=(4,-6,8)); bpy.context.object.data.energy=1100
     bpy.context.object.data.shape="DISK"; bpy.context.object.data.size=6
     if a.asset_kind=="character":
-        camera_location=(3.7,-8.5,3.0); target=(0,0,1.48)
+        camera_location=(2.35,-5.4,2.15); target=(0,0,1.45)
     elif a.asset_kind=="prop":
         camera_location=(3.2,-5.2,2.5); target=(0,0,.72)
     else:
         camera_location=(10.5,-17.5,9.0); target=(0,0,1.45)
     bpy.ops.object.camera_add(location=camera_location)
     camera=bpy.context.object; camera.rotation_euler=(Vector(target)-camera.location).to_track_quat("-Z","Y").to_euler()
-    camera.data.lens=55
+    camera.data.lens=60
     scene.camera=camera; scene.render.engine="BLENDER_EEVEE_NEXT"
     scene.render.resolution_x=1200; scene.render.resolution_y=1200
     scene["cartoon_studio_asset_kind"]=a.asset_kind; scene["cartoon_studio_asset_id"]=a.asset_id
@@ -1539,12 +1539,12 @@ def main():
         original_camera_matrix = camera.matrix_world.copy()
         original_camera_lens = camera.data.lens
         review_views = [
-            ("turnaround-front", (0.0, -8.0, 2.85), (0.0, 0.0, 1.48), 55),
-            ("turnaround-side", (8.0, 0.0, 2.85), (0.0, 0.0, 1.48), 55),
-            ("turnaround-back", (0.0, 8.0, 2.85), (0.0, 0.0, 1.48), 55),
-            ("turnaround-three-quarter", (5.8, -7.2, 3.0), (0.0, 0.0, 1.48), 55),
-            ("hands-closeup", (-1.55, -2.0, 1.08), (-0.73, -0.05, 0.91), 70),
-            ("feet-closeup", (1.0, -2.1, 0.55), (0.0, -0.18, 0.12), 70),
+            ("turnaround-front", (0.0, -5.5, 2.45), (0.0, 0.0, 1.42), 60),
+            ("turnaround-side", (5.5, 0.0, 2.45), (0.0, 0.0, 1.42), 60),
+            ("turnaround-back", (0.0, 5.5, 2.45), (0.0, 0.0, 1.42), 60),
+            ("turnaround-three-quarter", (3.9, -3.9, 2.55), (0.0, 0.0, 1.42), 60),
+            ("hands-closeup", (-1.42, -1.42, 1.02), (-0.70, -0.02, 0.92), 85),
+            ("feet-closeup", (0.62, -1.35, 0.42), (0.0, -0.16, 0.10), 85),
         ]
         for view_name, position, focus, lens in review_views:
             camera.location = position
@@ -1564,9 +1564,9 @@ def main():
         for case in _pose_cases():
             apply_pose_case(rig_object, case)
             bpy.context.view_layer.update()
-            camera.location = (3.7, -8.5, 3.0)
-            camera.rotation_euler = (Vector((0, 0, 1.48)) - camera.location).to_track_quat("-Z", "Y").to_euler()
-            camera.data.lens = 55
+            camera.location = (2.35, -5.4, 2.15)
+            camera.rotation_euler = (Vector((0, 0, 1.45)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+            camera.data.lens = 60
             scene.render.resolution_x = 480
             scene.render.resolution_y = 480
             scene.render.filepath = str(pose_dir / (case["name"] + ".png"))

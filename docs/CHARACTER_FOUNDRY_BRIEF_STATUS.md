@@ -36,8 +36,10 @@ non-character domain; character dispatch defaults to Foundry v3 and keeps
 | A.5 neck-head bridge with matched loops | **missing** | the head is still three Skin-graph nodes, i.e. the Batch 1 placeholder the brief permits |
 | A.6 no voxel remesh for connection | satisfied | no remesh in the v3 path |
 | A.7 whitelisted separate parts | n/a yet | one mesh only |
-| A acceptance: 1 component, manifold, no loose verts, no zero-area faces | measured | `mesh_integrity()`; values pending a successful run |
-| A acceptance: centre-line ≤ 0.02, pivot inside cross-section | measured | `_limb_centerline_metrics`, `_joint_cross_section_metrics` |
+| A acceptance: 1 component, manifold, no loose verts, no zero-area faces | **verified** | first real run: 1 island, 0 non-manifold, 0 loose, 0 zero-area, 3600 tris |
+| A acceptance: centre-line ≤ 0.02, pivot inside cross-section | centre-line **verified** (8/8 limb bones); pivot containment **fails** |
+| A acceptance: deformation under the pose battery | **fails** — 15 of 38 poses exceed the 1.8 edge-stretch limit, worst 6.24 |
+| A.4 feet, A.3 hands | present but the digits point forward instead of down; orientation fix pending |
 
 ## Requirement B — face and head (§4)
 

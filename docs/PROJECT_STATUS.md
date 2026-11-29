@@ -141,3 +141,20 @@ partly implemented in source and has never executed successfully; Requirement B
 and v3 characters currently export no morph targets, so the expression controls
 in Character Studio are driven only by the legacy fallback. No batch is complete
 and no character is visually accepted.
+
+
+
+## 2026-11-29 — First measured Foundry v3 character
+
+Blender 4.5.17 generated it and Godot 4.7.2 imported it. Body connectivity is
+now a measured fact, not a claim: one island, 0 non-manifold edges, 0 loose
+vertices, 0 zero-area faces, 3600 triangles, max 4 influences, weight-sum error
+8.1e-07, mirrored-weight error 0.0. Limb centre-line alignment passes for all
+eight limb bones.
+
+It is not a finished character. Requirement B (face), C (clothing) and D
+(headwear) have no v3 implementation, v3 exports no morph targets, and the pose
+battery fails the deformation gate in 15 of 38 poses (worst edge stretch 6.24 at
+150-degree arm raise) because the joint weight redistribution still uses hard
+region tests that create weight discontinuities. The generated male pack is at
+`docs/review-pack/male/`.

@@ -80,3 +80,50 @@ audit against the correction brief.
 Still unverified: Blender generation, real integrity and pose numbers, Godot
 import, and the owner's visual acceptance. The next run is the first one that
 can produce them.
+
+
+
+## First measured generation — 2026-11-29, CI run 46232943631
+
+Blender 4.5.17 generated the male Foundry v3 character and Godot 4.7.2 imported
+it. The generated pack is committed at `docs/review-pack/male/`; the run's
+artifact holds the `.blend`, the `.glb` and the 38 individual pose renders.
+
+Measured body (`integrity.json`): 1802 vertices, 1800 faces, 3600 triangles,
+1 island, 0 non-manifold edges, 0 wire edges, 0 loose vertices, 0 zero-area
+faces, 0 zero-weight vertices, maximum 4 influences, weight-sum error 8.1e-07,
+0 finger-isolation violations, 0 upper-body leg-weight leaks, 0 twist-share
+violations, mirrored-weight error exactly 0.0 over 836 pairs (92.8% coverage).
+Failing: `cross_side_leg_violations` = 1, one vertex carrying an opposite-side
+thigh group after joint redistribution.
+
+Measured rig (`pose-battery.json`): limb centre-line alignment passes for all
+eight limb bones at the 0.02 tolerance. Joint-pivot containment fails. Edge
+stretch fails in 15 of 38 poses against the 1.8 limit: arm raise 150 degrees
+6.24, arm raise 90 degrees 4.26, arm forward 90 degrees 3.93, spine bend 3.35,
+hip flex 3.16, t-pose 2.93, elbow flex 2.66, hand fist 2.54, knee flex 2.30,
+finger spread 2.63, neck turn 2.39, hip abduction 2.02. Cross-section retention
+passes almost everywhere (0.97 or better), so the failure is localised worst
+edges rather than wholesale collapse.
+
+Visual reading of the pack: the body is one continuous silhouette with no seam
+between limbs and torso, five separated digits per hand and a distinct foot —
+the connectivity goal is visibly met. It is not acceptable as a character: the
+head is the Batch 1 placeholder egg, proportions are still childlike (chest too
+narrow against the hips, straight tube arms, pinched ankles), the hand is
+rotated so the digits point forward instead of down, and the review cameras
+framed the figure at a third of the frame, which made judging harder than it
+needed to be.
+
+Cause of the stretch failure, from the code: the shoulder, hip, elbow and knee
+"joint redistribution" steps overwrite weights inside a hard region test
+(`if -0.20 <= shoulder_t <= .70 and distance <= .30`). Weights therefore jump
+discontinuously at the region boundary, and the worst edge in each failing pose
+spans exactly such a boundary. The fix is a continuous falloff instead of a
+region gate, which is a redesign of `_create_armature_and_weights`, not a
+threshold relaxation.
+
+This batch fixes the one-sided leg leak by re-applying the anatomical side rule
+after joint redistribution, tightens the review cameras so the figure fills the
+frame, and moves the torso and limb radii toward adult proportions. The stretch
+redesign and Batch 2 (head and face) are the next work.

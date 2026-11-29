@@ -192,9 +192,9 @@ def _radius_pair(rx: float, ry: float, female_scale: float = 1.0):
 
 RADII = {
     "HipsStart": _radius_pair(.28, .20),
-    "Hips": {"male": (.30, .22), "female": (.33, .23)},
-    "Spine": {"male": (.30, .20), "female": (.26, .18)},
-    "Chest": {"male": (.42, .26), "female": (.37, .24)},
+    "Hips": {"male": (.32, .235), "female": (.35, .245)},
+    "Spine": {"male": (.27, .19), "female": (.235, .17)},
+    "Chest": {"male": (.46, .27), "female": (.41, .25)},
     "Neck": {"male": (.13,.12), "female": (.105,.10)},
     "HeadBase": {"male": (.19,.20), "female": (.185,.195)},
     "HeadMid": {"male": (.36,.34), "female": (.35,.33)},
@@ -202,22 +202,22 @@ RADII = {
 }
 for side in ("Left", "Right"):
     RADII.update({
-        f"{side}Shoulder": {"male": (.16,.16), "female": (.14,.14)},
-        f"{side}UpperArm": {"male": (.115,.11), "female": (.10,.095)},
-        f"{side}Elbow": {"male": (.09,.085), "female": (.08,.075)},
-        f"{side}Wrist": {"male": (.065,.06), "female": (.055,.052)},
-        f"{side}Palm": {"male": (.115,.075), "female": (.10,.065)},
+        f"{side}Shoulder": {"male": (.175,.17), "female": (.15,.15)},
+        f"{side}UpperArm": {"male": (.105,.10), "female": (.093,.088)},
+        f"{side}Elbow": {"male": (.083,.078), "female": (.074,.07)},
+        f"{side}Wrist": {"male": (.055,.052), "female": (.048,.046)},
+        f"{side}Palm": {"male": (.10,.07), "female": (.088,.06)},
         f"{side}Knuckle1": {"male": (.026,.025), "female": (.023,.022)},
         f"{side}Knuckle2": {"male": (.026,.025), "female": (.023,.022)},
         f"{side}Knuckle3": {"male": (.026,.025), "female": (.023,.022)},
         f"{side}Knuckle4": {"male": (.026,.025), "female": (.023,.022)},
         f"{side}ThumbBase": {"male": (.05,.045), "female": (.043,.04)},
         f"{side}Hip": {"male": (.20,.19), "female": (.22,.20)},
-        f"{side}Knee": {"male": (.14,.13), "female": (.135,.125)},
-        f"{side}Ankle": {"male": (.085,.08), "female": (.075,.07)},
-        f"{side}Heel": {"male": (.105,.12), "female": (.095,.11)},
-        f"{side}FootBall": {"male": (.105,.20), "female": (.095,.18)},
-        f"{side}Toe": {"male": (.075,.15), "female": (.068,.14)},
+        f"{side}Knee": {"male": (.125,.118), "female": (.12,.112)},
+        f"{side}Ankle": {"male": (.072,.068), "female": (.065,.062)},
+        f"{side}Heel": {"male": (.098,.115), "female": (.088,.105)},
+        f"{side}FootBall": {"male": (.098,.19), "female": (.088,.17)},
+        f"{side}Toe": {"male": (.068,.14), "female": (.062,.128)},
     })
     for finger in range(1, 5):
         RADII[f"{side}Finger{finger}Intermediate"] = {"male": (.024,.024), "female": (.021,.021)}
