@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151d"><title>Character Studio · Cartoon Studio</title>
+<link rel="stylesheet" href="/static/styles.css"><link rel="stylesheet" href="/static/characters.css">
+</head>
+<body>
+<main class="character-page">
+<header class="character-header">
+ <div><a class="back-link" href="/">← Dashboard</a><span class="eyebrow">PHASE 2 · CHARACTER WORKSHOP</span><h1>Character Studio</h1><p>Import a GLB character, inspect its geometry and rig readiness with Godot, then save a reusable character identity to your project.</p></div>
+ <span class="pill">Local assets · No cloud upload</span>
+</header>
+<section class="panel project-bar">
+ <label>Active project<select id="project-select"><option value="">Loading projects…</option></select></label>
+ <span id="project-status" class="inline-status">Choose a project to begin.</span>
+</section>
+<section class="panel library-panel">
+  <span class="eyebrow">00 / START FROM THE CC0 LIBRARY</span><h2>Character model library</h2>
+  <p class="helper">Browse 21 pinned, integrity-verified modular character outfits. Preview a complete source model, then import it into this project. Use the assembly controls below to combine compatible head, body, legs and feet meshes.</p>
+  <div class="library-controls">
+   <label>Character pack<select id="library-pack"><option value="Male">Ultimate Modular Men</option><option value="Female">Ultimate Modular Women</option></select></label>
+   <label>Outfit<select id="library-outfit"><option value="">Loading library…</option></select></label>
+   <div class="library-actions"><button id="library-preview" class="secondary" type="button" disabled>Preview outfit</button><button id="library-import" type="button" disabled>Import selected outfit</button></div>
+  </div>
+  <p id="library-status" class="inline-status" role="status">Loading verified CC0 model catalog…</p>
+  <p class="library-license">Source: Quaternius Ultimate Modular Characters · CC0 1.0 · pinned upstream revision.</p>
+ </section>
+ <section class="panel assembly-panel">
+  <span class="eyebrow">00A / MODULAR CHARACTER ASSEMBLY</span><h2>Build a character from four interchangeable parts</h2>
+  <p class="helper">Import source outfits into this project, then choose a base rig and one skinned mesh for each slot. Godot only combines parts whose bone order, hierarchy, rest pose and rig transform match exactly. The base character's animation clips are retained and checked after GLB export.</p>
+  <div class="form-grid">
+   <label>Base character rig<select id="assembly-base"><option value="">Import a rigged character first…</option></select></label>
+   <label>Head mesh<select id="assembly-head"><option value="">Import a skinned mesh first…</option></select></label>
+   <label>Body mesh<select id="assembly-body"><option value="">Import a skinned mesh first…</option></select></label>
+   <label>Legs mesh<select id="assembly-legs"><option value="">Import a skinned mesh first…</option></select></label>
+   <label>Feet mesh<select id="assembly-feet"><option value="">Import a skinned mesh first…</option></select></label>
+  </div>
+  <div class="accessory-builder">
+   <label>Optional accessory<select id="assembly-accessory"><option value="">Choose optional accessory…</option></select></label>
+   <button id="add-assembly-accessory" type="button" disabled>Add accessory</button>
+  </div>
+  <div id="assembly-accessory-list" class="accessory-list" aria-live="polite"></div>
+  <div class="assembly-actions">
+   <button id="randomize-assembly" class="secondary" type="button" disabled>Shuffle outfit</button>
+   <button id="assemble-character" type="button" disabled>Assemble and verify character</button>
+  </div>
+  <p id="assembly-status" class="inline-status" role="status">Import source GLBs into the active project to populate the part selectors.</p>
+ </section>
+ <div class="character-grid">
+ <section class="panel">
+  <span class="eyebrow">01 / MODEL IMPORT</span><h2>Import a 3D character</h2>
+  <p class="helper">Supported in this batch: binary glTF (.glb). The file is stored inside this project's local assets folder and inspected by the bundled Godot worker.</p>
+  <label class="file-picker">Character model (.glb)<input id="model-file" type="file" accept=".glb,model/gltf-binary"></label>
+  <button id="import-model" disabled>Import and inspect model</button>
+  <p id="import-status" class="inline-status" role="status"></p>
+  <div id="asset-report" class="asset-report" hidden></div>
+  <div id="preview-panel" class="preview-panel">
+   <div class="preview-heading"><strong>Live 3D preview</strong><span id="preview-status">Import a model to preview it.</span></div>
+   <div class="preview-stage"><canvas id="model-preview" aria-label="Interactive 3D character preview"></canvas><div id="preview-empty">Your imported character will appear here.</div></div>
+   <div class="preview-controls">
+    <button id="reset-view" class="secondary" type="button" disabled>Full view</button>
+    <div class="camera-presets" role="group" aria-label="Camera framing">
+     <button class="secondary" type="button" data-camera-frame="full" disabled>Full body</button>
+     <button class="secondary" type="button" data-camera-frame="upper" disabled>Upper body</button>
+     <button class="secondary" type="button" data-camera-frame="head" disabled>Face</button>
+    </div>
+    <label>Animation<select id="animation-select" disabled><option value="">No animation loaded</option></select></label>
+    <div class="playback-controls">
+     <button id="preview-playback" class="secondary" type="button" disabled>Pause</button>
+     <label>Speed<select id="preview-speed" disabled><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+    </div>
+    <div class="preview-export-controls">
+     <label>PNG size<select id="preview-export-size"><option value="1024" selected>1024 × 1024</option><option value="2048">2048 × 2048</option></select></label>
+     <label><input id="preview-transparent" type="checkbox" checked> Transparent</label>
+     <button id="export-preview-png" class="secondary" type="button" disabled>Export PNG</button>
+     <button id="export-turnaround-png" class="secondary" type="button" disabled>Export 4-view sheet</button>
+    </div>
+   </div>
+   <section id="proportion-editor" class="proportion-editor">
+    <div class="editor-heading"><strong>Body shape studio</strong><span>Rig-based geometry editing</span></div>
+    <p class="helper">Adjust the live humanoid preview. Applying exports a new GLB with the same proportions; repeated edits and generated hairstyles are preserved.</p>
+    <div class="proportion-grid">
+     <label>Torso length <output id="torso-length-value">1.00×</output><input id="torso-length" type="range" min="0.75" max="1.25" step="0.01" value="1"></label>
+     <label>Shoulder width <output id="shoulder-width-value">1.00×</output><input id="shoulder-width" type="range" min="0.75" max="1.25" step="0.01" value="1"></label>
+     <label>Arm length <output id="arm-length-value">1.00×</output><input id="arm-length" type="range" min="0.75" max="1.25" step="0.01" value="1"></label>
+     <label>Leg length <output id="leg-length-value">1.00×</output><input id="leg-length" type="range" min="0.75" max="1.25" step="0.01" value="1"></label>
+     <label>Head size <output id="head-size-value">1.00×</output><input id="head-size" type="range" min="0.75" max="1.25" step="0.01" value="1"></label>
+    </div>
+    <div class="appearance-actions"><button id="apply-proportions" type="button" disabled>Apply body shape</button><button id="reset-proportions" class="secondary" type="button">Reset controls</button></div>
+    <p id="proportion-status" class="inline-status" role="status">Import or assemble a rigged character to edit its proportions.</p>
+   </section>
+   <section id="hair-editor" class="proportion-editor">
+    <div class="editor-heading"><strong>Hairstyle studio</strong><span>Generated 3D hair geometry</span></div>
+    <p class="helper">Choose a style and color. Hair is attached to the character's Head bone and exported with its animation rig.</p>
+    <div class="form-grid">
+     <label>Hairstyle<select id="hair-style"><option value="short">Short</option><option value="bob">Bob</option><option value="long">Long</option><option value="ponytail">Ponytail</option><option value="spiky">Spiky</option><option value="curly">Curly</option><option value="mohawk">Mohawk</option></select></label>
+     <label>Hair color<input id="hair-color" type="color" value="#2b1b13"></label>
+    </div>
+    <div class="appearance-actions"><button id="apply-hair" type="button" disabled>Generate hairstyle</button></div>
+    <p id="hair-status" class="inline-status" role="status">Import or assemble a rigged character to add generated hair.</p>
+   </section>
+   <section id="material-editor" class="material-editor" hidden>
+    <div class="editor-heading"><strong>Appearance editor</strong><span>Non-destructive material recipe</span></div>
+    <label>Model material<select id="material-select"></select></label>
+    <div class="form-grid">
+     <label>Base colour<input id="material-color" type="color" value="#ffffff"></label>
+     <label>Roughness <output id="roughness-value">0.50</output><input id="material-roughness" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+     <label>Metalness <output id="metalness-value">0.00</output><input id="material-metalness" type="range" min="0" max="1" step="0.01" value="0"></label>
+    </div>
+    <p id="appearance-status" class="inline-status" role="status">Choose a saved character to customize its materials.</p>
+    <div class="appearance-actions">
+     <button id="save-appearance" type="button" disabled>Save appearance to character</button>
+     <button id="export-appearance" class="secondary" type="button" disabled>Export customized GLB</button>
+    </div>
+    <a id="download-appearance" class="appearance-download" hidden>Download verified customized GLB</a>
+
+   <section id="face-feature-editor" class="proportion-editor">
+    <div class="editor-heading"><strong>Character face template</strong><span>Reusable generated head and feature recipe</span></div>
+    <p class="helper">The template replaces the imported head’s Skin, Eye and Eyebrow surfaces, then fits editable eyes, brows, nose, mouth and ears to the new head. It needs a Head bone and a separately named Skin surface. Hair, body and clothing stay from the imported rig.</p>
+    <label><input id="face-enabled" type="checkbox"> Replace the imported face with this template</label>
+    <div class="expression-presets" aria-label="Generated face expression presets">
+     <button class="secondary" type="button" data-generated-face-expression="smile">Smile</button>
+     <button class="secondary" type="button" data-generated-face-expression="frown">Frown</button>
+     <button class="secondary" type="button" data-generated-face-expression="surprise">Surprise</button>
+     <button class="secondary" type="button" data-generated-face-expression="angry">Angry</button>
+    </div>
+    <div class="form-grid">
+     <label>Face skin tint<input id="face-skin-color" type="color" value="#c98768" disabled></label>
+     <label><input id="face-skin-color-auto" type="checkbox" checked> Match the model’s skin material</label>
+     <label>Eye white<input id="face-eye-color" type="color" value="#ffffff"></label>
+     <label>Iris colour<input id="face-iris-color" type="color" value="#4b83b8"></label>
+     <label>Eyebrow colour<input id="face-brow-color" type="color" value="#38251c"></label>
+     <label>Mouth colour<input id="face-mouth-color" type="color" value="#612b2b"></label>
+     <label>Nose colour<input id="face-nose-color" type="color" value="#c98768" disabled></label>
+     <label><input id="face-nose-color-auto" type="checkbox" checked> Match nose to skin</label>
+     <label><input id="face-moustache-enabled" type="checkbox"> Add moustache</label>
+     <label>Moustache colour<input id="face-moustache-color" type="color" value="#38251c"></label>
+    </div>
+    <div class="proportion-grid">
+     <label>Face width <output id="face-width-value">1.00×</output><input id="face-width" type="range" min="0.8" max="1.25" step="0.01" value="1"></label>
+     <label>Cheek fullness <output id="face-cheek-fullness-value">1.00×</output><input id="face-cheek-fullness" type="range" min="0.5" max="1.5" step="0.01" value="1"></label>
+     <label>Jaw width <output id="face-jaw-width-value">1.00×</output><input id="face-jaw-width" type="range" min="0.7" max="1.3" step="0.01" value="1"></label>
+     <label>Chin length <output id="face-chin-length-value">1.00×</output><input id="face-chin-length" type="range" min="0.65" max="1.4" step="0.01" value="1"></label>
+     <label>Eye size <output id="face-eye-scale-value">1.00×</output><input id="face-eye-scale" type="range" min="0.65" max="1.5" step="0.01" value="1"></label>
+     <label>Eye spacing <output id="face-eye-spacing-value">1.00×</output><input id="face-eye-spacing" type="range" min="0.65" max="1.35" step="0.01" value="1"></label>
+     <label>Smile <output id="face-smile-value">0.35</output><input id="face-smile" type="range" min="-1" max="1" step="0.01" value="0.35"></label>
+     <label>Mouth opening <output id="face-mouth-open-value">0.00</output><input id="face-mouth-open" type="range" min="0" max="1" step="0.01" value="0"></label>
+     <label>Brow angle <output id="face-brow-angle-value">0.00</output><input id="face-brow-angle" type="range" min="-0.5" max="0.5" step="0.01" value="0"></label>
+     <label>Ear size <output id="face-ear-size-value">1.00×</output><input id="face-ear-size" type="range" min="0.6" max="1.5" step="0.01" value="1"></label>
+     <label>Nose width <output id="face-nose-width-value">1.00×</output><input id="face-nose-width" type="range" min="0.65" max="1.5" step="0.01" value="1"></label>
+     <label>Nose height <output id="face-nose-height-value">1.00×</output><input id="face-nose-height" type="range" min="0.65" max="1.5" step="0.01" value="1"></label>
+     <label>Mouth width <output id="face-mouth-width-value">1.00×</output><input id="face-mouth-width" type="range" min="0.65" max="1.5" step="0.01" value="1"></label>
+     <label>Moustache size <output id="face-moustache-size-value">1.00×</output><input id="face-moustache-size" type="range" min="0.6" max="1.5" step="0.01" value="1"></label>
+    </div>
+    <p id="face-status" class="inline-status" role="status">Enable the generated face to preview editable cartoon features.</p>
+   </section>
+   <section id="morph-editor" class="morph-editor" hidden>
+    <div class="editor-heading"><strong>Facial expression controls</strong><span>Imported GLB morph targets</span></div>
+    <p id="morph-status" class="inline-status">No facial morph targets detected.</p>
+    <div class="expression-presets" aria-label="Expression presets">
+     <button class="secondary" type="button" data-expression-preset="smile" disabled>Smile</button>
+     <button class="secondary" type="button" data-expression-preset="frown" disabled>Frown</button>
+     <button class="secondary" type="button" data-expression-preset="surprise" disabled>Surprise</button>
+     <button class="secondary" type="button" data-expression-preset="angry" disabled>Angry</button>
+    </div>
+    <div id="morph-controls" class="morph-controls"></div>
+    <div class="morph-section">
+     <div class="editor-heading"><strong>Body shape controls</strong><span>Real imported mesh deformations</span></div>
+     <p id="body-morph-status" class="inline-status">No body-specific blend shapes detected.</p>
+     <div id="body-morph-controls" class="morph-controls"></div>
+    </div>
+    <div id="other-morph-group" class="morph-section" hidden>
+     <div class="editor-heading"><strong>Other shape controls</strong><span>Additional imported blend shapes</span></div>
+     <div id="other-morph-controls" class="morph-controls"></div>
+    </div>
+    <button id="reset-expressions" class="secondary" type="button" disabled>Reset all shape controls</button>
+   </section>
+   </section>
+  </div>
+ </section>
+ <section class="panel" id="profile-panel">
+  <span class="eyebrow">02 / CHARACTER IDENTITY</span><h2 id="profile-heading">Save reusable profile</h2>
+  <p class="helper">Define identity and continuity notes. Text fields are metadata; use the body-shape and imported-morph controls above to change supported geometry.</p>
+  <form id="character-form">
+   <label>Character name<input id="character-name" maxlength="80" required placeholder="e.g. Ali"></label>
+   <label>Short description<textarea id="character-description" rows="2" maxlength="1000" placeholder="Role and visual identity"></textarea></label>
+   <div class="form-grid">
+    <label>Height (cm)<input id="height-cm" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
+    <label>Hair<textarea id="hair" rows="2" maxlength="200" placeholder="Hair style and colour"></textarea></label>
+    <label>Eye design<textarea id="eye-design" rows="2" maxlength="200" placeholder="Eye shape and colour"></textarea></label>
+    <label>Mouth design<textarea id="mouth-design" rows="2" maxlength="200" placeholder="Mouth design"></textarea></label>
+   </div>
+   <label>Face design<textarea id="face-design" rows="2" maxlength="500" placeholder="Face shape and distinguishing features"></textarea></label>
+   <label>Applied body proportions (JSON)<textarea id="body-proportions" rows="2" spellcheck="false" readonly placeholder='{"torso_length": 1, "shoulder_width": 1}'></textarea></label>
+   <label>Clothing variants<textarea id="clothing" rows="2" placeholder="One item per line"></textarea></label>
+   <label>Accessories<textarea id="accessories" rows="2" placeholder="One item per line"></textarea></label>
+   <label>Expressions<textarea id="expressions" rows="2" placeholder="One item per line; metadata only in this batch"></textarea></label>
+   <label>Personality<textarea id="personality" rows="2" maxlength="1000" placeholder="Personality and behaviour"></textarea></label>
+   <label>Relationships<textarea id="relationships" rows="2" placeholder="One relationship per line"></textarea></label>
+   <label>Voice profile<textarea id="voice-profile" rows="2" maxlength="500" placeholder="Voice characteristics; audio generation is a later phase"></textarea></label>
+   <label>Dialogue style<textarea id="dialogue-style" rows="2" maxlength="500" placeholder="Vocabulary, pacing and speech style"></textarea></label>
+   <p id="profile-status" class="inline-status" role="status"></p>
+   <div class="profile-actions"><button id="save-character" type="submit" disabled>Save character profile</button><button id="cancel-edit-profile" class="secondary" type="button" hidden>Cancel editing</button></div>
+  </form>
+ </section>
+ <section class="panel saved-panel">
+  <div class="panel-head"><div><span class="eyebrow">03 / PROJECT LIBRARY</span><h2>Saved characters</h2></div><button id="refresh-characters" class="secondary" disabled>Refresh</button></div>
+  <div id="character-list" class="character-list"><div class="empty">Select a project to see its characters.</div></div>
+ </section>
+ <section class="panel retarget-panel">
+  <span class="eyebrow">04 / RIG RETARGETING</span><h2>Transfer animation to another character</h2>
+  <p class="helper">Choose an animated source character and a separate target character with a skinned humanoid rig. The original GLB files remain unchanged; Godot saves a separate retarget scene and project record.</p>
+  <div class="form-grid">
+   <label>Source character<select id="retarget-source"><option value="">Select animated source…</option></select></label>
+   <label>Target character<select id="retarget-target"><option value="">Select target rig…</option></select></label>
+  </div>
+  <label>Source animation<select id="retarget-animation" disabled><option value="">Choose a source character first…</option></select></label>
+  <button id="create-retarget" type="button" disabled>Create retarget scene</button>
+  <p id="retarget-status" class="inline-status" role="status">Save two characters in this project to begin.</p>
+  <div id="retarget-list" class="retarget-list"></div>
+ </section>
+</div>
+<footer>GLB import, preview and compatible outfit assembly are available. Rig-based body proportions and imported face/body morph targets can change existing geometry; material PBR settings remain non-destructive recipes. Original face/hair authoring, arbitrary rig creation, new blend-shape authoring and animation authoring remain upcoming.</footer>
+</main>
+<script type="importmap">
+{"imports":{"three":"/static/vendor/three/build/three.module.js"}}
+</script>
+<script type="module" src="/static/characters.js"></script>
+</body></html>
