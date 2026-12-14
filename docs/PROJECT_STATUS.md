@@ -2,6 +2,8 @@
 
 ## Live checkpoint — 2026-12-14 (offline story, approval and workspace completion batch)
 
+- **Exact target hardware benchmark:** Dell Vostro 3558, i3-5005U, HD 5500 driver 20.19.15.4835 and 8 GiB RAM were detected directly. Pinned Godot 4.7.2 produced a decoded 1280×720 / 24 FPS / 240-frame / 10.00-second AVI on the target machine.
+- **Windows release validation:** GitHub Actions `49275808807` passed dependency setup, tests, PyInstaller builds, NSIS installers and clean install/upgrade/uninstall/reinstall. Downloaded installer size: 186.886 MiB.
 - **Real runtime proof:** pinned Godot 4.7.2 and the verified LGPL FFmpeg runtime produced a real 2-second proof MP4 locally; the full real-Godot suite passed `270` tests with `1` environment-dependent skip.
 - **Real Urdu synthesis:** Piper 1.9.1 with the pinned Fasih Pakistani Urdu voice produced a real WAV sample. Native-speaker quality approval remains the only external human acceptance.
 - **Offline story generation:** `POST /api/story-plans/generate` creates a five-scene, 300-second editable Urdu draft from a single prompt, with characters, locations, dialogue, actions, camera, props and audio cues. It is template-based and deliberately not represented as a neural Urdu story generator.

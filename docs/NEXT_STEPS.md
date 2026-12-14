@@ -3,6 +3,7 @@
 ## Live checkpoint
 
 - Repository: `Pawar-47/Cartoon-Studio`; active branch `main`.
+- The exact i3-5005U/HD 5500/8 GiB target machine completed direct hardware detection and a real 720p 24 FPS Godot AVI benchmark. GitHub full Windows release workflow passed and produced bootstrap, installer and SBOM artifacts.
 - Offline story and approval batch completed on 2026-12-14: a one-prompt Urdu draft generator, explicit draft/approved state, resource workspaces and scene prop nodes are implemented. Complete suite: `235 passed, 36 skipped`.
 - Local audit repair completed on 2026-12-14: animation-manifest defects fixed, Urdu viseme seed and Godot mouth-shape consumption added, Piper/ONNX dependencies locked. `232` tests pass; `36` environment-dependent tests skip.
 - Newest batch: **Batch E — licensed clip library with baked cross-fades.** A manifest maps action IDs to named glTF clips from an owner-installed CC0 pack; `worker.gd` samples clip bone tracks into the episode timeline with 0.25 s fade-in/out, falling back to procedural poses when no pack is installed. Awaits its own CI run.

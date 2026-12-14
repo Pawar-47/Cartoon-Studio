@@ -12,6 +12,8 @@ exports/
 cache/
 dist/
 build/
+target_pc_probe_*/
+.godot/
 node_modules/
 ara-upstream/
 *.log

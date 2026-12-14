@@ -1,5 +1,17 @@
 # Target Hardware Profile and Deferred Benchmark Plan
 
+## Direct target-machine benchmark evidence — 2026-12-14
+
+- The exact user-specification hardware was present: Dell Vostro 3558, Intel Core i3-5005U (2 cores / 4 threads), Intel HD Graphics 5500, 2 × 4 GiB DDR3 modules (8 GiB total), 237 GiB fixed disk, Windows 11 26H2.
+- Installed Intel graphics driver: 20.19.15.4835, matching an Intel-supported driver recorded in the project hardware research.
+- Godot 4.7.2 Compatibility was executed locally with the pinned runtime.
+- A real 1280×720 / 24 FPS MovieWriter AVI was produced and decoded successfully.
+- Fixed probe file: `target_pc_probe_20261214_162730/godot_probe_fixed.avi`
+- Probe duration: 10.00 seconds; 240 video frames; MJPEG video plus 48 kHz stereo PCM audio.
+- SHA-256: `EAB9D1555E7B2DE08C4FB617A4C780A270AFC3C2C00FB6C0F1EBBF3D3DB48182`
+- FFmpeg playback decode completed at 110 frames/second on this software decode check.
+- This proves compatibility and representative 720p AVI export on the target hardware. It is not a complete 5–7 minute render-time benchmark or interactive visual/thermal benchmark.
+
 ## User-provided baseline
 - CPU: Intel Core i3-5005U (2 cores / 4 threads, 2.00 GHz, Broadwell, SSE4.2, AVX2)
 - GPU: Intel HD Graphics 5500

@@ -106,6 +106,16 @@
 
 # Test Report — 2026-11-28
 
+## 2026-12-14 — Exact target hardware, real media and Windows release evidence
+
+- The exact Dell Vostro 3558 / i3-5005U / HD 5500 / 8 GiB target was detected directly.
+- Pinned Godot 4.7.2 produced a real 1280×720 / 24 FPS AVI: 240 frames, 10.00 seconds.
+- The AVI was decoded by the pinned FFmpeg and contained MJPEG video plus 48 kHz stereo PCM audio.
+- GitHub Actions Windows release workflow `49275808807` passed: pinned dependencies, real Godot tests, self-contained v1/v2 builds, NSIS installer builds, bootstrap smoke, and clean install/upgrade/uninstall/reinstall.
+- Downloaded artifacts: 1.198 MiB bootstrap ZIP, 186.886 MiB self-contained installer, 214.758 KiB CycloneDX SBOM.
+- GitHub Actions `49274885612` passed both `test` and `real-media` jobs.
+- Remaining user-run acceptance: 5–7 minute visual/audio sample, native-speaker Urdu review, and interactive browser/target-PC UX validation.
+
 ## 2026-12-14 — Real runtime proofs
 
 - Pinned Godot 4.7.2 installed and verified locally; full suite with the real Godot runtime: `270 passed, 1 skipped`.
