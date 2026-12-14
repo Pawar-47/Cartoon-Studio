@@ -6,9 +6,15 @@ cd /d "%~dp0"
 if not defined CARTOON_STUDIO_PORT set "CARTOON_STUDIO_PORT=8765"
 
 if not exist ".venv\Scripts\python.exe" (
-    py -3.12 -m venv .venv
+    rem Any interpreter the project supports works: pyproject.toml allows 3.11-3.13
+    rem and the README asks for 3.11 or newer, so pinning one minor version turned a
+    rem valid installation into a launch failure.
+    py -3.12 -m venv .venv 2>nul
+    if errorlevel 1 py -3.11 -m venv .venv 2>nul
+    if errorlevel 1 py -3 -m venv .venv 2>nul
+    if errorlevel 1 python -m venv .venv 2>nul
     if errorlevel 1 (
-        echo Python 3.12 is required. Please check your installation.
+        echo Python 3.11 or newer is required. Install Python 3.11 or later from python.org and try again.
         pause
         exit /b 1
     )

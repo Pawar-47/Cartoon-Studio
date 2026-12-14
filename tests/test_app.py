@@ -80,6 +80,75 @@ def test_local_story_generation_creates_editable_urdu_draft():
     assert plan["approval_status"] == "draft"
 
 
+def test_offline_generated_plan_satisfies_its_own_validator_at_every_duration():
+    """A generated draft must survive validation for every offered episode length.
+
+    The generator used to emit a fixed five 60-second scenes, so only the
+    300-second brief validated: a six- or seven-minute request produced a plan
+    the app's own validator refused, which broke the offline workflow.
+    """
+    for target in (300, 360, 420):
+        generated = client.post(
+            "/api/story-plans/generate",
+            json={
+                "idea": "دو دوست بازار میں کھوئی ہوئی چابی ڈھونڈتے ہیں",
+                "language": "ur",
+                "target_duration_seconds": target,
+                "character_names": ["علی", "سارا"],
+            },
+        )
+        assert generated.status_code == 200
+        plan = generated.json()["plan"]
+        assert sum(scene["duration_seconds"] for scene in plan["scenes"]) == target
+        validated = client.post("/api/story-plans/validate", json=plan)
+        assert validated.status_code == 200, (target, validated.text)
+
+
+def test_offline_plan_reuses_a_small_world_location_set_without_blank_scenes():
+    """A world with fewer locations than scenes still yields staged, non-empty IDs."""
+    generated = client.post(
+        "/api/story-plans/generate",
+        json={
+            "idea": "دو دوست بازار میں کھوئی ہوئی چابی ڈھونڈتے ہیں",
+            "language": "ur",
+            "target_duration_seconds": 360,
+            "character_names": ["علی"],
+            "world_locations": [{"id": "market", "label": "پرانی بازار"}],
+            "world_id": "00000000-0000-0000-0000-000000000001",
+        },
+    )
+    assert generated.status_code == 200
+    plan = generated.json()["plan"]
+    assert len(plan["scenes"]) == 6
+    assert {scene["location_id"] for scene in plan["scenes"]} == {"world:market"}
+    assert client.post("/api/story-plans/validate", json=plan).status_code == 200
+
+
+def test_both_3d_pages_declare_the_three_import_map():
+    """Both 3D pages must map the bare 'three' specifier their modules import.
+
+    GLTFLoader, OrbitControls and SkeletonUtils all import from 'three', so a
+    page without the import map fails to load the module graph. On the World
+    Builder that failure also stopped the layout editor from initialising.
+    """
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    for page in ("characters.html", "worlds.html"):
+        html = (root / "app" / "static" / page).read_text(encoding="utf-8")
+        assert 'type="importmap"' in html, page
+        assert "/static/vendor/three/build/three.module.js" in html, page
+
+
+def test_world_builder_editor_loads_after_the_preview_module():
+    """worlds.js imports world-preview.js, so its script tag must be a module."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    html = (root / "app" / "static" / "worlds.html").read_text(encoding="utf-8")
+    assert '<script type="module" src="/static/worlds.js">' in html
+
+
 def test_saved_story_requires_explicit_approval_before_production(tmp_path, monkeypatch):
     from app import main
 
@@ -1672,6 +1741,61 @@ def test_episode_can_be_bound_to_an_exported_world_in_its_project(tmp_path, monk
     assert saved.json()["plan"]["world_id"] == world.json()["id"]
     reopened = client.get(f"/api/projects/{project_id}/story")
     assert reopened.json()["plan"]["world_id"] == world.json()["id"]
+
+
+def test_saving_a_world_layout_keeps_its_exported_scene(tmp_path, monkeypatch):
+    """Editing a world must not erase the scene the episode pipeline depends on.
+
+    The browser saves only the editable layout, so the server-owned
+    ``scene_relative_path`` and ``preview_relative_path`` have to survive the
+    save. Losing them silently removed the world from the Story page and blocked
+    episode production until it was exported again.
+    """
+    from app import main
+
+    monkeypatch.setattr(main, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(main, "DB_PATH", tmp_path / "world-save.sqlite3")
+    monkeypatch.setattr(main, "_INITIALIZED_DB_KEY", None)
+    project = client.post("/api/projects", json={"name": "World Save Project"})
+    project_id = project.json()["id"]
+    world = client.post(
+        f"/api/projects/{project_id}/worlds",
+        json={"name": "Saved Town", "theme": "small_town", "objects": []},
+    )
+    world_id = world.json()["id"]
+
+    class FakeWorldExporter:
+        def export_world_scene(self, world_data, output_path, allowed_root, **kwargs):
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text("[gd_scene format=3]", encoding="utf-8")
+            output_path.with_suffix(".glb").write_bytes(b"glTF-preview")
+            return {"ok": True, "object_count": 0, "scene_reopened": True}
+
+    monkeypatch.setattr(main, "get_engine_adapter", FakeWorldExporter)
+    assert client.post(
+        f"/api/projects/{project_id}/worlds/{world_id}/export"
+    ).status_code == 200
+    exported = client.get(f"/api/projects/{project_id}/worlds/{world_id}").json()
+    assert exported["scene_relative_path"]
+    assert exported["preview_relative_path"]
+
+    # A layout save carries no export fields; they must be preserved anyway.
+    saved = client.put(
+        f"/api/projects/{project_id}/worlds/{world_id}",
+        json={
+            "name": "Renamed Town",
+            "theme": "village",
+            "ground_color": "#789b58",
+            "sky": "day",
+            "objects": [],
+        },
+    )
+    assert saved.status_code == 200
+    assert saved.json()["name"] == "Renamed Town"
+    assert saved.json()["scene_relative_path"] == exported["scene_relative_path"]
+    assert saved.json()["preview_relative_path"] == exported["preview_relative_path"]
+    reopened = client.get(f"/api/projects/{project_id}/worlds/{world_id}").json()
+    assert reopened["scene_relative_path"] == exported["scene_relative_path"]
 
 
 def test_episode_scene_locations_must_belong_to_the_selected_world(

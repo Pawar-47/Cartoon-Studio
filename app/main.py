@@ -800,19 +800,27 @@ def diagnostics() -> dict[str, Any]:
         "executable": str(adapter.executable),
     }
     ffmpeg = ffmpeg_status()
+    # The speech engine is importable under either module name depending on the
+    # installed package, and PiperEngine accepts both. Probing only piper_tts
+    # reported "not installed" on an environment where synthesis would work.
     try:
         import piper_tts  # noqa: F401
 
         voice = {"available": True, "voices": sorted(VOICE_CATALOG)}
     except ImportError:
-        voice = {
-            "available": False,
-            "voices": sorted(VOICE_CATALOG),
-            "error": (
-                "piper-tts is not installed; record dialogue lines or install the "
-                "voice add-on."
-            ),
-        }
+        try:
+            import piper  # noqa: F401
+
+            voice = {"available": True, "voices": sorted(VOICE_CATALOG)}
+        except ImportError:
+            voice = {
+                "available": False,
+                "voices": sorted(VOICE_CATALOG),
+                "error": (
+                    "piper-tts is not installed; record dialogue lines or install the "
+                    "voice add-on."
+                ),
+            }
     with connect_db() as connection:
         schema_version = connection.execute(
             "SELECT MAX(version) FROM schema_migrations"
@@ -2302,6 +2310,27 @@ def _attach_world_asset_paths(data: dict[str, Any], project_id: str) -> None:
         item["asset_path"] = installed["relative_path"]
 
 
+def _carry_world_scene_export(
+    data: dict[str, Any], previous_data: dict[str, Any]
+) -> None:
+    """Keep a world's generated scene references across a layout save.
+
+    Exporting a world writes ``scene_relative_path``, ``preview_relative_path``
+    and ``scene_export`` into the world document. The browser only ever sends the
+    editable layout, so those server-owned fields have to be carried forward or a
+    plain save would erase the exported scene the Story page and episode
+    production depend on.
+    """
+    for key in (
+        "scene_relative_path",
+        "preview_relative_path",
+        "scene_exported_at",
+        "scene_export",
+    ):
+        if key in previous_data and key not in data:
+            data[key] = previous_data[key]
+
+
 def _validate_world_locations(data: dict[str, Any]) -> None:
     """Refuse a world whose objects point at a location it does not declare.
 
@@ -2458,7 +2487,13 @@ def update_project_world(
         _attach_world_asset_paths(data, project_id)
         path = resolve_project_relative(DATA_DIR, project_id, indexed["relative_path"])
         document = read_json(path)
+        previous_data = document.get("data", {})
         document["data"] = data
+        # The exported .tscn and .glb live beside the layout, not inside the
+        # payload the browser sends. Replacing the data wholesale used to drop
+        # those references, so a routine save silently removed the world from the
+        # Story page and blocked episode production until it was re-exported.
+        _carry_world_scene_export(data, previous_data)
         document["revision"] = int(document.get("revision", 1)) + 1
         document["updated_at"] = now
         # A payload that omits optional object fields must not silently drop the

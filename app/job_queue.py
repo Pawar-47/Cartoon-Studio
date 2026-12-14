@@ -514,11 +514,19 @@ class JobQueue:
             rows = db.execute(
                 """
                 SELECT job_id, project_id, operation, state, attempts, progress, total,
-                    created_at, updated_at, error
+                    created_at, updated_at, error, output_json
                 FROM jobs WHERE project_id = ?
                 ORDER BY updated_at DESC, rowid DESC
                 LIMIT ? OFFSET ?
                 """,
                 (project_id, page_size, skip),
             ).fetchall()
-        return [dict(row) for row in rows]
+        # The list view needs the recorded output so a finished episode render can
+        # link straight to its MP4; it is the same JSON the detail route decodes.
+        return [
+            {
+                **{key: row[key] for key in row.keys() if key != "output_json"},
+                "output": json.loads(row["output_json"]) if row["output_json"] else None,
+            }
+            for row in rows
+        ]

@@ -131,6 +131,12 @@
 
   planText.addEventListener("input", fillLines);
   projectSelect.addEventListener("change", refreshRecorded);
+  // story.js selects a project on load and signals it here, so the recorded-line
+  // list is populated on first visit instead of after a manual project change.
+  document.addEventListener("cartoon:project-ready", () => {
+    fillLines();
+    refreshRecorded();
+  });
   uploadButton.addEventListener("click", uploadRecording);
   fillLines();
   refreshRecorded();

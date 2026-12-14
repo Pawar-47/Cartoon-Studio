@@ -8,9 +8,11 @@
 <body>
 <main class="story-page">
 <header class="story-header"><div><a class="back-link" href="/">← Dashboard</a><span class="eyebrow">EPISODE WORKSHOP</span><h1>Story Generator</h1><p>Prepare a structured episode prompt, attach a saved 3D world, then validate and save its production plan.</p></div><span class="pill">Local-first · Manual AI handoff</span></header>
+<p id="workflow-status" class="workflow-status" role="status">Choose a project to begin.</p>
 <div class="story-grid">
 <section class="panel">
  <span class="eyebrow">01 / STORY BRIEF</span><h2>What should happen?</h2>
+ <p class="helper">Step 1 · Describe the episode and choose the world it is set in. <a href="#plan-json">Then move to the production plan.</a></p>
  <form id="brief-form">
   <label>Story idea<textarea id="idea" rows="5" required minlength="5" maxlength="2000" placeholder="دو دوست بازار جاتے ہیں، ایک غلط فہمی پیدا ہوتی ہے اور پھر مزاحیہ صورتحال بن جاتی ہے۔"></textarea></label>
   <div class="form-grid">
@@ -28,13 +30,13 @@
 </section>
 <section class="panel">
  <span class="eyebrow">02 / AI HANDOFF</span><h2>Copy prompt to your AI app</h2>
- <p class="helper">Use FreeMilk, Gemini, ChatGPT, Claude or another provider. This app does not pretend to call a service unless an official integration is configured.</p>
+ <p class="helper">Step 2 · Either paste this prompt into an AI app and bring its JSON back, or press <strong>Generate offline Urdu plan</strong> above to create one here without any service. Both routes end at the production plan below.</p>
  <textarea id="prompt-output" rows="15" readonly placeholder="Your complete story-generation prompt will appear here."></textarea>
  <div class="button-row"><button id="copy-prompt" class="secondary" disabled>Copy prompt</button><span id="prompt-status" class="inline-status"></span></div>
 </section>
 <section class="panel plan-panel">
  <span class="eyebrow">03 / PRODUCTION PLAN</span><h2>Paste the AI's JSON response</h2>
- <p class="helper">Paste the complete JSON object. The validator checks episode length, scene timing, character references, dialogue and animation cue timing.</p>
+ <p class="helper">Step 3 · Paste the JSON, then press <strong>Validate plan</strong>. Next: link rigged characters, save, approve, then generate scenes, dialogue audio and the MP4 in that order.</p>
  <textarea id="plan-json" rows="14" spellcheck="false" placeholder='{"title":"...","synopsis":"...","language":"ur","target_duration_seconds":360,"characters":[...],"scenes":[...]} '></textarea>
  <div id="character-asset-bindings" class="character-asset-bindings"><p class="helper">Choose a project to bind rigged character GLBs to the episode cast.</p></div>
  <div class="button-row"><button id="validate-plan">Validate plan</button><span id="validation-status" class="inline-status"></span></div>

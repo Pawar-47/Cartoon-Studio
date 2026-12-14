@@ -101,6 +101,12 @@
   planText.addEventListener("input", syncSubtitleMode);
   subtitleSelect.addEventListener("change", writeSubtitleMode);
   projectSelect.addEventListener("change", syncQueueButton);
+  // story.js selects a project on load and signals it here, so the queue button
+  // is enabled on first visit rather than only after a manual project change.
+  document.addEventListener("cartoon:project-ready", () => {
+    syncSubtitleMode();
+    syncQueueButton();
+  });
   queueButton.addEventListener("click", queueRender);
 
   syncSubtitleMode();

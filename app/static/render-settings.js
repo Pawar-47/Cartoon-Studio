@@ -82,5 +82,10 @@
   projectSelect.addEventListener("change", () => {
     if (presetsLoaded) loadSettings();
   });
+  // story.js selects a project on load and signals it here, so the saved preset
+  // is shown on first visit rather than only after a manual project change.
+  document.addEventListener("cartoon:project-ready", () => {
+    if (presetsLoaded) loadSettings();
+  });
   loadPresets().then(loadSettings);
 })();

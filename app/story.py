@@ -517,49 +517,89 @@ def generate_local_episode_plan(request: StoryPromptRequest) -> EpisodePlan:
         f"{WORLD_LOCATION_PREFIX}{location.id}"
         for location in request.world_locations
     ]
-    locations = (
-        saved_locations[:5]
-        if saved_locations
-        else ["street-cafe", "urban-park", "living-room", "classroom", "diner"]
-    )
-    while len(locations) < 5:
-        locations.append(locations[-1])
+    fallback_locations = [
+        "street-cafe",
+        "urban-park",
+        "living-room",
+        "classroom",
+        "diner",
+        "boardroom",
+        "parking-garage",
+    ]
+    location_pool = saved_locations or fallback_locations
+    # A validated episode holds five to seven scenes, each at most 60 seconds, and
+    # its total must sit within 30 seconds of the requested duration. One 60-second
+    # scene per requested minute satisfies both rules for 300, 360 and 420 seconds;
+    # emitting a fixed five scenes made every other duration fail its own validator.
+    scene_count = max(5, min(7, round(request.target_duration_seconds / 60)))
+    locations = [
+        location_pool[index % len(location_pool)] for index in range(scene_count)
+    ]
 
-    scene_specs = [
-        (
+    # The seven narrative beats are the pool; a shorter episode drops the two
+    # middle complication beats and keeps the opening, the attempt, the success
+    # and the ending.
+    beat_specs = {
+        "opening": (
             "واقعے کا آغاز",
             "ایک سادہ سی اُمنڈ، اَنسانی ہنسی کے ساتھ ابتدا",
             "idle",
             "چلو آج " + request.idea[:120].strip(" ۔") + " کی پہلی قدم اٹھاتے ہیں!",
         ),
-        (
+        "complication": (
             "راہ میں مزاحیہ مسئلہ",
             "دوستوں کو راستہ ملتے نہیں ملتا، مگر وہ مسئلہ کو سنجیدہ پھیک نہیں نکال کرتے",
             "walk",
             "یہ تو میرے خیال سے نہیں بلکہ ہماری سوچ کا مزاحیہ ٹیسٹ ہے۔",
         ),
-        (
+        "attempt": (
             "آزمائش اور خودداری",
             "ہر کردار اپنی خاص صلاحیت سے رکاوٹ کو حل کرنے کی کوشش کرتا ہے",
             "point",
             "جلدی نہیں! ایک دوسرے کی بات سن کر ہی اصل حل نکلے گا۔",
         ),
-        (
+        "setback": (
+            "مزید الجھن",
+            "ایک نئی غلط فہمی صورتحال کو مزید مشکل بنا دیتی ہے",
+            "stumble_recover",
+            "ارے نہیں، اب تو معاملہ اور بھی الجھ گیا!",
+        ),
+        "teamwork": (
+            "تعاون کی کوشش",
+            "کردار مل کر سوچتے ہیں اور ایک دوسرے کی مدد کرتے ہیں",
+            "talk_gestures",
+            "اکیلے کچھ نہیں ہوگا، مل کر کوشش کریں تو راستہ نکل آئے گا۔",
+        ),
+        "success": (
             "دوستی کی کامیابی",
             "اختلاف ختم ہوتا ہے اور ٹیم کے ساتھ اچھا نتیجہ برآمد ہوتا ہے",
             "cheer",
             "واقعی، مل کر کوشش کرنے سے ہر مشکل آسان ہو جاتی ہے!",
         ),
-        (
+        "ending": (
             "خوشگوار اختتام",
             "کردار اپنی اچھی صورتیں اور سبق کے ساتھ گھر لوٹتے ہیں",
             "wave",
             "ہم نے مشکل کو مزاح، صبر اور دوستی سے حل کیا۔",
         ),
-    ]
+    }
+    beat_order = {
+        5: ("opening", "complication", "attempt", "success", "ending"),
+        6: ("opening", "complication", "attempt", "teamwork", "success", "ending"),
+        7: (
+            "opening",
+            "complication",
+            "attempt",
+            "setback",
+            "teamwork",
+            "success",
+            "ending",
+        ),
+    }[scene_count]
 
     scenes = []
-    for index, (title, environment, action_id, line) in enumerate(scene_specs, start=1):
+    for index, beat in enumerate(beat_order, start=1):
+        title, environment, action_id, line = beat_specs[beat]
         character_id = character_ids[index % len(character_ids)]
         scene_characters = list(dict.fromkeys(character_ids[: min(5, len(character_ids))]))
         scenes.append({
@@ -567,8 +607,8 @@ def generate_local_episode_plan(request: StoryPromptRequest) -> EpisodePlan:
             "title": title,
             "location_id": locations[index - 1],
             "environment_description": environment,
-            "lighting": "soft daylight" if index < 5 else "warm evening",
-            "transition_to_next": "fade" if index == 5 else "cut",
+            "lighting": "soft daylight" if index < scene_count else "warm evening",
+            "transition_to_next": "fade" if index == scene_count else "cut",
             "duration_seconds": 60,
             "character_ids": scene_characters,
             "props": ["شارٹ میز"] if index == 3 else ([] if index == 1 else ["رنگین بورڈ"]),
@@ -576,7 +616,7 @@ def generate_local_episode_plan(request: StoryPromptRequest) -> EpisodePlan:
                 "character_id": character_id,
                 "text": line,
                 "subtitle_text": "",
-                "emotion": "laughing" if index in (1, 4) else "happy",
+                "emotion": "laughing" if index in (1, scene_count - 1) else "happy",
                 "delivery": "natural",
                 "start_seconds": 8,
                 "duration_seconds": 5,
@@ -584,13 +624,13 @@ def generate_local_episode_plan(request: StoryPromptRequest) -> EpisodePlan:
             "actions": [{
                 "character_id": character_id,
                 "action_id": action_id,
-                "expression": "laughing" if index in (1, 4) else "happy",
+                "expression": "laughing" if index in (1, scene_count - 1) else "happy",
                 "target": "all",
                 "start_seconds": 2,
                 "duration_seconds": 6,
             }],
             "camera": [{
-                "shot": "wide" if index in (1, 5) else "medium",
+                "shot": "wide" if index in (1, scene_count) else "medium",
                 "movement": "dolly" if index == 3 else "locked",
                 "target": "all",
                 "start_seconds": 0,

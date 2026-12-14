@@ -79,6 +79,18 @@
     }
 
     if (job.state === "completed" && job.operation === "episode_render") {
+      const jobOutput = job.output || {};
+      if (jobOutput.render_id) {
+        // The worker records the render manifest id, so the finished MP4 is
+        // reachable straight from the job list instead of only from the Story page.
+        const video = document.createElement("a");
+        video.className = "back-link";
+        video.textContent = "Download finished MP4 →";
+        video.href =
+          `/api/projects/${encodeURIComponent(projectSelect.value)}/story/render/` +
+          `${encodeURIComponent(jobOutput.render_id)}/mp4`;
+        actions.append(video);
+      }
       const link = document.createElement("a");
       link.className = "back-link";
       link.textContent = "Open render details →";
